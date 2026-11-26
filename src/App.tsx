@@ -48,7 +48,7 @@ export function App() {
   }, [hydrateFromDb]);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollManager />
       <Routes>
         <Route element={<SiteShell />}>

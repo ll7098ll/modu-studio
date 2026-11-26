@@ -2,13 +2,13 @@
   "name": "Modu Studio",
   "short_name": "Modu",
   "description": "누구나 모듈처럼 쉽게 조립하는 UI/UX 디자인 · AI 스펙 스튜디오",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#1a1b1e",
   "theme_color": "#242529",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

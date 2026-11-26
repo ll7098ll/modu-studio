@@ -14,8 +14,9 @@
 [![Biome](https://img.shields.io/badge/Biome-Lint_%26_Format-60A5FA?style=flat-square&logo=biome&logoColor=18191C)](https://biomejs.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-Tested-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-FF5436?style=flat-square)](./LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-FF5436?style=flat-square&logo=githubpages&logoColor=white)](https://ll7098ll.github.io/modu-studio/)
 
-[빠른 시작](#-빠른-시작) · [핵심 기능](#-핵심-기능) · [아키텍처](#-시스템-아키텍처) · [개발 문서](#-개발-문서-허브) · [기여 가이드](./CONTRIBUTING.md)
+[🌐 라이브 데모](https://ll7098ll.github.io/modu-studio/) · [빠른 시작](#-빠른-시작) · [핵심 기능](#-핵심-기능) · [아키텍처](#-시스템-아키텍처) · [개발 문서](#-개발-문서-허브) · [기여 가이드](./CONTRIBUTING.md)
 
 </div>
 
