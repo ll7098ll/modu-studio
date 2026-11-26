@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none" role="img" aria-label="Modu Studio Social Preview">
+  <defs>
+    <linearGradient id="sp-bg" x1="0" y1="0" x2="1280" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121316"/>
+      <stop offset="60%" stop-color="#18191C"/>
+      <stop offset="100%" stop-color="#202127"/>
+    </linearGradient>
+    <radialGradient id="sp-glow" cx="78%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#FF5436" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF5436" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="sp-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#FFFFFF" fill-opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#sp-bg)"/>
+  <rect width="1280" height="640" fill="url(#sp-dots)"/>
+  <rect width="1280" height="640" fill="url(#sp-glow)"/>
+
+  <!-- Logo -->
+  <g transform="translate(88, 118)">
+    <rect width="92" height="92" rx="22" fill="#18191C" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+    <path d="M22 30C22 25.582 25.582 22 30 22H52C56.418 22 60 25.582 60 30V38H46C41.582 38 38 41.582 38 46V60H30C25.582 60 22 56.418 22 52V30Z" fill="#F5F5F4"/>
+    <path d="M42 50C42 45.582 45.582 42 50 42H62C66.418 42 70 45.582 70 50V62C70 66.418 66.418 70 62 70H50C45.582 70 42 66.418 42 62V50Z" fill="#FF5436"/>
+    <circle cx="50" cy="50" r="3.8" fill="#18191C"/>
+  </g>
+
+  <text x="88" y="276" fill="#F5F5F4" font-family="Pretendard, -apple-system, sans-serif" font-size="68" font-weight="800" letter-spacing="-0.03em">Modu Studio</text>
+  <text x="88" y="328" fill="#D4D4D8" font-family="Pretendard, -apple-system, sans-serif" font-size="24" font-weight="500">누구나 블록처럼 조립하는 UI/UX 디자인 ·</text>
+  <text x="88" y="362" fill="#D4D4D8" font-family="Pretendard, -apple-system, sans-serif" font-size="24" font-weight="500">멀티모달 AI 스펙 스튜디오</text>
+
+  <!-- Metric Chips -->
+  <g transform="translate(88, 412)" font-family="'JetBrains Mono', monospace" font-size="15" font-weight="600">
+    <rect width="160" height="44" rx="10" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="80" y="27" fill="#F5F5F4" text-anchor="middle">508 Blocks</text>
+
+    <rect x="176" width="160" height="44" rx="10" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="256" y="27" fill="#38BDF8" text-anchor="middle">10 Engines</text>
+
+    <rect x="352" width="160" height="44" rx="10" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="432" y="27" fill="#FF7A63" text-anchor="middle">12 Themes</text>
+  </g>
+
+  <text x="88" y="544" fill="#71717A" font-family="'JetBrains Mono', monospace" font-size="16">github.com/ll7098ll/modu-studio · MIT License</text>
+
+  <!-- Right Canvas Graphic -->
+  <g transform="translate(700, 108)">
+    <rect width="492" height="424" rx="20" fill="#1F2025" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1.5"/>
+    <rect x="24" y="24" width="444" height="54" rx="10" fill="#27282E" stroke="#38BDF8" stroke-opacity="0.65"/>
+    <rect x="40" y="42" width="120" height="18" rx="5" fill="#F5F5F4" fill-opacity="0.8"/>
+    <rect x="364" y="37" width="86" height="28" rx="7" fill="#FF5436"/>
+
+    <rect x="24" y="98" width="212" height="132" rx="12" fill="#27282E" stroke="#FFFFFF" stroke-opacity="0.10"/>
+    <rect x="42" y="118" width="84" height="10" rx="4" fill="#A1A1AA" fill-opacity="0.5"/>
+    <rect x="42" y="142" width="136" height="26" rx="6" fill="#F5F5F4" fill-opacity="0.85"/>
+    <rect x="42" y="184" width="174" height="24" rx="6" fill="#18191C"/>
+
+    <rect x="256" y="98" width="212" height="132" rx="12" fill="#27282E" stroke="#10B981" stroke-opacity="0.6" stroke-dasharray="5 3"/>
+    <path d="M282 198 L322 162 L364 176 L410 132 L444 146" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="24" y="250" width="444" height="150" rx="12" fill="#27282E" stroke="#8B5CF6" stroke-opacity="0.55"/>
+    <rect x="44" y="274" width="404" height="18" rx="5" fill="#32343B"/>
+    <rect x="44" y="308" width="404" height="18" rx="5" fill="#18191C"/>
+    <rect x="44" y="342" width="290" height="18" rx="5" fill="#18191C"/>
+  </g>
+</svg>

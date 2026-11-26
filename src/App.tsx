@@ -1,0 +1,90 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { Toaster } from 'sonner';
+import { ScrollManager } from '@/components/layout/ScrollManager';
+import { SiteShell } from '@/components/layout/SiteShell';
+import { ProjectKickoffWizardModal } from '@/components/workbench/ProjectKickoffWizardModal';
+import { IntroPage } from '@/pages/IntroPage';
+import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
+import { useStudioStore } from '@/store/useStudioStore';
+
+const StudioPage = lazy(() =>
+  import('@/pages/StudioPage').then((m) => ({ default: m.StudioPage })),
+);
+const StudioLoadingScreen = lazy(() =>
+  import('@/pages/StudioPage').then((m) => ({ default: m.StudioLoadingScreen })),
+);
+const ProjectsHubPage = lazy(() =>
+  import('@/pages/ProjectsHubPage').then((m) => ({ default: m.ProjectsHubPage })),
+);
+const TemplatesPage = lazy(() =>
+  import('@/pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage })),
+);
+const ComponentsShowcasePage = lazy(() =>
+  import('@/pages/ComponentsShowcasePage').then((m) => ({ default: m.ComponentsShowcasePage })),
+);
+const ThemesLabPage = lazy(() =>
+  import('@/pages/ThemesLabPage').then((m) => ({ default: m.ThemesLabPage })),
+);
+const GuidePage = lazy(() => import('@/pages/GuidePage').then((m) => ({ default: m.GuidePage })));
+const NotFoundPage = lazy(() =>
+  import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+);
+
+function StudioFallback() {
+  return (
+    <Suspense fallback={<div className="h-screen w-screen bg-[var(--studio-canvas)]" />}>
+      <StudioLoadingScreen />
+    </Suspense>
+  );
+}
+
+export function App() {
+  const hydrateFromDb = useStudioStore((s) => s.hydrateFromDb);
+  const studioTheme = useCanvasSessionStore((s) => s.studioTheme);
+
+  useEffect(() => {
+    void hydrateFromDb();
+  }, [hydrateFromDb]);
+
+  return (
+    <BrowserRouter>
+      <ScrollManager />
+      <Routes>
+        <Route element={<SiteShell />}>
+          <Route index element={<IntroPage />} />
+          <Route path="projects" element={<ProjectsHubPage />} />
+          <Route path="templates" element={<TemplatesPage />} />
+          <Route path="components" element={<ComponentsShowcasePage />} />
+          <Route path="themes" element={<ThemesLabPage />} />
+          <Route path="guide" element={<GuidePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+        <Route
+          path="studio/:projectId?"
+          element={
+            <Suspense fallback={<StudioFallback />}>
+              <StudioPage />
+            </Suspense>
+          }
+        />
+      </Routes>
+
+      {/* Global: the 60-second wizard can be launched from any page */}
+      <ProjectKickoffWizardModal />
+      <Toaster
+        position="bottom-right"
+        theme={studioTheme}
+        toastOptions={{
+          style: {
+            background: 'var(--studio-surface)',
+            border: '1px solid var(--studio-border)',
+            color: 'var(--studio-text)',
+            fontFamily: 'Pretendard, sans-serif',
+            fontSize: '12px',
+          },
+        }}
+      />
+    </BrowserRouter>
+  );
+}

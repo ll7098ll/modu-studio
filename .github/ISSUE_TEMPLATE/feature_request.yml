@@ -1,0 +1,30 @@
+name: Feature Request
+description: 새로운 UI 블록, 테마, 엔진 기능 또는 UX 개선을 제안합니다.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 관련 영역
+      options:
+        - Canvas / Workbench UX
+        - Block Catalog / Renderers
+        - Themes / Templates
+        - AI Prompt / Codegen / Export
+        - UX Lint / Prototype
+        - Documentation / Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 해결하려는 문제 또는 배경
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안하는 기능 상세
+    validations:
+      required: true

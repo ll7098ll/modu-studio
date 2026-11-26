@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+/* Single static subset WOFF2 fonts (zero unicode-range chunking -> ultra-fast SnapDOM capture) */
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Medium.subset.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ==========================================================================
+   Modu (모두) Studio Design Tokens
+   Color-Accurate Neutral Graphite Chrome + Signal Coral (#FF5436) & Snap Mint (#14B88A)
+   ========================================================================== */
+:root,
+[data-studio-theme='dark'] {
+  color-scheme: dark;
+  --studio-canvas: #1a1b1e;
+  --studio-surface: #242529;
+  --studio-surface-subtle: #1f2024;
+  --studio-elevated: #2e3036;
+  --studio-hover: #363840;
+  --studio-active: #41444e;
+  --studio-border: #34363d;
+  --studio-border-strong: #4a4d57;
+  --studio-text: #f5f5f4;
+  --studio-text-secondary: #b4b6be;
+  --studio-text-muted: #7a7d88;
+  --studio-accent: #ff5436;
+  --studio-accent-hover: #e84528;
+  --studio-accent-soft: rgba(255, 84, 54, 0.16);
+  --studio-component: #8b63ff;
+  --studio-component-soft: rgba(139, 99, 255, 0.16);
+  --studio-guide: #ff5436;
+  --studio-socket: #14b88a;
+  --studio-socket-soft: rgba(20, 184, 138, 0.16);
+  --studio-warn: #f59e0b;
+  --studio-warn-soft: rgba(245, 158, 11, 0.15);
+  --studio-danger: #ef4444;
+  --studio-danger-soft: rgba(239, 68, 68, 0.16);
+  --studio-ruler-bg: #202125;
+  --studio-ruler-tick: #52555f;
+  --studio-ruler-text: #848894;
+  --studio-dot: rgba(255, 255, 255, 0.10);
+  --studio-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --studio-shadow-dock: 0 10px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --studio-shadow-artboard: 0 24px 72px rgba(0, 0, 0, 0.55), 0 2px 12px rgba(0, 0, 0, 0.35);
+  --studio-scrollbar: #42454f;
+  --studio-scrollbar-hover: #5a5e6b;
+}
+
+[data-studio-theme='light'] {
+  color-scheme: light;
+  --studio-canvas: #ebebea;
+  --studio-surface: #ffffff;
+  --studio-surface-subtle: #f7f7f5;
+  --studio-elevated: #f0f0ee;
+  --studio-hover: #e7e7e4;
+  --studio-active: #dcdcd8;
+  --studio-border: #e4e4e1;
+  --studio-border-strong: #c8c8c3;
+  --studio-text: #18191c;
+  --studio-text-secondary: #575962;
+  --studio-text-muted: #8b8d96;
+  --studio-accent: #ee4b2e;
+  --studio-accent-hover: #d93f23;
+  --studio-accent-soft: rgba(238, 75, 46, 0.12);
+  --studio-component: #7c4dff;
+  --studio-component-soft: rgba(124, 77, 255, 0.11);
+  --studio-guide: #ee4b2e;
+  --studio-socket: #0d9e75;
+  --studio-socket-soft: rgba(13, 158, 117, 0.12);
+  --studio-warn: #d98200;
+  --studio-warn-soft: rgba(217, 130, 0, 0.12);
+  --studio-danger: #dc2626;
+  --studio-danger-soft: rgba(220, 38, 38, 0.12);
+  --studio-ruler-bg: #f5f5f3;
+  --studio-ruler-tick: #c2c2be;
+  --studio-ruler-text: #73757d;
+  --studio-dot: rgba(0, 0, 0, 0.13);
+  --studio-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --studio-shadow-dock: 0 10px 26px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --studio-shadow-artboard: 0 16px 48px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --studio-scrollbar: #c8c8c3;
+  --studio-scrollbar-hover: #a6a6a0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background-color: var(--studio-canvas);
+  color: var(--studio-text);
+}
+
+html {
+  scroll-padding-top: 72px;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* The studio workbench is a fixed full-screen app: lock document scroll only while it is mounted */
+html.modu-studio-lock,
+html.modu-studio-lock body,
+html.modu-studio-lock #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.modu-studio-lock) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Accessible keyboard focus ring */
+:focus-visible {
+  outline: 1.5px solid var(--studio-accent);
+  outline-offset: -1px;
+}
+
+/* Precision minimal scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--studio-scrollbar);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--studio-scrollbar-hover);
+}
+
+/* Hide number input spinners for clean property scrub fields */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+/* Artboard Canvas Design Token Defaults (overridden dynamically by DesignSystemConfig) */
+.bs-artboard-scope {
+  --bs-bg: #ffffff;
+  --bs-surface: #ffffff;
+  --bs-surface-muted: #f4f6f9;
+  --bs-border: #e2e8f0;
+  --bs-text: #0f172a;
+  --bs-text-muted: #64748b;
+  --bs-accent: #2563eb;
+  --bs-accent-fg: #ffffff;
+  --bs-destructive: #dc2626;
+  --bs-success: #16a34a;
+  --bs-warning: #d97706;
+  --bs-radius-sm: 4px;
+  --bs-radius-md: 8px;
+  --bs-radius-lg: 12px;
+  --bs-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --bs-shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --bs-pad-unit: 12px;
+  --bs-gap-unit: 10px;
+  --bs-font-heading: 'Pretendard', sans-serif;
+  --bs-font-body: 'Pretendard', sans-serif;
+  --bs-font-mono: 'JetBrains Mono', monospace;
+  font-family: var(--bs-font-body);
+  color: var(--bs-text);
+  background-color: var(--bs-bg);
+}
+
+/* Lo-Fi Wireframe Fidelity Override */
+.bs-artboard-scope[data-fidelity='lofi'] {
+  --bs-bg: #ffffff;
+  --bs-surface: #ffffff;
+  --bs-surface-muted: #f3f4f6;
+  --bs-border: #9ca3af;
+  --bs-text: #111827;
+  --bs-text-muted: #6b7280;
+  --bs-accent: #374151;
+  --bs-accent-fg: #ffffff;
+  --bs-destructive: #4b5563;
+  --bs-success: #4b5563;
+  --bs-warning: #6b7280;
+  --bs-shadow-sm: none;
+  --bs-shadow-md: none;
+}
+
+.bs-artboard-scope[data-fidelity='lofi'] .bs-wire-box {
+  border-style: dashed !important;
+}
+
+/* Mid-Fi Blueprint Fidelity Override */
+.bs-artboard-scope[data-fidelity='midfi'] {
+  --bs-bg: #f8fafc;
+  --bs-surface: #ffffff;
+  --bs-surface-muted: #eef2f7;
+  --bs-border: #cbd5e1;
+  --bs-text: #0f172a;
+  --bs-text-muted: #475569;
+  --bs-accent: #1d4ed8;
+  --bs-accent-fg: #ffffff;
+  --bs-destructive: #b91c1c;
+  --bs-success: #15803d;
+  --bs-warning: #b45309;
+  --bs-shadow-sm: 0 1px 0 rgba(15, 23, 42, 0.04);
+  --bs-shadow-md: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+/* Per-node typography & color override cascade */
+.bs-style-font-size,
+.bs-style-font-size h1,
+.bs-style-font-size h2,
+.bs-style-font-size h3,
+.bs-style-font-size p,
+.bs-style-font-size button,
+.bs-style-font-size span,
+.bs-style-font-size div {
+  font-size: var(--bs-node-font-size) !important;
+  line-height: 1.35;
+}
+
+.bs-style-font-weight,
+.bs-style-font-weight h1,
+.bs-style-font-weight h2,
+.bs-style-font-weight h3,
+.bs-style-font-weight p,
+.bs-style-font-weight button,
+.bs-style-font-weight span,
+.bs-style-font-weight div {
+  font-weight: var(--bs-node-font-weight) !important;
+}
+
+.bs-style-text-color,
+.bs-style-text-color h1,
+.bs-style-text-color h2,
+.bs-style-text-color h3,
+.bs-style-text-color p,
+.bs-style-text-color button,
+.bs-style-text-color span,
+.bs-style-text-color div {
+  color: var(--bs-text) !important;
+}
+
+/* Precision dot grid background for infinite pasteboard */
+.modu-canvas-grid,
+.forma-canvas-grid {
+  background-image: radial-gradient(circle, var(--studio-dot) 1px, transparent 1px);
+}
+
+/* Compatible slot-snap pulse ring (Modu Snap Mint) */
+@keyframes socketPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1.5px var(--studio-socket);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(20, 184, 138, 0.28);
+  }
+}
+
+.bs-socket-glow {
+  animation: socketPulse 1.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-socket-glow {
+    animation: none;
+    box-shadow: 0 0 0 1.5px var(--studio-socket);
+  }
+}

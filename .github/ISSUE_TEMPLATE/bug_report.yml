@@ -1,0 +1,33 @@
+name: Bug Report
+description: 버그나 예상치 못한 동작을 제보합니다.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 버그 설명
+      description: 어떤 문제가 발생했는지 간결하게 설명해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 재현 방법
+      placeholder: |
+        1. '...' 페이지로 이동
+        2. '...' 블록을 드래그
+        3. 에러 발생 확인
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 동작
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 환경 정보 (OS / 브라우저)
+      placeholder: "예: Windows 11 / Chrome 131"

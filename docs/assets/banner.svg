@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" fill="none" role="img" aria-label="Modu Studio Banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141518"/>
+      <stop offset="55%" stop-color="#18191C"/>
+      <stop offset="100%" stop-color="#1E1F24"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="84%" cy="30%" r="48%">
+      <stop offset="0%" stop-color="#FF5436" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FF5436" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dotgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.07"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#dotgrid)"/>
+  <rect width="1200" height="320" rx="20" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="19.25" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1.5"/>
+
+  <!-- Left Brand Logo Mark -->
+  <g transform="translate(64, 72)">
+    <rect width="72" height="72" rx="18" fill="#18191C"/>
+    <rect x="1" y="1" width="70" height="70" rx="17" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+    <path d="M17 23C17 19.686 19.686 17 23 17H41C44.314 17 47 19.686 47 23V29H35C31.686 29 29 31.686 29 35V47H23C19.686 47 17 44.314 17 41V23Z" fill="#F5F5F4"/>
+    <path d="M33 39C33 35.686 35.686 33 39 33H49C52.314 33 55 35.686 55 39V49C55 52.314 52.314 55 49 55H39C35.686 55 33 52.314 33 49V39Z" fill="#FF5436"/>
+    <circle cx="39" cy="39" r="3" fill="#18191C"/>
+  </g>
+
+  <!-- Brand Wordmark & Tagline -->
+  <g transform="translate(158, 78)">
+    <text x="0" y="34" fill="#F5F5F4" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="42" font-weight="800" letter-spacing="-0.03em">Modu Studio</text>
+    <rect x="266" y="8" width="66" height="24" rx="12" fill="#FF5436" fill-opacity="0.16" stroke="#FF5436" stroke-opacity="0.45"/>
+    <text x="299" y="24" fill="#FF7A63" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="600" text-anchor="middle">v0.3.0</text>
+    <text x="0" y="66" fill="#A1A1AA" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="500">누구나 블록처럼 조립하는 모듈형 UI/UX 디자인 · 멀티모달 AI 스펙 스튜디오</text>
+  </g>
+
+  <!-- Feature Pills -->
+  <g transform="translate(64, 194)" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600">
+    <rect x="0" y="0" width="166" height="36" rx="10" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.10"/>
+    <circle cx="18" cy="18" r="4" fill="#FF5436"/>
+    <text x="30" y="22.5" fill="#E4E4E7">500+ 모듈 · shadcn</text>
+
+    <rect x="178" y="0" width="168" height="36" rx="10" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.10"/>
+    <circle cx="196" cy="18" r="4" fill="#38BDF8"/>
+    <text x="208" y="22.5" fill="#E4E4E7">무한 캔버스 · 플로우</text>
+
+    <rect x="358" y="0" width="154" height="36" rx="10" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.10"/>
+    <circle cx="376" cy="18" r="4" fill="#10B981"/>
+    <text x="388" y="22.5" fill="#E4E4E7">실시간 UX 린트</text>
+
+    <rect x="524" y="0" width="198" height="36" rx="10" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.10"/>
+    <circle cx="542" cy="18" r="4" fill="#8B5CF6"/>
+    <text x="554" y="22.5" fill="#E4E4E7">AI 스펙 · React · Skill ZIP</text>
+  </g>
+
+  <!-- Subtle Footer Meta -->
+  <text x="64" y="268" fill="#71717A" font-family="'JetBrains Mono', monospace" font-size="12">React 19 · TypeScript · Vite 8 · Tailwind CSS v4 · Zustand + Immer · Dexie IndexedDB · Local-First</text>
+
+  <!-- Right Side Stylized Wireframe Studio Preview Graphic -->
+  <g transform="translate(808, 46)">
+    <!-- Outer Artboard Window -->
+    <rect width="332" height="228" rx="14" fill="#1F2025" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2"/>
+    <!-- Top Chrome -->
+    <rect width="332" height="28" rx="14" fill="#27282E"/>
+    <rect y="14" width="332" height="14" fill="#27282E"/>
+    <circle cx="16" cy="14" r="3.5" fill="#FF5F56"/>
+    <circle cx="28" cy="14" r="3.5" fill="#FFBD2E"/>
+    <circle cx="40" cy="14" r="3.5" fill="#27C93F"/>
+    <rect x="116" y="8" width="100" height="12" rx="6" fill="#18191C"/>
+    <text x="166" y="17" fill="#A1A1AA" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">/studio/workspace</text>
+
+    <!-- Left Mini Rail -->
+    <rect x="10" y="38" width="44" height="178" rx="8" fill="#18191C" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <rect x="18" y="48" width="28" height="16" rx="4" fill="#FF5436" fill-opacity="0.25" stroke="#FF5436" stroke-opacity="0.6"/>
+    <rect x="18" y="72" width="28" height="16" rx="4" fill="#2B2D33"/>
+    <rect x="18" y="96" width="28" height="16" rx="4" fill="#2B2D33"/>
+    <rect x="18" y="120" width="28" height="16" rx="4" fill="#2B2D33"/>
+    <rect x="18" y="144" width="28" height="16" rx="4" fill="#2B2D33"/>
+
+    <!-- Center Artboard Canvas -->
+    <rect x="64" y="38" width="194" height="178" rx="8" fill="#141518" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <!-- Header Block [M1] -->
+    <rect x="74" y="48" width="174" height="26" rx="5" fill="#242529" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1"/>
+    <rect x="70" y="42" width="22" height="12" rx="3" fill="#38BDF8"/>
+    <text x="81" y="51" fill="#0F172A" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" text-anchor="middle">M1</text>
+    <rect x="98" y="58" width="52" height="6" rx="3" fill="#F5F5F4" fill-opacity="0.75"/>
+    <rect x="206" y="55" width="34" height="12" rx="4" fill="#FF5436"/>
+
+    <!-- KPI Cards Row [M2, M3] -->
+    <rect x="74" y="84" width="82" height="52" rx="6" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <rect x="70" y="78" width="22" height="12" rx="3" fill="#FF5436"/>
+    <text x="81" y="87" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" text-anchor="middle">M2</text>
+    <rect x="84" y="98" width="44" height="6" rx="3" fill="#A1A1AA" fill-opacity="0.5"/>
+    <rect x="84" y="110" width="56" height="12" rx="3" fill="#F5F5F4" fill-opacity="0.85"/>
+
+    <rect x="166" y="84" width="82" height="52" rx="6" fill="#242529" stroke="#10B981" stroke-opacity="0.75" stroke-dasharray="3 2"/>
+    <rect x="162" y="78" width="22" height="12" rx="3" fill="#10B981"/>
+    <text x="173" y="87" fill="#052E16" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" text-anchor="middle">M3</text>
+    <path d="M176 122 L192 110 L208 116 L226 98 L238 104" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Smart Guide Alignment Line -->
+    <line x1="160" y1="82" x2="160" y2="206" stroke="#FF5436" stroke-width="1" stroke-dasharray="3 2" opacity="0.8"/>
+
+    <!-- Bottom Data Table Block [M4] -->
+    <rect x="74" y="146" width="174" height="60" rx="6" fill="#242529" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <rect x="70" y="140" width="22" height="12" rx="3" fill="#8B5CF6"/>
+    <text x="81" y="149" fill="#FFFFFF" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" text-anchor="middle">M4</text>
+    <rect x="84" y="158" width="154" height="8" rx="2" fill="#32343B"/>
+    <rect x="84" y="172" width="154" height="8" rx="2" fill="#2B2D33"/>
+    <rect x="84" y="186" width="110" height="8" rx="2" fill="#2B2D33"/>
+
+    <!-- Right Mini Inspector -->
+    <rect x="268" y="38" width="54" height="178" rx="8" fill="#18191C" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <rect x="275" y="48" width="40" height="8" rx="3" fill="#32343B"/>
+    <rect x="275" y="64" width="40" height="24" rx="4" fill="#242529"/>
+    <rect x="275" y="96" width="40" height="24" rx="4" fill="#242529"/>
+    <rect x="275" y="128" width="40" height="36" rx="4" fill="#242529"/>
+    <rect x="275" y="176" width="40" height="28" rx="5" fill="#FF5436" fill-opacity="0.22" stroke="#FF5436" stroke-opacity="0.5"/>
+    <text x="295" y="193" fill="#FF7A63" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700" text-anchor="middle">AI →</text>
+  </g>
+</svg>
