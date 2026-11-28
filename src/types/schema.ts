@@ -105,6 +105,8 @@ export const sandboxNodeSchema = z.object({
   variant: z.string(),
   props: z.record(z.string(), z.unknown()),
   styleOverride: nodeStyleOverrideSchema,
+  sectionRole: z.string().optional(),
+  userEditedProps: z.array(z.string()).optional(),
   ux: z.object({
     intentNote: z.string().optional(),
     emphasis: z.enum(['primary', 'secondary', 'supporting']).optional(),
@@ -212,6 +214,9 @@ export const artboardDocumentSchema = z.object({
 export const designSystemSchema = z.object({
   fidelity: z.enum(['lofi', 'midfi', 'hifi']),
   presetId: z.string(),
+  surfaceArchetype: z
+    .enum(['clean-hairline', 'soft-card', 'neo-brutal', 'editorial-paper', 'glass-depth'])
+    .optional(),
   palette: z.object({
     background: z.string(),
     surface: z.string(),
@@ -241,6 +246,18 @@ export const designSystemSchema = z.object({
   customDonts: z.array(z.string()),
 });
 
+export const brandKitSchema = z
+  .object({
+    brandName: z.string(),
+    tagline: z.string(),
+    industryId: z.string(),
+    accentColor: z.string(),
+    darkMode: z.boolean(),
+    tone: z.enum(['friendly', 'professional', 'editorial', 'bold']),
+    logoEmoji: z.string().optional(),
+  })
+  .optional();
+
 export const studioProjectSchema = z.object({
   schemaVersion: z.literal('2.0.0'),
   id: z.string(),
@@ -259,6 +276,7 @@ export const studioProjectSchema = z.object({
   artboards: z.record(z.string(), artboardDocumentSchema),
   screenFlows: z.array(screenFlowEdgeSchema).optional(),
   designSystem: designSystemSchema,
+  brandKit: brandKitSchema,
   snapshots: z.array(
     z.object({
       id: z.string(),

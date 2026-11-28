@@ -129,6 +129,7 @@ export const ArtboardThumbnail = memo(function ArtboardThumbnail({
       {scale > 0 && (
         <div
           data-fidelity={designSystem.fidelity}
+          data-surface-archetype={designSystem.surfaceArchetype ?? 'clean-hairline'}
           className="bs-artboard-scope pointer-events-none absolute top-0 left-0 select-none"
           style={{
             ...tokenStyle,

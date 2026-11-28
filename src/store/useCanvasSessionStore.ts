@@ -13,7 +13,16 @@ import type {
 
 export type ActiveTool = 'select' | 'frame' | 'box' | 'text' | 'pan' | 'connect' | 'pin';
 export type StudioTheme = 'dark' | 'light';
-export type LeftSidebarTab = 'assets' | 'layers';
+export type EditorMode = 'easy' | 'pro';
+export type LeftSidebarTab =
+  | 'templates'
+  | 'sections'
+  | 'elements'
+  | 'text'
+  | 'styles'
+  | 'brand'
+  | 'assets'
+  | 'layers';
 export type RightInspectorTab = 'design' | 'prototype' | 'system';
 export type CanvasViewMode = 'focus' | 'flow-map';
 
@@ -40,8 +49,20 @@ function getInitialStudioTheme(): StudioTheme {
   return 'dark';
 }
 
+function getInitialEditorMode(): EditorMode {
+  if (typeof window === 'undefined') return 'easy';
+  try {
+    const saved = window.localStorage.getItem('modu-editor-mode');
+    if (saved === 'easy' || saved === 'pro') return saved;
+  } catch {
+    // ignore
+  }
+  return 'easy';
+}
+
 export interface CanvasSessionState {
   studioTheme: StudioTheme;
+  editorMode: EditorMode;
   leftPanelOpen: boolean;
   rightPanelOpen: boolean;
   leftTab: LeftSidebarTab;
@@ -74,6 +95,10 @@ export interface CanvasSessionState {
   connectingFromNodeId: string | null;
   connectingFlowFrom: { artboardId: string; nodeId: string } | null;
 
+  // Easy Mode / Auto-Apply Transient Controls
+  pendingSectionInsertIndex: number | null;
+  instantDesignModalOpen: boolean;
+
   // Output & Prompt studio preferences
   promptTarget: PromptTarget;
   promptLanguage: PromptLanguage;
@@ -90,6 +115,8 @@ export interface CanvasSessionState {
   // Studio Chrome Actions
   setStudioTheme: (theme: StudioTheme) => void;
   toggleStudioTheme: () => void;
+  setEditorMode: (mode: EditorMode) => void;
+  toggleEditorMode: () => void;
   toggleLeftPanel: () => void;
   toggleRightPanel: () => void;
   toggleBothPanels: () => void;
@@ -129,6 +156,9 @@ export interface CanvasSessionState {
   setConnectingFrom: (nodeId: string | null) => void;
   setConnectingFlowFrom: (from: { artboardId: string; nodeId: string } | null) => void;
 
+  setPendingSectionInsertIndex: (idx: number | null) => void;
+  setInstantDesignModalOpen: (open: boolean) => void;
+
   setPromptTarget: (target: PromptTarget) => void;
   setPromptLanguage: (lang: PromptLanguage) => void;
   setPromptVerbosity: (verbosity: PromptVerbosity) => void;
@@ -143,13 +173,16 @@ export interface CanvasSessionState {
   focusNodeByMarkId: (project: StudioProject, markId: string) => void;
 }
 
+const initialEditorMode = getInitialEditorMode();
+
 export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
   studioTheme: getInitialStudioTheme(),
+  editorMode: initialEditorMode,
   leftPanelOpen: true,
-  rightPanelOpen: true,
-  leftTab: 'assets',
+  rightPanelOpen: initialEditorMode === 'pro',
+  leftTab: initialEditorMode === 'easy' ? 'templates' : 'assets',
   rightTab: 'design',
-  showRulers: true,
+  showRulers: initialEditorMode === 'pro',
   fitViewportTrigger: 0,
 
   selectedIds: [],
@@ -160,9 +193,9 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
   canvasViewMode: 'focus',
   activeTool: 'select',
   showSoMOverlay: false,
-  showGrid: true,
+  showGrid: initialEditorMode === 'pro',
   showFoldLine: false,
-  showStageBar: true,
+  showStageBar: initialEditorMode === 'pro',
   snapEnabled: true,
   gridSize: 8,
 
@@ -175,6 +208,9 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
   marqueeRect: null,
   connectingFromNodeId: null,
   connectingFlowFrom: null,
+
+  pendingSectionInsertIndex: null,
+  instantDesignModalOpen: false,
 
   promptTarget: 'coding-agent',
   promptLanguage: 'ko',
@@ -212,6 +248,51 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
       }
       return { studioTheme: next };
     }),
+
+  setEditorMode: (editorMode) => {
+    try {
+      window.localStorage.setItem('modu-editor-mode', editorMode);
+    } catch {
+      // ignore
+    }
+    set((s) => ({
+      editorMode,
+      rightPanelOpen: editorMode === 'pro',
+      showRulers: editorMode === 'pro',
+      showGrid: editorMode === 'pro',
+      showStageBar: editorMode === 'pro',
+      leftPanelOpen: true,
+      leftTab:
+        editorMode === 'easy'
+          ? s.leftTab === 'assets' || s.leftTab === 'layers'
+            ? 'templates'
+            : s.leftTab
+          : s.leftTab === 'assets' || s.leftTab === 'layers'
+            ? s.leftTab
+            : 'assets',
+      fitViewportTrigger: s.fitViewportTrigger + 1,
+    }));
+  },
+  toggleEditorMode: () =>
+    set((s) => {
+      const next: EditorMode = s.editorMode === 'easy' ? 'pro' : 'easy';
+      try {
+        window.localStorage.setItem('modu-editor-mode', next);
+      } catch {
+        // ignore
+      }
+      return {
+        editorMode: next,
+        rightPanelOpen: next === 'pro',
+        showRulers: next === 'pro',
+        showGrid: next === 'pro',
+        showStageBar: next === 'pro',
+        leftPanelOpen: true,
+        leftTab: next === 'easy' ? 'templates' : 'assets',
+        fitViewportTrigger: s.fitViewportTrigger + 1,
+      };
+    }),
+
   toggleLeftPanel: () => set((s) => ({ leftPanelOpen: !s.leftPanelOpen })),
   toggleRightPanel: () => set((s) => ({ rightPanelOpen: !s.rightPanelOpen })),
   toggleBothPanels: () =>
@@ -275,6 +356,9 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
   setMarqueeRect: (marqueeRect) => set({ marqueeRect }),
   setConnectingFrom: (connectingFromNodeId) => set({ connectingFromNodeId }),
   setConnectingFlowFrom: (connectingFlowFrom) => set({ connectingFlowFrom }),
+
+  setPendingSectionInsertIndex: (pendingSectionInsertIndex) => set({ pendingSectionInsertIndex }),
+  setInstantDesignModalOpen: (instantDesignModalOpen) => set({ instantDesignModalOpen }),
 
   setPromptTarget: (promptTarget) => set({ promptTarget }),
   setPromptLanguage: (promptLanguage) => set({ promptLanguage }),

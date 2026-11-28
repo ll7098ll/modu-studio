@@ -9,12 +9,16 @@ import { InfiniteSandboxCanvas } from '@/components/canvas/InfiniteSandboxCanvas
 import { MultiScreenFlowCanvas } from '@/components/canvas/MultiScreenFlowCanvas';
 import { PrototypePlayerModal } from '@/components/canvas/PrototypePlayerModal';
 import { AiOutputStudioModal } from '@/components/output/AiOutputStudioModal';
+import { BottomPageStrip } from '@/components/workbench/BottomPageStrip';
+import { CanvaAssetDrawer } from '@/components/workbench/CanvaAssetDrawer';
+import { CanvaLeftRail } from '@/components/workbench/CanvaLeftRail';
 import { LeftMegaPalette } from '@/components/workbench/LeftMegaPalette';
 import { LeftToolRail } from '@/components/workbench/LeftToolRail';
 import { QuickCommandPalette } from '@/components/workbench/QuickCommandPalette';
 import { RightInspectorPanel } from '@/components/workbench/RightInspectorPanel';
 import { ShortcutsModal } from '@/components/workbench/ShortcutsModal';
 import { StudioStageBar } from '@/components/workbench/StudioStageBar';
+import { TopContextActionBar } from '@/components/workbench/TopContextActionBar';
 import { TopStudioBar } from '@/components/workbench/TopStudioBar';
 import { VisualGalleryModal } from '@/components/workbench/VisualGalleryModal';
 import { captureArtboardPng, warmupCaptureEngine } from '@/engines/capture-engine/capture';
@@ -30,15 +34,17 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 /** Ignore canvas shortcuts while any app-level dialog (wizard, native dialog) owns focus. */
 function isDialogOpen(): boolean {
+  const s = useCanvasSessionStore.getState();
   return (
-    useCanvasSessionStore.getState().kickoffWizardOpen ||
+    s.kickoffWizardOpen ||
+    s.instantDesignModalOpen ||
     document.querySelector('dialog[open]') !== null
   );
 }
 
 function handleStudioEscape() {
   const s = useCanvasSessionStore.getState();
-  if (s.kickoffWizardOpen) return;
+  if (s.kickoffWizardOpen || s.instantDesignModalOpen) return;
   if (s.editingTextNodeId) s.setEditingTextNodeId(null);
   else if (s.shortcutsModalOpen) s.setShortcutsModalOpen(false);
   else if (s.galleryModalOpen) s.setGalleryModalOpen(false);
@@ -319,6 +325,7 @@ export function StudioPage() {
   const ready = useProjectRouteSync();
 
   const projectName = useStudioStore((s) => s.project.name);
+  const editorMode = useCanvasSessionStore((s) => s.editorMode);
   const outputDrawerOpen = useCanvasSessionStore((s) => s.outputDrawerOpen);
   const setOutputDrawerOpen = useCanvasSessionStore((s) => s.setOutputDrawerOpen);
   const leftPanelOpen = useCanvasSessionStore((s) => s.leftPanelOpen);
@@ -405,7 +412,8 @@ export function StudioPage() {
 
   if (!ready) return <StudioLoadingScreen />;
 
-  const panelLayoutKey = `${leftPanelOpen ? 'L' : 'x'}-${rightPanelOpen ? 'R' : 'x'}`;
+  const isEasy = editorMode === 'easy';
+  const panelLayoutKey = `${editorMode}-${leftPanelOpen ? 'L' : 'x'}-${rightPanelOpen ? 'R' : 'x'}`;
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--studio-canvas)] text-[var(--studio-text)]">
@@ -414,41 +422,52 @@ export function StudioPage() {
         onOpenOutput={() => setOutputDrawerOpen(true)}
         onWarmupCapture={handleWarmupCapture}
       />
-      <StudioStageBar onOpenOutput={() => setOutputDrawerOpen(true)} />
+      {isEasy ? (
+        <TopContextActionBar />
+      ) : (
+        <StudioStageBar onOpenOutput={() => setOutputDrawerOpen(true)} />
+      )}
 
-      {/* Precision Pro Workbench: Left Tool Rail + Resizable Panels */}
+      {/* Dual-Mode Workbench: Canva Easy Mode (Default) vs. Figma Precision Pro Mode */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <LeftToolRail />
-        <div className="min-w-0 flex-1">
-          <Group
-            key={panelLayoutKey}
-            orientation="horizontal"
-            id={`modu-workbench-${panelLayoutKey}`}
-          >
-            {leftPanelOpen && (
-              <>
-                <Panel defaultSize="19%" minSize="14%" maxSize="30%">
-                  <LeftMegaPalette />
-                </Panel>
-                <Separator className="w-[3px] bg-transparent transition hover:bg-[var(--studio-accent)]" />
-              </>
-            )}
-            <Panel minSize="35%">
-              {canvasViewMode === 'flow-map' ? (
-                <MultiScreenFlowCanvas />
-              ) : (
-                <InfiniteSandboxCanvas artboardElRef={artboardElRef} captureMode={captureMode} />
+        {isEasy ? <CanvaLeftRail /> : <LeftToolRail />}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="min-h-0 flex-1">
+            <Group
+              key={panelLayoutKey}
+              orientation="horizontal"
+              id={`modu-workbench-${panelLayoutKey}`}
+            >
+              {leftPanelOpen && (
+                <>
+                  <Panel
+                    defaultSize={isEasy ? '23%' : '19%'}
+                    minSize={isEasy ? '18%' : '14%'}
+                    maxSize="34%"
+                  >
+                    {isEasy ? <CanvaAssetDrawer /> : <LeftMegaPalette />}
+                  </Panel>
+                  <Separator className="w-[3px] bg-transparent transition hover:bg-[var(--studio-accent)]" />
+                </>
               )}
-            </Panel>
-            {rightPanelOpen && (
-              <>
-                <Separator className="w-[3px] bg-transparent transition hover:bg-[var(--studio-accent)]" />
-                <Panel defaultSize="21%" minSize="16%" maxSize="32%">
-                  <RightInspectorPanel />
-                </Panel>
-              </>
-            )}
-          </Group>
+              <Panel minSize="35%">
+                {canvasViewMode === 'flow-map' ? (
+                  <MultiScreenFlowCanvas />
+                ) : (
+                  <InfiniteSandboxCanvas artboardElRef={artboardElRef} captureMode={captureMode} />
+                )}
+              </Panel>
+              {rightPanelOpen && (
+                <>
+                  <Separator className="w-[3px] bg-transparent transition hover:bg-[var(--studio-accent)]" />
+                  <Panel defaultSize="21%" minSize="16%" maxSize="32%">
+                    <RightInspectorPanel />
+                  </Panel>
+                </>
+              )}
+            </Group>
+          </div>
+          {isEasy && canvasViewMode === 'focus' && <BottomPageStrip />}
         </div>
       </div>
 

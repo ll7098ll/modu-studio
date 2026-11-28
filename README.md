@@ -24,11 +24,11 @@
 
 ## ✨ 왜 Modu Studio인가요?
 
-**Modu Studio**는 비디자이너와 개발자 모두가 복잡한 툴 학습 없이 **레고 블록을 조립하듯 UI/UX 화면을 설계**하고, 완성된 화면을 **코딩 에이전트(Claude Code, Cursor, Antigravity, v0 등)가 즉시 구현할 수 있는 멀티모달 스펙(프롬프트 · DESIGN.md · React 코드 · Set-of-Mark PNG · Agent Skill ZIP)**으로 변환해 주는 **Local-First 웹 스튜디오**입니다.
+**Modu Studio**는 비디자이너와 개발자 모두가 피그마/XD 같은 복잡한 툴 학습 없이 **캔바 · 미리캔버스처럼 템플릿과 레고 섹션을 조합하고 원클릭으로 자동 스타일링**한 뒤, 완성된 화면을 **코딩 에이전트(Claude Code, Cursor, Antigravity, v0 등)가 즉시 구현할 수 있는 멀티모달 스펙(프롬프트 · DESIGN.md · React 코드 · Set-of-Mark PNG · Agent Skill ZIP)**으로 변환해 주는 **Local-First 웹 스튜디오**입니다.
 
-- **백엔드 불필요 (Local-First)**: 모든 프로젝트, 커스텀 프리팹, 레퍼런스 이미지는 브라우저 내 **Dexie(IndexedDB)**에 자동 저장됩니다.
-- **시각적 조립 + 구조적 추론**: 자유 캔버스에 배치한 블록을 **XY-Cut 알고리즘**으로 계층형 레이아웃 트리(`Row / Col / Grid`)로 자동 추론합니다.
-- **실시간 품질 보증**: 내장 오프라인 **UX 린트 & Auto-Fixer**가 대비, 간격, 계층, 빈 상태 등 UX 결함을 감지하고 원클릭으로 교정합니다.
+- **간편 조합 모드(기본) ↔ 정밀 프로 모드**: 기본은 캔바형 6대 시각 메뉴·상단 1줄 속성 바·하단 페이지 스트립으로 초간편 편집하고, 필요 시 클릭 한 번으로 피그마형 프로 워크벤치로 전환합니다.
+- **백엔드 불필요 (Local-First)**: 7대 자동 적용 엔진(브랜드 키트 · 이미지 색상 추출 · 4안 자동 조합 · 웹↔모바일 변환 등)과 프로젝트 저장(Dexie IndexedDB)이 100% 브라우저 로컬에서 0ms로 동작합니다.
+- **시각적 조립 + 구조적 추론 + 품질 보증**: XY-Cut 레이아웃 추론과 오프라인 UX Lint 자동 정돈으로 초보자가 조립해도 깨지지 않는 완성도를 유지합니다.
 
 ---
 
@@ -38,32 +38,32 @@
   <tr>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/canvas.svg" width="32" align="left" hspace="10" />
-      <strong>무한 샌드박스 캔버스 &amp; 스마트 조립</strong><br/><br/>
-      픽셀 눈금자, 1px/8px 정밀 이동(Nudge), 스마트 정렬·간격 가이드, 소켓 기반 자동 합성(Composability Matrix), 인라인 텍스트 직접 편집, 100단계 Immer Delta 실행 취소/다시 실행을 지원합니다.
+      <strong>캔바형 간편 조합 · 가드레일 섹션 스택</strong><br/><br/>
+      <strong>76종 풀 템플릿</strong> · <strong>68종 레고 섹션</strong> · <strong>12종 텍스트 조합</strong>을 클릭 한 번에 겹침 없이 쌓고, <code>↑/↓</code> 순서 이동 · <code>+ 여기에 섹션 추가</code> · <strong>다른 디자인 6종 즉시 교체</strong>를 지원합니다. 필요 시 프로 모드로 전환해 눈금자·소켓 합성·1px 정밀 편집도 가능합니다.
     </td>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/catalog.svg" width="32" align="left" hspace="10" />
-      <strong>508개 모듈 카탈로그 &amp; 한글 초성 검색</strong><br/><br/>
-      4대 슈퍼그룹 · 13개 카테고리 · shadcn/ui 프리미티브와 산업군별 도메인 블록을 제공합니다. <code>es-hangul</code> 초성 검색(예: <code>ㅊㅌ</code> → 차트)과 <code>Fuse.js</code> 퍼지 검색, <code>⌘K</code> 커맨드 팔레트를 지원합니다.
+      <strong>한 줄 4안 자동 조합 &amp; 508개 모듈 카탈로그</strong><br/><br/>
+      만들고 싶은 서비스만 한 줄로 적으면 0.1초 만에 서로 다른 <strong>완성 시안 4안(A/B/C/D)</strong>을 자동 생성합니다. <code>es-hangul</code> 한글 초성 검색(예: <code>ㅊㅌ</code> → 차트)과 508종 실제 UI 블록·15종 업종 콘텐츠 팩을 제공합니다.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/themes.svg" width="32" align="left" hspace="10" />
-      <strong>12종 디자인 시스템 테마 &amp; 3단계 피델리티</strong><br/><br/>
-      Clean SaaS, Linear Precision Dark, Fintech Crisp, Neo-Brutalist 등 12종 프리셋과 Accent 컬러 기반 자동 팔레트 생성(<code>culori</code>), <code>LoFi / MidFi / HiFi</code> 즉시 전환을 지원합니다.
+      <strong>24종 테마 · 4축 리믹스 · 이미지 1장 색상 추출</strong><br/><br/>
+      24종 디자인 시스템 프리셋, 5종 표면 질감(헤어라인·소프트카드·브루탈·에디토리얼·글래스), 원클릭 <code>분위기 셔플</code>, 그리고 <strong>로고/스크린샷 1장 업로드 시 OKLCH + WCAG AA 자동 배색 추출</strong>을 지원합니다.
     </td>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/ux-lint.svg" width="32" align="left" hspace="10" />
-      <strong>오프라인 UX 린트 &amp; Auto-Fixer</strong><br/><br/>
-      접근성, 레이아웃 정렬, 상태 누락(Loading/Empty/Error), 정보 밀도를 자동 감사하고 카테고리별 점수와 원클릭 자동 수정(Single / Batch Auto-Fix)을 제공합니다.
+      <strong>웹 ↔ 모바일 1클릭 변환 &amp; 자동 정돈</strong><br/><br/>
+      완성한 데스크톱(1280px) 화면을 <code>XY-Cut</code> 기반으로 <strong>모바일(390px) 화면으로 자동 변환</strong>하고, <code>✨ 자동 정돈</code> 한 번으로 정렬·간격·대비·상태 누락을 일괄 교정합니다.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/prototype.svg" width="32" align="left" hspace="10" />
-      <strong>멀티스크린 플로우 맵 &amp; 프로토타입 플레이어</strong><br/><br/>
-      단일 화면(Focus)과 전체 플로우 맵(<code>⇧F</code>)을 오가며 화면 간 이동 경로(<code>ScreenFlowEdge</code>)를 연결하고, 내장 프로토타입 플레이어에서 실제 인터랙션을 검증할 수 있습니다.
+      <strong>하단 페이지 스트립 · 자동 플로우 연결</strong><br/><br/>
+      하단 필름스트립에서 여러 페이지를 캔바 슬라이드처럼 추가·복제하고, <code>화면 자동 연결</code>로 CTA 버튼과 라우트를 자동 배선해 내장 프로토타입 플레이어에서 즉시 눌러볼 수 있습니다.
     </td>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/ai-spec.svg" width="32" align="left" hspace="10" />
@@ -81,9 +81,9 @@
 
 ```mermaid
 flowchart LR
-  A["1. 60초 킥오프 / 템플릿"] --> B["2. 무한 캔버스 조립"]
-  B --> C["3. UX 린트 · 플로우 검증"]
-  C --> D["4. XY-Cut 구조 추론"]
+  A["1. 한 줄 4안 조합 / 76종 템플릿"] --> B["2. 브랜드 키트 · 68종 섹션 조합"]
+  B --> C["3. 4축 스타일 셔플 · 모바일 자동변환"]
+  C --> D["4. 자동 정돈 · XY-Cut 추론"]
   D --> E1["AI 프롬프트 / DESIGN.md"]
   D --> E2["React + Tailwind 코드"]
   D --> E3["Set-of-Mark PNG 캡처"]
@@ -145,12 +145,12 @@ modu-studio/
 │   ├── components/
 │   │   ├── brand/              # ModuLogo 브랜드 컴포넌트
 │   │   ├── canvas/             # 무한 캔버스, 플로우 맵, 눈금자, 레드라인, 프로토타입 플레이어
-│   │   ├── workbench/          # 좌측 메가 팔레트, 우측 인스펙터, ⌘K 팔레트, 60초 킥오프 위저드
+│   │   ├── workbench/          # 캔바형 간편 레일·드로어·상단 컨텍스트 바·하단 페이지 스트립·4안 자동 조합 모달 + 프로 인스펙터
 │   │   ├── output/             # AiOutputStudioModal (멀티모달 AI 출력 스튜디오)
-│   │   ├── preview/            # 정적 아트보드 및 템플릿 프리뷰
+│   │   ├── preview/            # 정적 아트보드 및 LRU 캐시 템플릿 프리뷰
 │   │   └── layout/             # SiteShell, Header, Footer, Dialog
-│   ├── engines/                # 10개 핵심 순수 TypeScript 엔진 (XY-Cut, Prompt Compiler, UX Lint, Codegen 등)
-│   ├── registry/               # 508개 블록 카탈로그, Family 렌더러, 12종 테마 프리셋, 스타터/멀티스크린 템플릿
+│   ├── engines/                # 11개 핵심 순수 TypeScript 엔진 (7대 Auto-Apply, XY-Cut, Prompt Compiler, UX Lint, Codegen 등)
+│   ├── registry/               # 508개 블록 카탈로그, 68종 섹션 레시피, 12종 텍스트 조합, 24종 테마 프리셋, 76종 템플릿
 │   ├── store/                  # Zustand 스토어 (useStudioStore + Immer Patches, useCanvasSessionStore)
 │   ├── constants/              # 단축키 단일 소스(SHORTCUT_GROUPS)
 │   ├── types/                  # 핵심 도메인 타입 (studio.ts) 및 Zod 검증 스키마 (schema.ts)

@@ -1,16 +1,45 @@
+import { applyBrandKitToProject } from '@/engines/auto-apply/brandKit';
 import { STARTER_TEMPLATES, type StarterTemplate } from '@/registry/templates/starterTemplates';
-import type { ArtboardDocument, StudioProject } from '@/types/studio';
+import type { ArtboardDocument, BrandKitConfig, StudioProject } from '@/types/studio';
 
+const MAX_PREVIEW_CACHE = 36;
 const previewCache = new Map<string, StudioProject>();
 
-/** Builds a template once and caches it for read-only previews (never mutated). */
-export function getTemplatePreviewProject(templateId: string): StudioProject | null {
-  const cached = previewCache.get(templateId);
-  if (cached) return cached;
+/** Builds a template once and caches it with LRU eviction for smooth 76+ template previews. */
+export function getTemplatePreviewProject(
+  templateId: string,
+  brandKit?: BrandKitConfig | null,
+): StudioProject | null {
+  const cacheKey = brandKit
+    ? `${templateId}::${brandKit.brandName}::${brandKit.industryId}::${brandKit.accentColor}::${brandKit.darkMode ? 'd' : 'l'}`
+    : templateId;
+
+  const cached = previewCache.get(cacheKey);
+  if (cached) {
+    // Refresh LRU order
+    previewCache.delete(cacheKey);
+    previewCache.set(cacheKey, cached);
+    return cached;
+  }
+
   const tpl = STARTER_TEMPLATES.find((t) => t.id === templateId);
   if (!tpl) return null;
-  const built = tpl.build();
-  previewCache.set(templateId, built);
+
+  const built = tpl.build(brandKit ?? undefined);
+  // Hand-crafted templates ignore build(override), so apply BrandKit post-build if requested
+  if (brandKit && !templateId.startsWith('tpl-')) {
+    applyBrandKitToProject(built, brandKit, {
+      applyPalette: true,
+      overwriteManual: true,
+      updateMeta: true,
+    });
+  }
+
+  if (previewCache.size >= MAX_PREVIEW_CACHE) {
+    const oldestKey = previewCache.keys().next().value;
+    if (oldestKey) previewCache.delete(oldestKey);
+  }
+  previewCache.set(cacheKey, built);
   return built;
 }
 
@@ -35,7 +64,19 @@ export function countBlocks(project: StudioProject): number {
   );
 }
 
-export type TemplateFacet = 'all' | 'flow' | 'desktop' | 'mobile' | 'ai-dev' | 'industry';
+export type TemplateFacet =
+  | 'all'
+  | 'flow'
+  | 'landing'
+  | 'dashboard'
+  | 'commerce'
+  | 'mobile'
+  | 'portfolio'
+  | 'local-booking'
+  | 'ai-dev'
+  | 'event-community'
+  | 'desktop'
+  | 'industry';
 
 const AI_DEV = new Set(['ai-workspace', 'devops-console', 'ai-launch-flow', 'linear-kanban']);
 const INDUSTRY = new Set([
@@ -46,25 +87,57 @@ const INDUSTRY = new Set([
   'mobile-commerce-flow',
   'mobile-fintech',
 ]);
+const FLOW_LEGACY = new Set([
+  'saas-multipage-flow',
+  'mobile-commerce-flow',
+  'healthcare-booking-flow',
+  'ai-launch-flow',
+]);
+const MOBILE_LEGACY = new Set(['mobile-fintech', 'mobile-commerce-flow']);
 
 export function templateMatchesFacet(tpl: StarterTemplate, facet: TemplateFacet): boolean {
   if (facet === 'all') return true;
-  const project = getTemplatePreviewProject(tpl.id);
-  if (!project) return false;
-  const screens = Object.keys(project.artboards).length;
-  const entry = getEntryArtboard(project);
+
+  // Fast metadata path (avoids building all 76 templates on filter count!)
+  if (tpl.category) {
+    if (facet === 'desktop') return tpl.device !== 'mobile';
+    if (facet === 'mobile') return tpl.device === 'mobile' || tpl.category === 'mobile';
+    if (facet === 'industry') {
+      return tpl.category === 'commerce' || tpl.category === 'local-booking';
+    }
+    return tpl.category === facet;
+  }
+
+  // Legacy 14 templates metadata matching
   switch (facet) {
     case 'flow':
-      return screens > 1;
+      return FLOW_LEGACY.has(tpl.id);
     case 'desktop':
-      return entry?.preset !== 'mobile';
+      return !MOBILE_LEGACY.has(tpl.id);
     case 'mobile':
-      return entry?.preset === 'mobile';
+      return MOBILE_LEGACY.has(tpl.id);
     case 'ai-dev':
       return AI_DEV.has(tpl.id);
     case 'industry':
       return INDUSTRY.has(tpl.id);
+    case 'landing':
+      return tpl.id === 'landing-page' || tpl.id === 'ai-launch-flow';
+    case 'dashboard':
+      return (
+        tpl.id === 'saas-dashboard' ||
+        tpl.id === 'linear-kanban' ||
+        tpl.id === 'devops-console' ||
+        tpl.id === 'saas-multipage-flow'
+      );
+    case 'commerce':
+      return tpl.id === 'food-commerce-app' || tpl.id === 'mobile-commerce-flow';
+    case 'local-booking':
+      return (
+        tpl.id === 'healthcare-portal' ||
+        tpl.id === 'travel-booking-app' ||
+        tpl.id === 'healthcare-booking-flow'
+      );
     default:
-      return true;
+      return false;
   }
 }

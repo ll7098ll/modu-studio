@@ -2,13 +2,18 @@ import { nanoid } from 'nanoid';
 import { assignHierarchicalMarkIds } from '@/engines/sandbox/markId';
 import { getCatalogItem } from '@/registry/catalog';
 import {
+  buildProjectFromBlueprint,
+  DECLARATIVE_TEMPLATE_BLUEPRINTS,
+  type TemplateGalleryCategory,
+} from '@/registry/templates/composeTemplate';
+import {
   buildAiLaunchFlowProject,
   buildHealthcareFlowProject,
   buildMobileCommerceFlowProject,
   buildSaasMultiPageFlowProject,
 } from '@/registry/templates/multiScreenTemplates';
 import { createDefaultDesignSystem } from '@/registry/themes/presets';
-import type { ArtboardDocument, SandboxNode, StudioProject } from '@/types/studio';
+import type { ArtboardDocument, BrandKitConfig, SandboxNode, StudioProject } from '@/types/studio';
 
 export interface StarterTemplate {
   id: string;
@@ -17,7 +22,10 @@ export interface StarterTemplate {
   description: string;
   themePresetId: string;
   badge: string;
-  build: () => StudioProject;
+  category?: Exclude<TemplateGalleryCategory, 'all'>;
+  industryId?: string;
+  device?: 'desktop' | 'mobile';
+  build: (brandKitOverride?: Partial<BrandKitConfig>) => StudioProject;
 }
 
 export function createNodeFromCatalog(
@@ -1310,9 +1318,23 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     id: 'blank-sandbox',
     name: 'Blank Canvas',
     koName: '빈 캔버스',
-    description: '백지 아트보드에서 262종 UI/UX 컴포넌트를 자유롭게 설계',
+    description: '백지 아트보드에서 508종 UI/UX 컴포넌트를 자유롭게 설계',
     themePresetId: 'clean-saas',
     badge: '빈 캔버스',
     build: buildBlankSandboxProject,
   },
+  ...DECLARATIVE_TEMPLATE_BLUEPRINTS.map(
+    (bp): StarterTemplate => ({
+      id: bp.id,
+      name: bp.name,
+      koName: bp.koName,
+      description: bp.description,
+      themePresetId: bp.themePresetId,
+      badge: bp.badge,
+      category: bp.category,
+      industryId: bp.industryId,
+      device: bp.screens[0]?.preset ?? 'desktop',
+      build: (brandKitOverride) => buildProjectFromBlueprint(bp, brandKitOverride),
+    }),
+  ),
 ];

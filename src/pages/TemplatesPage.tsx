@@ -1,15 +1,5 @@
 import { getChoseong } from 'es-hangul';
-import {
-  ArrowRight,
-  Eye,
-  GitBranch,
-  Layers,
-  Monitor,
-  Search,
-  Smartphone,
-  Wand2,
-  X,
-} from 'lucide-react';
+import { ArrowRight, Eye, Monitor, Search, Smartphone, Sparkles, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -27,24 +17,30 @@ import {
 import { ArtboardThumbnail } from '@/components/preview/StaticArtboard';
 import {
   countBlocks,
-  getEntryArtboard,
   getOrderedArtboards,
   getTemplatePreviewProject,
   type TemplateFacet,
   templateMatchesFacet,
 } from '@/components/preview/templatePreview';
+import { LazyTemplateThumbnail } from '@/components/workbench/LazyVisibleThumbnail';
+import { createDefaultBrandKit, INDUSTRY_CONTENT_PACKS } from '@/engines/auto-apply/brandKit';
 import { STARTER_TEMPLATES, type StarterTemplate } from '@/registry/templates/starterTemplates';
 import { getThemePreset } from '@/registry/themes/presets';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
+import type { BrandKitConfig } from '@/types/studio';
 
 const FACETS: Array<{ id: TemplateFacet; label: string }> = [
   { id: 'all', label: '전체' },
+  { id: 'landing', label: '랜딩 · 소개' },
+  { id: 'mobile', label: '모바일 앱 (390px)' },
+  { id: 'dashboard', label: '대시보드 · 어드민' },
+  { id: 'commerce', label: '쇼핑몰 · 상세페이지' },
+  { id: 'local-booking', label: '카페 · 병원 · 예약' },
+  { id: 'portfolio', label: '포트폴리오 · 명함' },
   { id: 'flow', label: '멀티스크린 플로우' },
-  { id: 'desktop', label: '데스크톱 웹앱' },
-  { id: 'mobile', label: '모바일 (390px)' },
   { id: 'ai-dev', label: 'AI · 개발자' },
-  { id: 'industry', label: '커머스 · 헬스 · 여행' },
+  { id: 'event-community', label: '이벤트 · 커뮤니티' },
 ];
 
 const CHOSEONG_ONLY = /^[ㄱ-ㅎ]+$/;
@@ -52,13 +48,21 @@ const CHOSEONG_ONLY = /^[ㄱ-ㅎ]+$/;
 export function TemplatesPage() {
   const navigate = useNavigate();
   const createNewProject = useStudioStore((s) => s.createNewProject);
+  const applyBrandKit = useStudioStore((s) => s.applyBrandKit);
   const setCanvasViewMode = useCanvasSessionStore((s) => s.setCanvasViewMode);
   const setKickoffWizardOpen = useCanvasSessionStore((s) => s.setKickoffWizardOpen);
+  const setInstantDesignModalOpen = useCanvasSessionStore((s) => s.setInstantDesignModalOpen);
 
   const [facet, setFacet] = useState<TemplateFacet>('all');
   const [query, setQuery] = useState('');
   const [previewTpl, setPreviewTpl] = useState<StarterTemplate | null>(null);
   const [previewScreenIdx, setPreviewScreenIdx] = useState(0);
+
+  // Live Brand Kit preview across all 76+ template cards!
+  const [brandPreviewOn, setBrandPreviewOn] = useState(false);
+  const [brandDraft, setBrandDraft] = useState<BrandKitConfig>(() => createDefaultBrandKit('cafe'));
+
+  const activeBrand = brandPreviewOn ? brandDraft : null;
 
   useEffect(() => {
     document.title = '템플릿 갤러리 · Modu';
@@ -90,8 +94,8 @@ export function TemplatesPage() {
   }, [facet, query]);
 
   const previewProject = useMemo(
-    () => (previewTpl ? getTemplatePreviewProject(previewTpl.id) : null),
-    [previewTpl],
+    () => (previewTpl ? getTemplatePreviewProject(previewTpl.id, activeBrand) : null),
+    [previewTpl, activeBrand],
   );
   const previewScreens = useMemo(
     () => (previewProject ? getOrderedArtboards(previewProject) : []),
@@ -100,9 +104,12 @@ export function TemplatesPage() {
   const activePreviewScreen = previewScreens[previewScreenIdx] ?? previewScreens[0];
 
   const handleUseTemplate = async (tpl: StarterTemplate) => {
-    const proj = getTemplatePreviewProject(tpl.id);
-    const screenCount = proj ? Object.keys(proj.artboards).length : 1;
     const newId = await createNewProject({ templateId: tpl.id });
+    if (activeBrand) {
+      applyBrandKit(activeBrand, { applyPalette: true, overwriteManual: true });
+    }
+    const created = useStudioStore.getState().project;
+    const screenCount = Object.keys(created.artboards).length;
     setCanvasViewMode(screenCount > 1 ? 'flow-map' : 'focus');
     setPreviewTpl(null);
     toast.success(`"${tpl.koName}" 템플릿으로 새 프로젝트를 만들었습니다.`);
@@ -117,18 +124,104 @@ export function TemplatesPage() {
           <div>
             <h1 className={pageTitle}>템플릿 갤러리</h1>
             <p className={pageLead}>
-              단일 화면 스타터부터 화면 흐름이 연결된 멀티스크린 앱까지 {STARTER_TEMPLATES.length}
-              종의 템플릿을 비교하고, 클릭 한 번으로 새 프로젝트를 시작하세요.
+              랜딩·모바일 앱·쇼핑몰·대시보드·예약·멀티플로우까지{' '}
+              <strong>{STARTER_TEMPLATES.length}종</strong>의 템플릿을 내 브랜드로 미리 채워보고,
+              클릭 한 번으로 바로 편집을 시작하세요.
             </p>
           </div>
-          <button type="button" onClick={() => setKickoffWizardOpen(true)} className={btnSecondary}>
-            <Wand2 className="h-4 w-4 text-[var(--studio-component)]" />
-            <span>직접 조합하기 (60초 마법사)</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setInstantDesignModalOpen(true)}
+              className={btnPrimary}
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>한 줄로 시안 4안 자동 조합</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setKickoffWizardOpen(true)}
+              className={btnSecondary}
+            >
+              <Wand2 className="h-4 w-4 text-[var(--studio-component)]" />
+              <span>60초 마법사</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Live Smart Brand Kit Preview Bar */}
+        <div className="mt-5 flex flex-col gap-3 rounded-[12px] border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-2.5">
+            <label className="flex cursor-pointer items-center gap-2 text-[13px] font-bold">
+              <input
+                type="checkbox"
+                checked={brandPreviewOn}
+                onChange={(e) => setBrandPreviewOn(e.target.checked)}
+                className="h-4 w-4 accent-[#ff5436]"
+              />
+              <span>내 브랜드로 모든 템플릿 자동 미리채움</span>
+            </label>
+            <span className="hidden rounded bg-[var(--studio-accent-soft)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--studio-accent)] sm:inline">
+              자동 적용
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              value={brandDraft.brandName}
+              onChange={(e) => {
+                setBrandDraft((d) => ({ ...d, brandName: e.target.value }));
+                if (!brandPreviewOn) setBrandPreviewOn(true);
+              }}
+              placeholder="내 브랜드명 (예: 성수 로스터리)"
+              aria-label="내 브랜드명"
+              className={`${inputBase} h-8 w-44 text-[12.5px]`}
+            />
+            <select
+              value={brandDraft.industryId}
+              onChange={(e) => {
+                const pack = INDUSTRY_CONTENT_PACKS.find((p) => p.id === e.target.value);
+                if (pack) {
+                  setBrandDraft((d) => ({
+                    ...d,
+                    industryId: pack.id,
+                    tagline: pack.tagline,
+                    accentColor: pack.recommendedAccent,
+                    darkMode: pack.defaultDark,
+                  }));
+                  setBrandPreviewOn(true);
+                }
+              }}
+              aria-label="업종 선택"
+              className={`${inputBase} h-8 w-44 text-[12.5px]`}
+            >
+              {INDUSTRY_CONTENT_PACKS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.emoji} {p.label}
+                </option>
+              ))}
+            </select>
+            <label className="relative h-8 w-9 cursor-pointer overflow-hidden rounded-[6px] border border-[var(--studio-border-strong)]">
+              <input
+                type="color"
+                value={brandDraft.accentColor}
+                onChange={(e) => {
+                  setBrandDraft((d) => ({ ...d, accentColor: e.target.value }));
+                  setBrandPreviewOn(true);
+                }}
+                aria-label="브랜드 색상"
+                className="absolute -inset-2 h-12 w-12 cursor-pointer opacity-0"
+              />
+              <span
+                className="block h-full w-full"
+                style={{ background: brandDraft.accentColor }}
+              />
+            </label>
+          </div>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="mt-6 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+        <div className="mt-5 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
           <div
             className="flex flex-wrap items-center gap-1.5"
             role="toolbar"
@@ -150,12 +243,12 @@ export function TemplatesPage() {
             ))}
           </div>
 
-          <div className="relative w-full lg:w-72">
+          <div className="relative w-full shrink-0 lg:w-72">
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[var(--studio-text-muted)]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="템플릿 검색 (예: 핀테크, 병원, ㅋㅁㅅ)"
+              placeholder="템플릿 검색 (예: 카페, 쇼핑몰, ㅋㅁㅅ)"
               aria-label="템플릿 검색"
               className={`${inputBase} h-9 pr-8 pl-9 text-[13px]`}
             />
@@ -172,12 +265,12 @@ export function TemplatesPage() {
           </div>
         </div>
 
-        {/* Template Grid */}
+        {/* Lazy-Rendered 76+ Template Grid */}
         {filtered.length === 0 ? (
           <div className="mt-8 rounded-[14px] border border-dashed border-[var(--studio-border-strong)] bg-[var(--studio-surface-subtle)] p-10 text-center">
             <p className="text-[15px] font-semibold">조건에 맞는 템플릿이 없습니다</p>
             <p className="mt-1 text-[13px] text-[var(--studio-text-secondary)]">
-              필터를 전체로 바꾸거나 60초 앱 기획 마법사로 원하는 화면 조합을 바로 생성해 보세요.
+              필터를 초기화하거나 한 줄 입력 4안 자동 조합으로 원하는 시안을 바로 만들어 보세요.
             </p>
             <div className="mt-4 flex justify-center gap-2">
               <button
@@ -192,23 +285,18 @@ export function TemplatesPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setKickoffWizardOpen(true)}
+                onClick={() => setInstantDesignModalOpen(true)}
                 className={btnPrimary}
               >
-                60초 마법사 열기
+                한 줄 4안 자동 조합
               </button>
             </div>
           </div>
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((tpl) => {
-              const proj = getTemplatePreviewProject(tpl.id);
-              const entry = proj ? getEntryArtboard(proj) : undefined;
-              const screens = proj ? Object.keys(proj.artboards).length : 1;
-              const blocks = proj ? countBlocks(proj) : 0;
-              const flows = proj?.screenFlows?.length ?? 0;
               const theme = getThemePreset(tpl.themePresetId);
-              const isMobile = entry?.preset === 'mobile';
+              const isMobile = tpl.device === 'mobile' || tpl.id.includes('mobile');
 
               return (
                 <article
@@ -223,15 +311,11 @@ export function TemplatesPage() {
                     }}
                     className="group relative block w-full border-b border-[var(--studio-border)] bg-[var(--studio-canvas)] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--studio-accent)]"
                   >
-                    {proj && entry ? (
-                      <ArtboardThumbnail
-                        artboard={entry}
-                        designSystem={proj.designSystem}
-                        aspect={0.62}
-                      />
-                    ) : (
-                      <div className="aspect-[16/10] bg-[var(--studio-surface-subtle)]" />
-                    )}
+                    <LazyTemplateThumbnail
+                      templateId={tpl.id}
+                      brandKit={activeBrand}
+                      aspect={0.62}
+                    />
                     <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-[6px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/92 px-2 py-1 text-[11px] font-semibold text-[var(--studio-text)] opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
                       <Eye className="h-3 w-3" />
                       <span>화면 미리보기</span>
@@ -258,7 +342,7 @@ export function TemplatesPage() {
                           {[
                             theme.palette.background,
                             theme.palette.surface,
-                            theme.palette.accent,
+                            activeBrand ? activeBrand.accentColor : theme.palette.accent,
                           ].map((hex, i) => (
                             <span
                               key={i}
@@ -269,23 +353,12 @@ export function TemplatesPage() {
                         </div>
                       </div>
 
-                      <h2 className="mt-2.5 text-[16px] font-bold tracking-[-0.015em] text-[var(--studio-text)]">
+                      <h2 className="mt-2.5 text-[15.5px] font-bold tracking-[-0.015em] text-[var(--studio-text)]">
                         {tpl.koName}
                       </h2>
                       <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[var(--studio-text-secondary)]">
                         {tpl.description}
                       </p>
-
-                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-[var(--studio-text-muted)]">
-                        <span className="inline-flex items-center gap-1">
-                          <Layers className="h-3 w-3" /> {screens}화면 · {blocks}블록
-                        </span>
-                        {flows > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[var(--studio-socket)]">
-                            <GitBranch className="h-3 w-3" /> 플로우 {flows}개
-                          </span>
-                        )}
-                      </div>
                     </div>
 
                     <div className="mt-4 flex items-center gap-2 border-t border-[var(--studio-border)] pt-3">
@@ -314,22 +387,22 @@ export function TemplatesPage() {
           </div>
         )}
 
-        {/* Bottom Wizard Banner */}
+        {/* Bottom Instant Synthesizer Banner */}
         <div className="mt-12 flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-6 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-[17px] font-bold">원하는 화면 조합이 따로 있으신가요?</h2>
+            <h2 className="text-[17px] font-bold">원하는 조합이 딱 안 보이시나요?</h2>
             <p className="mt-1 text-[13.5px] text-[var(--studio-text-secondary)]">
-              앱 유형, 12종 디자인 시스템, 포함할 화면(로그인·대시보드·상세·결제·설정)을 직접 골라
-              멀티스크린 앱을 즉시 생성할 수 있습니다.
+              만들고 싶은 서비스만 한 줄로 적으면 업종 카피·테마·섹션이 다른 4가지 시안을 0.1초 만에
+              자동으로 조합해 드립니다.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setKickoffWizardOpen(true)}
+            onClick={() => setInstantDesignModalOpen(true)}
             className={`${btnPrimary} shrink-0`}
           >
-            <Wand2 className="h-4 w-4" />
-            <span>60초 마법사 실행</span>
+            <Sparkles className="h-4 w-4" />
+            <span>한 줄 4안 자동 조합</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -353,7 +426,7 @@ export function TemplatesPage() {
                 onClick={() => void handleUseTemplate(previewTpl)}
                 className={btnPrimary}
               >
-                <span>이 템플릿으로 프로젝트 생성</span>
+                <span>이 템플릿으로 편집 시작</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </>
@@ -362,7 +435,6 @@ export function TemplatesPage() {
       >
         {previewTpl && previewProject && activePreviewScreen && (
           <div className="space-y-4">
-            {/* Multi-screen tabs */}
             {previewScreens.length > 1 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 {previewScreens.map((ab, idx) => (

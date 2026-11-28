@@ -178,6 +178,8 @@ export interface SandboxNode {
   variant: string;
   props: Record<string, unknown>;
   styleOverride?: NodeStyleOverride;
+  sectionRole?: string;
+  userEditedProps?: string[];
 
   ux: {
     intentNote?: string;
@@ -266,9 +268,29 @@ export interface DesignPalette {
   warning: string;
 }
 
+export type SurfaceArchetype =
+  | 'clean-hairline'
+  | 'soft-card'
+  | 'neo-brutal'
+  | 'editorial-paper'
+  | 'glass-depth';
+
+export type BrandTone = 'friendly' | 'professional' | 'editorial' | 'bold';
+
+export interface BrandKitConfig {
+  brandName: string;
+  tagline: string;
+  industryId: string;
+  accentColor: string;
+  darkMode: boolean;
+  tone: BrandTone;
+  logoEmoji?: string;
+}
+
 export interface DesignSystemConfig {
   fidelity: FidelityLevel;
   presetId: string;
+  surfaceArchetype?: SurfaceArchetype;
   palette: DesignPalette;
   typography: {
     headingFont: string;
@@ -310,6 +332,7 @@ export interface StudioProject {
   artboards: Record<string, ArtboardDocument>;
   screenFlows?: ScreenFlowEdge[];
   designSystem: DesignSystemConfig;
+  brandKit?: BrandKitConfig;
   snapshots: CapturedSnapshot[];
   updatedAt: string;
 }

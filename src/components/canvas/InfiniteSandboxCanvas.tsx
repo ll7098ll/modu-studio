@@ -23,6 +23,7 @@ import { CanvasContextMenu } from '@/components/canvas/CanvasContextMenu';
 import { CanvasRedlines } from '@/components/canvas/CanvasRedlines';
 import { CanvasRulers } from '@/components/canvas/CanvasRulers';
 import { FloatingQuickBar } from '@/components/canvas/FloatingQuickBar';
+import { detectVisualSections } from '@/engines/auto-apply/sectionStack';
 import {
   findCompatibleHostsOnArtboard,
   getAbsoluteBounds,
@@ -58,6 +59,11 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
   const designSystem = project.designSystem;
 
   const studioTheme = useCanvasSessionStore((s) => s.studioTheme);
+  const editorMode = useCanvasSessionStore((s) => s.editorMode);
+  const setLeftTab = useCanvasSessionStore((s) => s.setLeftTab);
+  const leftPanelOpen = useCanvasSessionStore((s) => s.leftPanelOpen);
+  const toggleLeftPanel = useCanvasSessionStore((s) => s.toggleLeftPanel);
+  const setPendingSectionInsertIndex = useCanvasSessionStore((s) => s.setPendingSectionInsertIndex);
   const rightTab = useCanvasSessionStore((s) => s.rightTab);
   const showSoMOverlay = useCanvasSessionStore((s) => s.showSoMOverlay);
   const camera = useCanvasSessionStore((s) => s.camera);
@@ -568,6 +574,7 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
         <div
           ref={artboardElRef}
           data-fidelity={designSystem.fidelity}
+          data-surface-archetype={designSystem.surfaceArchetype ?? 'clean-hairline'}
           onDoubleClick={(e) => {
             if (mode === 'play' || isCapturingAny) return;
             // Double-clicking empty space on the artboard creates an instant editable text block (like FigJam/Figma)
@@ -859,16 +866,76 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
               className="pointer-events-none absolute z-50 border border-[#ff5436] bg-[#ff5436]/10"
             />
           )}
+
+          {/* Easy Mode Guardrailed Section Insertion Slots ("+ 여기에 섹션 추가") */}
+          {editorMode === 'easy' && !isCapturingAny && mode === 'edit' && (
+            <>
+              {detectVisualSections(artboard).map((sec, idx, arr) => {
+                const nextSec = arr[idx + 1];
+                const midY = nextSec
+                  ? Math.round((sec.yEnd + nextSec.yStart) / 2)
+                  : Math.min(artboard.height - 22, sec.yEnd + 16);
+                return (
+                  <div
+                    key={`ins-${sec.id}`}
+                    data-export-exclude="true"
+                    style={{ top: midY - 12 }}
+                    className="group/ins absolute inset-x-4 z-30 flex h-6 items-center justify-center"
+                    onPointerDown={(e) => e.stopPropagation()}
+                  >
+                    <div className="h-[1.5px] flex-1 bg-transparent transition group-hover/ins:bg-[var(--studio-accent)]/60" />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPendingSectionInsertIndex(idx + 1);
+                        setLeftTab('sections');
+                        if (!leftPanelOpen) toggleLeftPanel();
+                        toast.info(`#${idx + 2} 위치에 넣을 섹션을 좌측에서 클릭하세요.`);
+                      }}
+                      className="flex items-center gap-1 rounded-full border border-[var(--studio-accent)] bg-[var(--studio-surface)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--studio-accent)] opacity-0 shadow-xs transition group-hover/ins:opacity-100 hover:bg-[var(--studio-accent)] hover:text-white"
+                    >
+                      <Plus className="h-3 w-3" />
+                      <span>여기에 섹션 추가</span>
+                    </button>
+                    <div className="h-[1.5px] flex-1 bg-transparent transition group-hover/ins:bg-[var(--studio-accent)]/60" />
+                  </div>
+                );
+              })}
+            </>
+          )}
         </div>
+
+        {/* Easy Mode Bottom "+ 새 섹션 추가" CTA right below the Artboard */}
+        {editorMode === 'easy' && !isCapturingAny && mode === 'edit' && (
+          <div
+            data-export-exclude="true"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="mt-3 flex justify-center"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setPendingSectionInsertIndex(null);
+                setLeftTab('sections');
+                if (!leftPanelOpen) toggleLeftPanel();
+              }}
+              className="flex items-center gap-1.5 rounded-full border border-dashed border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/90 px-4 py-1.5 text-[11.5px] font-semibold text-[var(--studio-text-secondary)] shadow-xs transition hover:border-[var(--studio-accent)] hover:text-[var(--studio-accent)]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>아래에 새 섹션 쌓기</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Right-Click Context Menu */}
       <CanvasContextMenu />
 
       {/* =================================================================
-          Clean Bottom Canvas Drafting Aids HUD (Primary Tools live in LeftToolRail)
+          Clean Bottom Canvas Drafting Aids HUD (Pro Mode only; Easy Mode stays clutter-free)
          ================================================================= */}
-      {!isCapturingAny && (
+      {!isCapturingAny && editorMode === 'pro' && (
         <div
           data-export-exclude="true"
           onPointerDown={(e) => e.stopPropagation()}
@@ -989,12 +1056,14 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
         </div>
       )}
 
-      {/* Floating Contextual Quick-Bar (Swap / Direct Text / Item Count -/+ / Typography / Color) */}
-      <FloatingQuickBar
-        viewportRef={viewportRef}
-        artboardElRef={artboardElRef}
-        captureMode={captureMode}
-      />
+      {/* Floating Contextual Quick-Bar (Pro mode; Easy mode uses TopContextActionBar) */}
+      {editorMode === 'pro' && (
+        <FloatingQuickBar
+          viewportRef={viewportRef}
+          artboardElRef={artboardElRef}
+          captureMode={captureMode}
+        />
+      )}
     </div>
   );
 }

@@ -79,13 +79,13 @@ export function IntroPage() {
   const navigate = useNavigate();
   const savedProjects = useStudioStore((s) => s.savedProjects);
   const createNewProject = useStudioStore((s) => s.createNewProject);
-  const setKickoffWizardOpen = useCanvasSessionStore((s) => s.setKickoffWizardOpen);
 
   useEffect(() => {
     document.title = 'Modu — 블록처럼 조립하는 UI/UX 스튜디오';
   }, []);
 
   const latestProject = savedProjects[0];
+  const setInstantDesignModalOpen = useCanvasSessionStore((s) => s.setInstantDesignModalOpen);
 
   const featuredTemplates = useMemo(
     () =>
@@ -133,35 +133,35 @@ export function IntroPage() {
             )}
 
             <h1 className="text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-[1.1] tracking-[-0.035em] text-[var(--studio-text)]">
-              블록처럼 조립하고,
+              템플릿과 섹션을 레고처럼 조합하고,
               <br />
-              AI가 바로 구현할 스펙과 코드까지.
+              클릭 한 번으로 완성하는 UI/UX 스튜디오.
             </h1>
 
             <p className="mt-5 max-w-[58ch] text-[16px] leading-[1.68] text-[var(--studio-text-secondary)]">
-              말로 설명하기 어려운 화면 구조를 {ALL_CATALOG_ITEMS.length}종의 실제 UI 블록으로 직접
-              배치하세요. 테마 전환, 멀티스크린 플로우 시뮬레이션, Set-of-Mark 캡처와 React 코드
-              추출까지 브라우저 안에서 바로 끝납니다.
+              복잡한 피그마 지식 없이 {STARTER_TEMPLATES.length}종 템플릿과 68종 레고 섹션을
+              조합하세요. 브랜드·업종 카피 자동 채우기, 이미지 1장 색상 추출, 모바일 자동 변환,
+              React 코드·AI 스펙 추출까지 브라우저 안에서 바로 끝납니다.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/studio" className={`${btnPrimary} h-11 px-5 text-[14.5px]`}>
-                <Sparkles className="h-4 w-4" />
-                <span>스튜디오 바로 시작</span>
-              </Link>
               <button
                 type="button"
-                onClick={() => setKickoffWizardOpen(true)}
-                className={`${btnSecondary} h-11 px-5 text-[14.5px]`}
+                onClick={() => setInstantDesignModalOpen(true)}
+                className={`${btnPrimary} h-11 px-5 text-[14.5px]`}
               >
-                <Wand2 className="h-4 w-4 text-[var(--studio-component)]" />
-                <span>60초 앱 기획 마법사</span>
+                <Sparkles className="h-4 w-4" />
+                <span>한 줄로 시안 4안 자동 조합</span>
               </button>
+              <Link to="/studio" className={`${btnSecondary} h-11 px-5 text-[14.5px]`}>
+                <Wand2 className="h-4 w-4 text-[var(--studio-accent)]" />
+                <span>간편 스튜디오 열기</span>
+              </Link>
               <Link
-                to="/projects"
+                to="/templates"
                 className="inline-flex h-11 items-center gap-1.5 px-3 text-[14px] font-medium text-[var(--studio-text-secondary)] transition-colors hover:text-[var(--studio-text)]"
               >
-                <span>내 프로젝트 ({savedProjects.length})</span>
+                <span>템플릿 {STARTER_TEMPLATES.length}종 보기</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

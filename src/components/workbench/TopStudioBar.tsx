@@ -69,6 +69,8 @@ export function TopStudioBar({
 
   const studioTheme = useCanvasSessionStore((s) => s.studioTheme);
   const toggleStudioTheme = useCanvasSessionStore((s) => s.toggleStudioTheme);
+  const editorMode = useCanvasSessionStore((s) => s.editorMode);
+  const setEditorMode = useCanvasSessionStore((s) => s.setEditorMode);
   const mode = useCanvasSessionStore((s) => s.mode);
   const setMode = useCanvasSessionStore((s) => s.setMode);
   const canvasViewMode = useCanvasSessionStore((s) => s.canvasViewMode);
@@ -657,46 +659,84 @@ export function TopStudioBar({
         </div>
       </div>
 
-      {/* RIGHT: Fidelity + SoM + Lint + Zoom Popover + Snapshot + Inspector Toggle + Signal Coral CTA */}
+      {/* RIGHT: Easy/Pro Mode + Fidelity(Pro) + SoM(Pro) + Lint + Zoom + Snapshot + CTA */}
       <div className="flex shrink-0 items-center gap-1.5">
-        {/* Fidelity Switch */}
-        <div className="hidden items-center rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-0.5 xl:flex">
+        {/* Easy (Canva) vs. Pro (Figma) Mode Toggle */}
+        <div
+          role="group"
+          aria-label="편집 난이도 모드"
+          className="flex items-center rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-0.5"
+        >
           {(
             [
-              ['lofi', 'Wire'],
-              ['midfi', 'Mid'],
-              ['hifi', 'Hi-Fi'],
-            ] as Array<[FidelityLevel, string]>
-          ).map(([fid, label]) => (
+              ['easy', '간편'],
+              ['pro', '프로'],
+            ] as const
+          ).map(([id, lbl]) => (
             <button
-              key={fid}
+              key={id}
               type="button"
-              onClick={() => setFidelity(fid)}
-              className={`whitespace-nowrap rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition ${
-                project.designSystem.fidelity === fid
-                  ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
+              onClick={() => {
+                setEditorMode(id);
+                toast.success(
+                  id === 'easy'
+                    ? '간편 조합 모드(캔바형)로 전환했습니다.'
+                    : '정밀 프로 모드(피그마형)로 전환했습니다.',
+                );
+              }}
+              className={`whitespace-nowrap rounded-[4px] px-2 py-0.5 text-[10.5px] font-bold transition ${
+                editorMode === id
+                  ? 'bg-[var(--studio-accent)] text-white shadow-2xs'
                   : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
               }`}
             >
-              {label}
+              {lbl}
             </button>
           ))}
         </div>
 
-        {/* SoM Overlay Toggle */}
-        <button
-          type="button"
-          onClick={toggleSoMOverlay}
-          title="Set-of-Mark([B-XX]) 번호 오버레이 표시 (⇧M)"
-          aria-pressed={showSoMOverlay}
-          className={`flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] border px-2 font-mono text-[10px] font-semibold transition ${
-            showSoMOverlay
-              ? 'border-[var(--studio-accent)]/50 bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
-              : 'border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
-          }`}
-        >
-          <Eye className="h-3 w-3" /> SoM
-        </button>
+        {/* Fidelity Switch (Pro mode) */}
+        {editorMode === 'pro' && (
+          <div className="hidden items-center rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-0.5 xl:flex">
+            {(
+              [
+                ['lofi', 'Wire'],
+                ['midfi', 'Mid'],
+                ['hifi', 'Hi-Fi'],
+              ] as Array<[FidelityLevel, string]>
+            ).map(([fid, label]) => (
+              <button
+                key={fid}
+                type="button"
+                onClick={() => setFidelity(fid)}
+                className={`whitespace-nowrap rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition ${
+                  project.designSystem.fidelity === fid
+                    ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
+                    : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* SoM Overlay Toggle (Pro mode) */}
+        {editorMode === 'pro' && (
+          <button
+            type="button"
+            onClick={toggleSoMOverlay}
+            title="Set-of-Mark([B-XX]) 번호 오버레이 표시 (⇧M)"
+            aria-pressed={showSoMOverlay}
+            className={`flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] border px-2 font-mono text-[10px] font-semibold transition ${
+              showSoMOverlay
+                ? 'border-[var(--studio-accent)]/50 bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
+                : 'border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
+            }`}
+          >
+            <Eye className="h-3 w-3" /> SoM
+          </button>
+        )}
 
         {/* UX Lint Indicator (clickable -> jumps to System tab) */}
         {lintIssues.length > 0 && (

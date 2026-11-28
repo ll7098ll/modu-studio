@@ -1,6 +1,6 @@
 # Core Engines Specification
 
-`src/engines/` 디렉토리는 React UI와 분리된 **10개의 순수 TypeScript 엔진**으로 구성됩니다. 모든 핵심 로직은 `src/__tests__/engines.test.ts`를 통해 Vitest로 단위 테스트됩니다.
+`src/engines/` 디렉토리는 React UI와 분리된 **11개의 순수 TypeScript 엔진 그룹**으로 구성됩니다. 모든 핵심 로직은 `src/__tests__/engines.test.ts` 및 `src/__tests__/autoApply.test.ts`를 통해 Vitest로 단위 테스트됩니다.
 
 ---
 
@@ -8,6 +8,10 @@
 
 ```mermaid
 flowchart TB
+  subgraph Auto["0. 로컬 자동 적용 & 조합 엔진"]
+    AA["auto-apply/*\n(BrandKit · ImageToTheme · StyleRemix\nSectionStack · ResponsiveReflow · AutoFlow · Synthesizer)"]
+  end
+
   subgraph Edit["1. 편집 & 조립 엔진"]
     S["sandbox/*"]
     C["composability/matrix"]
@@ -27,6 +31,7 @@ flowchart TB
     DB["persistence/db"]
   end
 
+  Auto --> Edit
   Edit --> Verify
   Verify --> Output
   Edit <--> DB
@@ -75,3 +80,12 @@ flowchart TB
 
 ## 10. `persistence/db.ts` — IndexedDB 로컬 스토리지
 - `Dexie` 기반 `projects`, `prefabs`, `blobs` 테이블 CRUD 및 메모리 누수를 방지하는 ObjectURL 캐시 관리.
+
+## 11. `auto-apply/` — 캔바형 로컬 자동 적용 · 무한 조합 엔진 (7개 모듈)
+- **`brandKit.ts`**: 15종 한국어 업종 콘텐츠 팩(`INDUSTRY_CONTENT_PACKS`)과 `applyBrandKitToArtboard` / `applyBrandKitToProject`를 제공하며, `userEditedProps`로 사용자의 수동 편집을 보호합니다.
+- **`styleRemix.ts`**: 6종 OKLCH 배색 조화(`generateHarmonyPalette`), 5종 표면 질감(`SURFACE_ARCHETYPES`), 4종 타이포 조합(`TYPOGRAPHY_PAIRINGS`), 3종 여백 리듬, 원클릭 통합 셔플(`buildShuffledDesignSystem`)을 수행하며 WCAG AA(4.5:1+) 명암비를 자동 보장합니다.
+- **`imageToTheme.ts`**: 오프스크린 `<canvas>` 리사이즈와 OKLCH 색공간 픽셀 클러스터링(`extractPaletteVariantsFromPixels`, `extractThemeVariantsFromFile`)으로 이미지 1장에서 4종 접근성 테마를 15ms 내 추출합니다.
+- **`sectionStack.ts`**: 시각 섹션 밴드 감지(`detectVisualSections`), 무충돌 삽입/Reflow(`insertNodesAsSection`, `reflowArtboardSections`), `↑/↓` 이동(`moveVisualSection`), 내용 보존 6종 실시간 변주 생성(`buildLiveLayoutVariations`)을 담당합니다.
+- **`responsiveReflow.ts`**: `XY-Cut` 레이아웃 트리와 `ux.responsive.mobileBehavior`를 결합해 데스크톱(1280px) ↔ 모바일(390px) 아트보드를 1클릭 자동 변환(`convertDesktopToMobileArtboard`, `convertMobileToDesktopArtboard`)하고 `pairedArtboardId`로 연결합니다.
+- **`autoFlowWiring.ts`**: CTA/버튼 텍스트와 화면 라우트를 분석해 멀티스크린 이동 경로(`ScreenFlowEdge`)를 자동 배선하고 고립 화면을 방지합니다(`autoWireProjectFlows`).
+- **`instantSynthesizer.ts`**: 한글 한 줄 입력(초성/동의어 파싱)만으로 업종·디바이스·목적을 추론해 4가지 서로 다른 완성 시안(A/B/C/D안)을 동시 합성합니다(`synthesizeFourVariants`).

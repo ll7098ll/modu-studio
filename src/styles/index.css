@@ -2,56 +2,56 @@
 
 /* Single static subset WOFF2 fonts (zero unicode-range chunking -> ultra-fast SnapDOM capture) */
 @font-face {
-  font-family: 'Pretendard';
+  font-family: "Pretendard";
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+  src: url("/fonts/Pretendard-Regular.subset.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: 'Pretendard';
+  font-family: "Pretendard";
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/Pretendard-Medium.subset.woff2') format('woff2');
+  src: url("/fonts/Pretendard-Medium.subset.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: 'Pretendard';
+  font-family: "Pretendard";
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+  src: url("/fonts/Pretendard-SemiBold.subset.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: 'Pretendard';
+  font-family: "Pretendard";
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+  src: url("/fonts/Pretendard-Bold.subset.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: 'JetBrains Mono';
+  font-family: "JetBrains Mono";
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: 'JetBrains Mono';
+  font-family: "JetBrains Mono";
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+  src: url("/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2");
 }
 
 @theme {
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* ==========================================================================
@@ -59,7 +59,7 @@
    Color-Accurate Neutral Graphite Chrome + Signal Coral (#FF5436) & Snap Mint (#14B88A)
    ========================================================================== */
 :root,
-[data-studio-theme='dark'] {
+[data-studio-theme="dark"] {
   color-scheme: dark;
   --studio-canvas: #1a1b1e;
   --studio-surface: #242529;
@@ -87,15 +87,19 @@
   --studio-ruler-bg: #202125;
   --studio-ruler-tick: #52555f;
   --studio-ruler-text: #848894;
-  --studio-dot: rgba(255, 255, 255, 0.10);
-  --studio-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --studio-shadow-dock: 0 10px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --studio-dot: rgba(255, 255, 255, 0.1);
+  --studio-shadow-popover:
+    0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  --studio-shadow-dock:
+    0 10px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.09);
   --studio-shadow-artboard: 0 24px 72px rgba(0, 0, 0, 0.55), 0 2px 12px rgba(0, 0, 0, 0.35);
   --studio-scrollbar: #42454f;
   --studio-scrollbar-hover: #5a5e6b;
 }
 
-[data-studio-theme='light'] {
+[data-studio-theme="light"] {
   color-scheme: light;
   --studio-canvas: #ebebea;
   --studio-surface: #ffffff;
@@ -124,8 +128,10 @@
   --studio-ruler-tick: #c2c2be;
   --studio-ruler-text: #73757d;
   --studio-dot: rgba(0, 0, 0, 0.13);
-  --studio-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.08);
-  --studio-shadow-dock: 0 10px 26px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --studio-shadow-popover:
+    0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --studio-shadow-dock:
+    0 10px 26px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.08);
   --studio-shadow-artboard: 0 16px 48px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
   --studio-scrollbar: #c8c8c3;
   --studio-scrollbar-hover: #a6a6a0;
@@ -195,12 +201,12 @@ html.modu-studio-lock #root {
 }
 
 /* Hide number input spinners for clean property scrub fields */
-input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button {
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-input[type='number'] {
+input[type="number"] {
   -moz-appearance: textfield;
 }
 
@@ -224,16 +230,46 @@ input[type='number'] {
   --bs-shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
   --bs-pad-unit: 12px;
   --bs-gap-unit: 10px;
-  --bs-font-heading: 'Pretendard', sans-serif;
-  --bs-font-body: 'Pretendard', sans-serif;
-  --bs-font-mono: 'JetBrains Mono', monospace;
+  --bs-font-heading: "Pretendard", sans-serif;
+  --bs-font-body: "Pretendard", sans-serif;
+  --bs-font-mono: "JetBrains Mono", monospace;
   font-family: var(--bs-font-body);
   color: var(--bs-text);
   background-color: var(--bs-bg);
 }
 
+.bs-artboard-scope h1,
+.bs-artboard-scope h2,
+.bs-artboard-scope h3 {
+  font-family: var(--bs-font-heading);
+}
+
+/* Surface Archetype visual flavor modifiers */
+.bs-artboard-scope[data-surface-archetype="neo-brutal"] {
+  --bs-shadow-sm: 2px 2px 0px var(--bs-border);
+  --bs-shadow-md: 4px 4px 0px var(--bs-border);
+}
+
+.bs-artboard-scope[data-surface-archetype="glass-depth"] {
+  background-image:
+    radial-gradient(
+      circle at 12% 10%,
+      color-mix(in srgb, var(--bs-accent) 12%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 82%,
+      color-mix(in srgb, var(--bs-accent) 9%, transparent),
+      transparent 45%
+    );
+}
+
+.bs-artboard-scope[data-surface-archetype="editorial-paper"] {
+  letter-spacing: -0.01em;
+}
+
 /* Lo-Fi Wireframe Fidelity Override */
-.bs-artboard-scope[data-fidelity='lofi'] {
+.bs-artboard-scope[data-fidelity="lofi"] {
   --bs-bg: #ffffff;
   --bs-surface: #ffffff;
   --bs-surface-muted: #f3f4f6;
@@ -249,12 +285,12 @@ input[type='number'] {
   --bs-shadow-md: none;
 }
 
-.bs-artboard-scope[data-fidelity='lofi'] .bs-wire-box {
+.bs-artboard-scope[data-fidelity="lofi"] .bs-wire-box {
   border-style: dashed !important;
 }
 
 /* Mid-Fi Blueprint Fidelity Override */
-.bs-artboard-scope[data-fidelity='midfi'] {
+.bs-artboard-scope[data-fidelity="midfi"] {
   --bs-bg: #f8fafc;
   --bs-surface: #ffffff;
   --bs-surface-muted: #eef2f7;
@@ -313,7 +349,8 @@ input[type='number'] {
 
 /* Compatible slot-snap pulse ring (Modu Snap Mint) */
 @keyframes socketPulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 0 1.5px var(--studio-socket);
   }
   50% {

@@ -1,6 +1,18 @@
 import { applyPatches, enablePatches, type Patch, produceWithPatches } from 'immer';
 import { nanoid } from 'nanoid';
 import { create } from 'zustand';
+import { autoWireProjectFlows } from '@/engines/auto-apply/autoFlowWiring';
+import { applyBrandKitToArtboard, applyBrandKitToProject } from '@/engines/auto-apply/brandKit';
+import {
+  convertDesktopToMobileArtboard,
+  convertMobileToDesktopArtboard,
+} from '@/engines/auto-apply/responsiveReflow';
+import {
+  insertNodesAsSection,
+  moveVisualSection,
+  reflowArtboardSections,
+} from '@/engines/auto-apply/sectionStack';
+import { SURFACE_ARCHETYPES } from '@/engines/auto-apply/styleRemix';
 import { getAbsoluteBounds, isDescendantOf } from '@/engines/composability/matrix';
 import {
   deletePrefabFromDb,
@@ -14,6 +26,8 @@ import {
 } from '@/engines/persistence/db';
 import { assignHierarchicalMarkIds } from '@/engines/sandbox/markId';
 import { getCatalogItem } from '@/registry/catalog';
+import { getSectionRecipe } from '@/registry/sections/sectionRecipes';
+import { TEXT_PAIRINGS } from '@/registry/sections/textPairings';
 import {
   buildPresetScreenArtboard,
   computeAutoCanvasPosition,
@@ -24,6 +38,7 @@ import { generatePaletteFromAccent, getThemePreset } from '@/registry/themes/pre
 import type {
   ArtboardDocument,
   Bounds,
+  BrandKitConfig,
   CapturedSnapshot,
   CompositionCandidate,
   CustomPrefab,
@@ -36,6 +51,7 @@ import type {
   ScreenFlowEdge,
   StateSlotKey,
   StudioProject,
+  SurfaceArchetype,
   TechStackPreset,
   UxGestureTag,
   UxInteractionRule,
@@ -182,6 +198,27 @@ interface StudioStoreState {
   // Snapshots Strip
   addSnapshot: (snapshot: CapturedSnapshot) => void;
   removeSnapshot: (snapshotId: string) => void;
+
+  // Canva-Style Easy Mode & Auto-Apply Engine Actions
+  applyTemplateToActiveArtboard: (
+    templateId: string,
+    options?: { applyTheme?: boolean },
+  ) => boolean;
+  addTemplateAsNewPage: (templateId: string) => string | null;
+  insertSectionRecipe: (recipeId: string, insertIndex?: number) => string | null;
+  insertTextPairing: (pairingId: string) => string | null;
+  moveSection: (sectionIndex: number, direction: 'up' | 'down') => boolean;
+  deleteSectionWithReflow: (nodeIds: string[]) => void;
+  reflowActiveArtboard: () => number;
+  applyBrandKit: (
+    brandKit: BrandKitConfig,
+    options?: { applyPalette?: boolean; overwriteManual?: boolean },
+  ) => number;
+  setSurfaceArchetype: (archetype: SurfaceArchetype) => void;
+  setTypographyPairing: (pairing: DesignSystemConfig['typography']) => void;
+  applyDesignSystemFull: (label: string, nextDs: DesignSystemConfig) => void;
+  convertActiveArtboardResponsive: () => { id: string; targetPreset: 'desktop' | 'mobile' } | null;
+  autoWireFlows: () => number;
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -933,6 +970,9 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
         const node = ab.nodes[id];
         if (!node) return;
         Object.assign(node.props, propPatch);
+        const edited = new Set(node.userEditedProps ?? []);
+        for (const k of Object.keys(propPatch)) edited.add(k);
+        node.userEditedProps = [...edited];
       });
     },
 
@@ -1703,6 +1743,215 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
         },
         false,
       );
+    },
+
+    applyTemplateToActiveArtboard: (templateId, options) => {
+      const tpl = STARTER_TEMPLATES.find((t) => t.id === templateId);
+      if (!tpl) return false;
+      const currentBrand = get().project.brandKit;
+      const built = tpl.build(currentBrand);
+      const sourceAb =
+        Object.values(built.artboards).find((a) => a.isEntryScreen) ??
+        built.artboards[built.activeArtboardId] ??
+        Object.values(built.artboards)[0];
+      if (!sourceAb) return false;
+
+      mutateProject(`현재 페이지에 템플릿 적용 (${tpl.koName})`, (draft) => {
+        const active = getActiveArtboard(draft);
+        if (!active) return;
+        const clonedAb: ArtboardDocument = JSON.parse(JSON.stringify(sourceAb));
+        active.preset = clonedAb.preset;
+        active.width = clonedAb.width;
+        active.height = clonedAb.height;
+        active.foldLineY = clonedAb.foldLineY;
+        active.nodes = clonedAb.nodes;
+        active.rootNodeIds = clonedAb.rootNodeIds;
+        active.connectors = clonedAb.connectors;
+        if (options?.applyTheme) {
+          draft.designSystem = JSON.parse(JSON.stringify(built.designSystem));
+        }
+        if (draft.brandKit) {
+          applyBrandKitToArtboard(active, draft.brandKit, { overwriteManual: false });
+        }
+        assignHierarchicalMarkIds(active);
+      });
+      return true;
+    },
+
+    addTemplateAsNewPage: (templateId) => {
+      const tpl = STARTER_TEMPLATES.find((t) => t.id === templateId);
+      if (!tpl) return null;
+      const currentBrand = get().project.brandKit;
+      const built = tpl.build(currentBrand);
+      const sourceAb =
+        Object.values(built.artboards).find((a) => a.isEntryScreen) ??
+        built.artboards[built.activeArtboardId] ??
+        Object.values(built.artboards)[0];
+      if (!sourceAb) return null;
+
+      let createdId = '';
+      mutateProject(`템플릿 페이지 추가 (${tpl.koName})`, (draft) => {
+        const existing = Object.values(draft.artboards);
+        const clonedAb: ArtboardDocument = JSON.parse(JSON.stringify(sourceAb));
+        createdId = `ab-tpl-${nanoid(6)}`;
+        clonedAb.id = createdId;
+        clonedAb.name = tpl.koName.slice(0, 24);
+        clonedAb.route = `/${tpl.id.replace(/^tpl-/, '').slice(0, 18)}`;
+        clonedAb.isEntryScreen = false;
+        clonedAb.canvasPosition = computeAutoCanvasPosition(existing, clonedAb.width);
+        if (draft.brandKit) {
+          applyBrandKitToArtboard(clonedAb, draft.brandKit, { overwriteManual: false });
+        }
+        assignHierarchicalMarkIds(clonedAb);
+        draft.artboards[createdId] = clonedAb;
+        draft.activeArtboardId = createdId;
+      });
+      return createdId || null;
+    },
+
+    insertSectionRecipe: (recipeId, insertIndex) => {
+      const recipe = getSectionRecipe(recipeId);
+      if (!recipe) return null;
+      let primaryId = '';
+      mutateProject(`섹션 추가 (${recipe.koName})`, (draft) => {
+        const ab = getActiveArtboard(draft);
+        if (!ab) return;
+        const nodes = recipe.buildNodes(ab.width);
+        const insertedIds = insertNodesAsSection(ab, nodes, { insertIndex });
+        if (draft.brandKit) {
+          applyBrandKitToArtboard(ab, draft.brandKit, { overwriteManual: false });
+        }
+        primaryId = insertedIds[0] ?? '';
+      });
+      return primaryId || null;
+    },
+
+    insertTextPairing: (pairingId) => {
+      const pairing = TEXT_PAIRINGS.find((p) => p.id === pairingId);
+      if (!pairing) return null;
+      let primaryId = '';
+      mutateProject(`텍스트 조합 추가 (${pairing.koName})`, (draft) => {
+        const ab = getActiveArtboard(draft);
+        if (!ab) return;
+        const nodes = pairing.buildNodes(ab.width);
+        const insertedIds = insertNodesAsSection(ab, nodes);
+        primaryId = insertedIds[0] ?? '';
+      });
+      return primaryId || null;
+    },
+
+    moveSection: (sectionIndex, direction) => {
+      let moved = false;
+      mutateProject(`섹션 ${direction === 'up' ? '위로' : '아래로'} 이동`, (draft) => {
+        const ab = getActiveArtboard(draft);
+        if (!ab) return;
+        moved = moveVisualSection(ab, sectionIndex, direction);
+      });
+      return moved;
+    },
+
+    deleteSectionWithReflow: (nodeIds) => {
+      if (nodeIds.length === 0) return;
+      mutateProject('섹션 삭제 및 자동 정돈', (draft) => {
+        const ab = getActiveArtboard(draft);
+        if (!ab) return;
+        const toDelete = new Set<string>();
+        for (const id of nodeIds) {
+          if (ab.nodes[id]?.locked) continue;
+          for (const sid of collectSubtreeIds(ab, id)) toDelete.add(sid);
+        }
+        for (const id of toDelete) {
+          detachReferenceFromParent(ab, id);
+          delete ab.nodes[id];
+        }
+        ab.connectors = ab.connectors.filter(
+          (c) => !toDelete.has(c.fromNodeId) && !toDelete.has(c.toNodeId),
+        );
+        reflowArtboardSections(ab);
+      });
+    },
+
+    reflowActiveArtboard: () => {
+      let movedCount = 0;
+      mutateProject('섹션 간격 자동 정돈', (draft) => {
+        const ab = getActiveArtboard(draft);
+        if (!ab) return;
+        movedCount = reflowArtboardSections(ab);
+      });
+      return movedCount;
+    },
+
+    applyBrandKit: (brandKit, options) => {
+      let updated = 0;
+      mutateProject(`브랜드 키트 자동 적용 (${brandKit.brandName || '내 브랜드'})`, (draft) => {
+        updated = applyBrandKitToProject(draft, brandKit, {
+          applyPalette: options?.applyPalette ?? true,
+          overwriteManual: options?.overwriteManual ?? false,
+          updateMeta: true,
+        });
+      });
+      return updated;
+    },
+
+    setSurfaceArchetype: (archetype) => {
+      const opt = SURFACE_ARCHETYPES.find((s) => s.id === archetype);
+      mutateProject(`표면 질감 변경 (${opt?.koName ?? archetype})`, (draft) => {
+        draft.designSystem.surfaceArchetype = archetype;
+        if (opt?.dials) {
+          Object.assign(draft.designSystem.dials, opt.dials);
+        }
+      });
+    },
+
+    setTypographyPairing: (pairing) => {
+      mutateProject('타이포그래피 조합 변경', (draft) => {
+        draft.designSystem.typography = { ...pairing };
+      });
+    },
+
+    applyDesignSystemFull: (label, nextDs) => {
+      mutateProject(label, (draft) => {
+        draft.designSystem = JSON.parse(JSON.stringify(nextDs));
+      });
+    },
+
+    convertActiveArtboardResponsive: () => {
+      const curr = get().project;
+      const source = curr.artboards[curr.activeArtboardId];
+      if (!source) return null;
+      const targetPreset: 'desktop' | 'mobile' = source.preset === 'mobile' ? 'desktop' : 'mobile';
+
+      let createdId = '';
+      mutateProject(
+        targetPreset === 'mobile'
+          ? '모바일 화면 자동 변환 (390px)'
+          : '데스크톱 화면 자동 변환 (1280px)',
+        (draft) => {
+          const src = getActiveArtboard(draft);
+          if (!src) return;
+          const existing = Object.values(draft.artboards);
+          const converted =
+            targetPreset === 'mobile'
+              ? convertDesktopToMobileArtboard(src, existing)
+              : convertMobileToDesktopArtboard(src, existing);
+          createdId = converted.id;
+          src.pairedArtboardId = converted.id;
+          draft.artboards[converted.id] = converted;
+          draft.activeArtboardId = converted.id;
+        },
+      );
+      return createdId ? { id: createdId, targetPreset } : null;
+    },
+
+    autoWireFlows: () => {
+      let addedCount = 0;
+      mutateProject('화면 간 플로우 자동 연결', (draft) => {
+        const added = autoWireProjectFlows(draft);
+        addedCount = added.length;
+        if (!Array.isArray(draft.screenFlows)) draft.screenFlows = [];
+        draft.screenFlows.push(...added);
+      });
+      return addedCount;
     },
   };
 });

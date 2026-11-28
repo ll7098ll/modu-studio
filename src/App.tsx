@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { Toaster } from 'sonner';
 import { ScrollManager } from '@/components/layout/ScrollManager';
 import { SiteShell } from '@/components/layout/SiteShell';
+import { InstantDesignModal } from '@/components/workbench/InstantDesignModal';
 import { ProjectKickoffWizardModal } from '@/components/workbench/ProjectKickoffWizardModal';
 import { IntroPage } from '@/pages/IntroPage';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
@@ -70,8 +71,9 @@ export function App() {
         />
       </Routes>
 
-      {/* Global: the 60-second wizard can be launched from any page */}
+      {/* Global: the 60-second wizard and 1-line instant 4-variant modal can be launched from any page */}
       <ProjectKickoffWizardModal />
+      <InstantDesignModal />
       <Toaster
         position="bottom-right"
         theme={studioTheme}

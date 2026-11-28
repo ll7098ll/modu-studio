@@ -42,29 +42,22 @@
 
 ---
 
-## 3. 디자인 시스템 테마 프리셋 (`src/registry/themes/presets.ts`)
+## 3. 디자인 시스템 테마 프리셋 & 4축 리믹스 (`src/registry/themes/presets.ts`)
 
-12종의 검증된 디자인 시스템 프리셋과 `culori` 기반 커스텀 Accent 팔레트 생성기(`generatePaletteFromAccent`)를 제공합니다.
+**24종의 검증된 디자인 시스템 프리셋**과 `culori` 기반 커스텀 OKLCH 조화 팔레트 생성기(`generatePaletteFromAccent`, `generateHarmonyPalette`), **5종 표면 질감(`SurfaceArchetype`)**을 제공합니다.
 
-1. **Clean SaaS**
-2. **Linear Precision Dark**
-3. **Fintech Crisp**
-4. **Editorial Paper**
-5. **Neo-Brutalist Studio**
-6. **Soft Bento Apple**
-7. **DevOps Console**
-8. **Warm Commerce**
-9. **Clinical Mint (Healthcare)**
-10. **Hospitality Coral (Travel/Food)**
-11. **Obsidian Wealth (Trading/Luxury)**
-12. **EdTech Fresh (Learning)**
+- **기본 12종**: Clean SaaS, Linear Precision Dark, Fintech Crisp, Editorial Paper, Neo-Brutalist Studio, Soft Bento Apple, DevOps Console, Warm Commerce, Clinical Mint, Hospitality Coral, Obsidian Wealth, EdTech Fresh
+- **확장 12종 (v0.4.0)**: Notion Minimal, Seongsu Roastery Warm, Rose Petal Beauty, Olive Botanical, Cobalt Enterprise, Midnight Slate Pro, Emerald Banking, Terracotta Craft, Nordic Ice, Noir Magazine Dark, Sunset Creator Pop, Forest Night Studio
 
 ---
 
-## 4. 스타터 & 멀티스크린 템플릿 (`src/registry/templates/`)
+## 4. 3계층 섹션 · 텍스트 · 풀 템플릿 (`src/registry/sections/`, `src/registry/templates/`)
 
-- **단일 화면 스타터 템플릿**: SaaS Dashboard, AI Workspace, Healthcare Portal, Travel Booking App, DevOps Console, Food Commerce App, Landing Page, Mobile Fintech, Linear Kanban, Blank Sandbox
-- **멀티스크린 플로우 템플릿**: `saas-multipage-flow`, `mobile-commerce-flow`, `healthcare-booking-flow`, `ai-launch-flow`
+- **68종 모듈형 레고 섹션 레시피 (`src/registry/sections/sectionRecipes.ts`)**: 12개 기능군(상단 헤더 · 히어로 · 특장점/벤토 · 상품/예약 · KPI/차트 · 표/보드 · 요금제 · 후기/FAQ · CTA/로그인 · AI/개발자 · 모바일 전용 · 푸터). 모든 섹션은 데스크톱(1280px)과 모바일(390px) 폭에 자동 적응합니다.
+- **12종 텍스트 조합 (`src/registry/sections/textPairings.ts`)**: 미리 조판된 대제목+CTA, 숫자 3열 통계, 인용구, 체크리스트, 3단계 가이드, 할인 배지+가격 세트.
+- **76종 풀 페이지 & 멀티스크린 템플릿 (`starterTemplates.ts` + `composeTemplate.ts`)**:
+  - 기존 수작업 스타터 10종 + 멀티스크린 플로우 4종 + **선언적 조합 템플릿 62종**(랜딩·대시보드·쇼핑몰/상세페이지·모바일 앱 390px·포트폴리오·카페/병원/필라테스/숙소 예약·이벤트/커뮤니티·멀티플로우 5종 추가)
+  - 모든 템플릿은 **스마트 브랜드 키트(15종 업종 콘텐츠 팩)**와 결합해 내 브랜드명·업종 카피·색상으로 자동 치환됩니다.
 - **프리셋 스크린 추가 (`PresetScreenKind`)**: `dashboard`, `login`, `detail`, `settings`, `checkout`, `landing`, `blank`, `mobile-pair`
 
 ---
