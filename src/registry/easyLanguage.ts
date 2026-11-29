@@ -164,7 +164,7 @@ export const POPULAR_ELEMENT_TYPES = [
   'typo-paragraph',
   'media-image',
   'input-text',
-  'input-search',
+  'typo-bullet-list',
   'frame-card',
   'data-list',
   'data-table',
@@ -190,6 +190,31 @@ const ELEMENT_OVERRIDES: Record<string, { name: string; when: string }> = {
   'nav-tabs': { name: '탭 메뉴', when: '같은 자리에서 내용을 바꿔 볼 때 써요' },
   'data-badge': { name: '상태 표시', when: '새 글, 품절 같은 짧은 상태를 알릴 때 써요' },
   'frame-divider': { name: '구분선', when: '내용 사이를 나눌 때 써요' },
+  // Everyday essentials (bundle A)
+  'typo-bullet-list': { name: '글머리 목록', when: '짧은 항목 몇 개를 점 찍어 나열할 때 써요' },
+  'typo-caption': { name: '작은 설명 글', when: '사진이나 입력칸 아래에 덧붙이는 말이에요' },
+  'typo-price': { name: '가격 글자', when: '가격을 크게, 할인 전 가격은 작게 보여줄 때 써요' },
+  'typo-highlight': { name: '형광펜 강조', when: '한 줄에서 꼭 읽혔으면 하는 단어를 칠해요' },
+  'btn-text': { name: '글자 버튼', when: '"더 보기"처럼 가볍게 이동시킬 때 써요' },
+  'btn-danger': { name: '삭제 버튼', when: '지우기, 탈퇴처럼 되돌리기 어려운 행동에 써요' },
+  'btn-like': { name: '좋아요 · 찜 버튼', when: '마음에 드는 것을 표시하게 할 때 써요' },
+  'btn-share': { name: '공유 버튼', when: '이 화면을 다른 사람에게 보내게 할 때 써요' },
+  'btn-sticky-cta': {
+    name: '하단 고정 버튼',
+    when: '화면을 내려도 구매 · 예약 버튼이 늘 보이게 할 때 써요',
+  },
+  'input-choice-chips': { name: '고르는 칩', when: '몇 가지 보기 중에서 눌러 고르게 할 때 써요' },
+  'input-multi-select': {
+    name: '여러 개 고르기',
+    when: '긴 목록에서 여러 항목을 고르게 할 때 써요',
+  },
+  'input-amount': { name: '금액 입력', when: '보낼 돈, 충전할 돈처럼 금액을 받을 때 써요' },
+  'input-image-upload': { name: '사진 올리기', when: '프로필이나 후기 사진을 받을 때 써요' },
+  'input-scale': { name: '만족도 고르기', when: '"얼마나 만족하셨나요?"를 물을 때 써요' },
+  'input-card-number': { name: '카드 번호 입력', when: '결제할 카드 정보를 받을 때 써요' },
+  'frame-grid': { name: '칸 나누기 격자', when: '카드나 사진을 2~4칸으로 똑같이 줄 세울 때 써요' },
+  'frame-spacer': { name: '빈 공간', when: '내용 사이를 넉넉히 띄우고 싶을 때 써요' },
+  'data-tag-list': { name: '꼬리표 묶음', when: '특징이나 주제어를 짧게 여러 개 붙일 때 써요' },
 };
 
 export const ELEMENT_GROUPS: ElementGroup[] = [

@@ -1,6 +1,7 @@
 import { type InferredLayoutNode, inferArtboardLayout } from '@/engines/layout-inference/xyCut';
 import { getItemCountControls } from '@/engines/sandbox/itemCount';
 import type { ArtboardDocument, SandboxNode, ScreenFlowEdge, StudioProject } from '@/types/studio';
+import { renderEssentialTsx } from './essentialExport';
 
 export interface GeneratedFileEntry {
   path: string;
@@ -62,6 +63,9 @@ function renderNodeTsx(
       : '';
   const counts = getItemCountControls(node);
   const primaryCount = counts[0]?.count;
+
+  const essential = renderEssentialTsx(node, { indent, styleAttr, clickAttr });
+  if (essential !== null) return essential;
 
   switch (node.componentType) {
     /* =========================== NAVIGATION =========================== */

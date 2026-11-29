@@ -4,6 +4,7 @@ import type { CatalogCategory, CatalogItem, CatalogSuperGroup } from '@/types/st
 import { CONVERSION_AND_DATA_BLOCKS } from './conversionAndDataBlocks';
 import { CORE_CATALOG_ITEMS } from './coreBlocks';
 import { DOMAIN_CATALOG_ITEMS } from './domainBlocks';
+import { ESSENTIAL_CATALOG_ITEMS } from './essentialBlocks';
 import { EXPANDED_CATALOG_ITEMS } from './expandedBlocks';
 import { EXPERIENCE_CATALOG_ITEMS } from './experienceBlocks';
 import { INDUSTRY_CATALOG_ITEMS } from './industryBlocks';
@@ -284,6 +285,7 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
   ...WORKPLACE_AND_COMMERCE_BLOCKS,
   ...LIFESTYLE_AND_AGENT_BLOCKS,
   ...WEB_APP_CATALOG_BLOCKS,
+  ...ESSENTIAL_CATALOG_ITEMS,
 ];
 
 const catalogMap = new Map<string, CatalogItem>();
