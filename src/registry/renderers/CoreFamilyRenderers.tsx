@@ -1628,8 +1628,8 @@ function DataRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
               </span>
             </div>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--bs-text-muted)' }}>
-              안녕하세요, 120명 규모 디자인·개발 조직에서 Modu Studio 도입을 검토 중입니다.
-              온프레미스 MCP 연동 가능 여부와 연간 계약 견적을 부탁드립니다.
+              안녕하세요, 120명 규모 조직에서 엔터프라이즈 플랜 도입을 검토 중입니다. SSO 연동 가능
+              여부와 연간 계약 견적서를 안내 부탁드립니다.
             </p>
           </div>
         </div>
@@ -1646,22 +1646,22 @@ function DataRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 font-semibold">
-              <FolderOpen className="h-3.5 w-3.5" style={{ color: 'var(--bs-accent)' }} /> src/
+              <FolderOpen className="h-3.5 w-3.5" style={{ color: 'var(--bs-accent)' }} /> docs/
             </div>
             <div className="flex items-center gap-1.5 pl-4">
-              <Folder className="h-3.5 w-3.5" /> components/
+              <Folder className="h-3.5 w-3.5" /> guides/
             </div>
             <div
               className="flex items-center gap-1.5 pl-8 font-medium"
               style={{ color: 'var(--bs-accent)' }}
             >
-              <FileCode className="h-3.5 w-3.5" /> Dashboard.tsx
+              <FileCode className="h-3.5 w-3.5" /> quickstart.md
             </div>
             <div className="flex items-center gap-1.5 pl-8">
-              <FileCode className="h-3.5 w-3.5" /> DataTable.tsx
+              <FileCode className="h-3.5 w-3.5" /> authentication.md
             </div>
             <div className="flex items-center gap-1.5 pl-4">
-              <FileCode className="h-3.5 w-3.5" /> DESIGN.md
+              <FileCode className="h-3.5 w-3.5" /> changelog.md
             </div>
           </div>
         </div>
@@ -1671,10 +1671,10 @@ function DataRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
       const itemCount = Math.max(1, Math.min(6, Math.round(Number(node.props.itemCount ?? 3))));
       const events = [
         ['프로덕션 v2.4 배포 완료', '10분 전'],
-        ['결제 모듈 UX Lint 통과', '42분 전'],
+        ['결제 서비스 성능 점검 통과', '42분 전'],
         ['신규 팀원 3명 초대됨', '2시간 전'],
-        ['디자인 토큰 v3 동기화', '5시간 전'],
-        ['모바일 앱 플로우 검수 완료', '어제'],
+        ['브랜드 가이드라인 v3 업데이트', '5시간 전'],
+        ['모바일 앱 신규 버전 검수 완료', '어제'],
         ['초기 프로젝트 생성됨', '3일 전'],
       ];
       return (
@@ -1723,8 +1723,8 @@ function DataRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
                     className="border-t px-3.5 py-2 text-[11px]"
                     style={{ borderColor: 'var(--bs-border)', color: 'var(--bs-text-muted)' }}
                   >
-                    조립된 모든 컴포넌트와 UX 메타데이터가 표준 DESIGN.md와 Set-of-Mark 블루프린트로
-                    컴파일됩니다.
+                    신청 즉시 서비스가 활성화되며, 설정 화면에서 언제든지 옵션을 변경하거나 취소할
+                    수 있습니다.
                   </div>
                 )}
               </div>

@@ -2,10 +2,10 @@ import { applyBrandKitToProject } from '@/engines/auto-apply/brandKit';
 import { STARTER_TEMPLATES, type StarterTemplate } from '@/registry/templates/starterTemplates';
 import type { ArtboardDocument, BrandKitConfig, StudioProject } from '@/types/studio';
 
-const MAX_PREVIEW_CACHE = 36;
+const MAX_PREVIEW_CACHE = 80;
 const previewCache = new Map<string, StudioProject>();
 
-/** Builds a template once and caches it with LRU eviction for smooth 76+ template previews. */
+/** Builds a template once and caches it with LRU eviction for smooth 160+ template previews. */
 export function getTemplatePreviewProject(
   templateId: string,
   brandKit?: BrandKitConfig | null,
@@ -67,15 +67,20 @@ export function countBlocks(project: StudioProject): number {
 export type TemplateFacet =
   | 'all'
   | 'flow'
+  | 'webapp-productivity'
+  | 'webapp-studio'
   | 'landing'
   | 'dashboard'
   | 'commerce'
   | 'mobile'
+  | 'tablet-kiosk'
+  | 'auth-system'
   | 'portfolio'
   | 'local-booking'
   | 'ai-dev'
   | 'event-community'
   | 'desktop'
+  | 'tablet'
   | 'industry';
 
 const AI_DEV = new Set(['ai-workspace', 'devops-console', 'ai-launch-flow', 'linear-kanban']);
@@ -98,10 +103,12 @@ const MOBILE_LEGACY = new Set(['mobile-fintech', 'mobile-commerce-flow']);
 export function templateMatchesFacet(tpl: StarterTemplate, facet: TemplateFacet): boolean {
   if (facet === 'all') return true;
 
-  // Fast metadata path (avoids building all 76 templates on filter count!)
+  // Fast metadata path (avoids building all 160+ templates on filter count!)
   if (tpl.category) {
-    if (facet === 'desktop') return tpl.device !== 'mobile';
+    if (facet === 'desktop') return tpl.device === 'desktop' || !tpl.device;
+    if (facet === 'tablet') return tpl.device === 'tablet' || tpl.category === 'tablet-kiosk';
     if (facet === 'mobile') return tpl.device === 'mobile' || tpl.category === 'mobile';
+    if (facet === 'flow') return tpl.category === 'flow' || (tpl.screenCount ?? 1) > 1;
     if (facet === 'industry') {
       return tpl.category === 'commerce' || tpl.category === 'local-booking';
     }

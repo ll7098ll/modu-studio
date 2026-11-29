@@ -1,13 +1,17 @@
 import { getChoseong } from 'es-hangul';
 import Fuse from 'fuse.js';
 import type { CatalogCategory, CatalogItem, CatalogSuperGroup } from '@/types/studio';
+import { CONVERSION_AND_DATA_BLOCKS } from './conversionAndDataBlocks';
 import { CORE_CATALOG_ITEMS } from './coreBlocks';
 import { DOMAIN_CATALOG_ITEMS } from './domainBlocks';
 import { EXPANDED_CATALOG_ITEMS } from './expandedBlocks';
 import { EXPERIENCE_CATALOG_ITEMS } from './experienceBlocks';
 import { INDUSTRY_CATALOG_ITEMS } from './industryBlocks';
+import { LIFESTYLE_AND_AGENT_BLOCKS } from './lifestyleAndAgentBlocks';
 import { SHADCN_PRIMITIVE_ITEMS } from './shadcnPrimitives';
 import { TYPOGRAPHY_CATALOG_ITEMS } from './typographyBlocks';
+import { WEB_APP_CATALOG_BLOCKS } from './webAppBlocks';
+import { WORKPLACE_AND_COMMERCE_BLOCKS } from './workplaceAndCommerceBlocks';
 
 export interface SuperGroupMeta {
   id: CatalogSuperGroup;
@@ -276,6 +280,10 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
   ...EXPERIENCE_CATALOG_ITEMS,
   ...EXPANDED_CATALOG_ITEMS,
   ...INDUSTRY_CATALOG_ITEMS,
+  ...CONVERSION_AND_DATA_BLOCKS,
+  ...WORKPLACE_AND_COMMERCE_BLOCKS,
+  ...LIFESTYLE_AND_AGENT_BLOCKS,
+  ...WEB_APP_CATALOG_BLOCKS,
 ];
 
 const catalogMap = new Map<string, CatalogItem>();

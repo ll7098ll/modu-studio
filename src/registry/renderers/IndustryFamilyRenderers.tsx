@@ -2,7 +2,6 @@ import {
   Activity,
   ArrowRight,
   ArrowUpDown,
-  BedDouble,
   BookOpen,
   Briefcase,
   Building2,
@@ -30,12 +29,12 @@ import {
   Sparkles,
   Star,
   Thermometer,
-  Utensils,
   Wind,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import type { SandboxNode } from '@/types/studio';
 import type { RendererContext } from './CoreFamilyRenderers';
+import { FoodVisualThumb, StayVisualThumb } from './VisualArtwork';
 
 const str = (node: SandboxNode, key: string, fb: string) =>
   typeof node.props[key] === 'string' ? (node.props[key] as string) : fb;
@@ -89,13 +88,13 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
         { label: '체온', val: '36.5', unit: '°C', ok: true, Icon: Thermometer },
         { label: '산소포화도', val: '99', unit: '%', ok: true, Icon: ShieldCheck },
       ].slice(0, itemCount);
-      const gridCols = itemCount <= 4 ? itemCount : 3;
+      const gridCols = node.bounds.width <= 480 ? 2 : itemCount <= 4 ? itemCount : 3;
       return (
         <div className="flex h-full w-full flex-col justify-between border p-3" style={cardStyle}>
           <div className="flex items-center justify-between text-xs font-bold">
             <span>{str(node, 'title', '오늘의 바이탈 요약')}</span>
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold"
               style={{ background: 'var(--bs-surface-muted)', color: 'var(--bs-success)' }}
             >
               정상 범위
@@ -108,21 +107,21 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
             {vitals.map((v) => (
               <div
                 key={v.label}
-                className="flex flex-col justify-between rounded-md border p-2"
+                className="flex min-w-0 flex-col justify-between rounded-md border p-2"
                 style={mutedStyle}
               >
-                <div className="flex items-center justify-between text-[10px]">
-                  <span>{v.label}</span>
+                <div className="flex items-center justify-between gap-1 text-[10px]">
+                  <span className="truncate">{v.label}</span>
                   <v.Icon
-                    className="h-3 w-3"
+                    className="h-3 w-3 shrink-0"
                     style={{ color: v.ok ? 'var(--bs-accent)' : 'var(--bs-warning)' }}
                   />
                 </div>
-                <div className="mt-1">
+                <div className="mt-1 flex items-baseline gap-1 overflow-hidden whitespace-nowrap">
                   <span className="font-mono text-sm font-bold" style={{ color: 'var(--bs-text)' }}>
                     {v.val}
-                  </span>{' '}
-                  <span className="text-[9.5px]">{v.unit}</span>
+                  </span>
+                  <span className="truncate text-[9.5px]">{v.unit}</span>
                 </div>
               </div>
             ))}
@@ -336,25 +335,32 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
         </div>
       );
 
-    case 'travel-hotel-card':
+    case 'travel-hotel-card': {
+      const title = str(node, 'title', '성산 오션뷰 스테이');
+      const location = str(node, 'location', '제주 서귀포시 · 해변 도보 3분');
       return (
         <div className="flex h-full w-full flex-col overflow-hidden border" style={cardStyle}>
-          <div className="relative flex h-[48%] items-center justify-center" style={mutedStyle}>
-            <BedDouble className="h-8 w-8 opacity-40" />
+          <div className="relative h-[48%] w-full overflow-hidden" style={mutedStyle}>
+            <StayVisualThumb title={title} location={location} />
             {node.variant === 'badge' && (
               <span
-                className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[9.5px] font-bold"
+                className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[9.5px] font-bold shadow-xs"
                 style={accentStyle}
               >
                 슈퍼호스트
               </span>
             )}
-            <Heart className="absolute top-2 right-2 h-4 w-4 opacity-70" />
+            <span
+              className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full"
+              style={{ background: 'var(--bs-surface)', color: 'var(--bs-text)' }}
+            >
+              <Heart className="h-3.5 w-3.5" />
+            </span>
           </div>
           <div className="flex flex-1 flex-col justify-between p-3">
             <div>
               <div className="flex items-center justify-between gap-1 text-xs font-bold">
-                <span className="truncate">{str(node, 'title', '성산 오션뷰 스테이')}</span>
+                <span className="truncate">{title}</span>
                 <span className="flex shrink-0 items-center gap-0.5 text-[10.5px]">
                   <Star className="h-3 w-3 fill-current" style={{ color: 'var(--bs-warning)' }} />{' '}
                   4.94
@@ -364,7 +370,7 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
                 className="mt-0.5 truncate text-[10.5px]"
                 style={{ color: 'var(--bs-text-muted)' }}
               >
-                {str(node, 'location', '제주 서귀포시 · 해변 도보 3분')}
+                {location}
               </div>
             </div>
             <div
@@ -381,18 +387,27 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
           </div>
         </div>
       );
+    }
 
     case 'travel-itinerary-timeline': {
-      const stops = [
-        { time: '10:00', place: '시부야 스카이 전망대', note: 'QR 사전예약 완료' },
-        { time: '13:00', place: '오모테산도 브런치 카페', note: '도보 14분 이동' },
-        { time: '16:30', place: '네즈 미술관 & 정원', note: '입장권 포함' },
-      ];
+      const title = str(node, 'title', 'Day 1 · 제주 애월 & 협재 해안 코스');
+      const isJeju = title.includes('제주') || title.includes('애월') || title.includes('서귀포');
+      const stops = isJeju
+        ? [
+            { time: '10:30', place: '애월 한담 해안산책로', note: '오션뷰 카페 모닝 커피' },
+            { time: '13:00', place: '협재 해수욕장 · 비양도 뷰', note: '해물 라면 & 로컬 브런치' },
+            { time: '16:00', place: '오설록 티 뮤지엄 · 녹차밭', note: '사전 예약 QR 입장권 포함' },
+          ]
+        : [
+            { time: '10:00', place: '시부야 스카이 전망대', note: 'QR 사전예약 완료' },
+            { time: '13:00', place: '오모테산도 브런치 카페', note: '도보 14분 이동' },
+            { time: '16:30', place: '네즈 미술관 & 정원', note: '입장권 포함' },
+          ];
       return (
         <div className="flex h-full w-full flex-col justify-between border p-3.5" style={cardStyle}>
           <div className="flex items-center gap-1.5 text-xs font-bold">
             <MapPin className="h-3.5 w-3.5" style={{ color: 'var(--bs-accent)' }} />
-            <span>{str(node, 'title', 'Day 1 · 도쿄 시부야 & 아오야마')}</span>
+            <span>{title}</span>
           </div>
           <div
             className="mt-2 space-y-2.5 border-l-2 pl-3"
@@ -464,7 +479,8 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
       );
 
     // ================= FOOD & LOCAL =================
-    case 'food-menu-card':
+    case 'food-menu-card': {
+      const menuName = str(node, 'name', '트러플 버섯 크림 파스타');
       return (
         <div
           className="flex h-full w-full items-center justify-between gap-3 border p-3"
@@ -472,57 +488,58 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
         >
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
             <div className="flex items-center gap-1.5">
-              <span className="rounded px-1.5 py-0.5 text-[9px] font-bold" style={accentStyle}>
+              <span className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold" style={accentStyle}>
                 {node.variant === 'spicy' ? '매콤' : '인기'}
               </span>
-              <span className="truncate text-xs font-bold">
-                {str(node, 'name', '트러플 버섯 크림 파스타')}
-              </span>
+              <span className="truncate text-xs font-bold">{menuName}</span>
             </div>
             <p className="line-clamp-2 text-[10.5px]" style={{ color: 'var(--bs-text-muted)' }}>
-              {str(node, 'desc', '생면 딸리아뗄레에 흑트러플 오일과 치즈')}
+              {str(node, 'desc', '신선한 제철 재료로 주문 즉시 정성껏 준비하는 시그니처 메뉴')}
             </p>
-            <div className="font-mono text-xs font-extrabold">{str(node, 'price', '₩18,900')}</div>
+            <div className="font-mono text-xs font-extrabold" style={{ color: 'var(--bs-accent)' }}>
+              {str(node, 'price', '₩18,900')}
+            </div>
           </div>
           <div
-            className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border"
-            style={mutedStyle}
+            className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border"
+            style={{ borderColor: 'var(--bs-border)' }}
           >
-            <Utensils className="h-6 w-6 opacity-45" />
+            <FoodVisualThumb name={menuName} />
             <span
-              className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full shadow"
+              className="absolute right-1 bottom-1 flex h-5 w-5 items-center justify-center rounded-full shadow-xs"
               style={accentStyle}
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3 w-3" />
             </span>
           </div>
         </div>
       );
+    }
 
     case 'food-store-header':
       return (
         <div className="flex h-full w-full flex-col justify-between border p-3.5" style={cardStyle}>
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-base font-extrabold">
-                {str(node, 'storeName', '오스테리아 성수')}
+            <div className="min-w-0">
+              <div className="truncate text-base font-extrabold">
+                {str(node, 'storeName', '소월 로스터리')}
               </div>
-              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
-                {str(node, 'meta', '★ 4.9 (1,240) · 배달 22~32분 · 최소주문 ₩15,000')}
+              <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
+                {str(node, 'meta', '★ 4.9 (1,240) · 픽업 10분 · 오늘 21:00까지 영업')}
               </div>
             </div>
-            <span className="rounded-full px-2.5 py-1 text-[10px] font-bold" style={accentStyle}>
+            <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold" style={accentStyle}>
               영업중
             </span>
           </div>
           <div
-            className="flex items-center justify-between rounded-md border px-3 py-2 text-[11px]"
+            className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-[11px]"
             style={mutedStyle}
           >
-            <span className="font-semibold" style={{ color: 'var(--bs-accent)' }}>
-              🎉 첫 주문 3,000원 즉시 할인 쿠폰
+            <span className="truncate font-semibold" style={{ color: 'var(--bs-accent)' }}>
+              첫 주문 3,000원 즉시 할인 쿠폰 발급 중
             </span>
-            <span className="font-bold underline">받기</span>
+            <span className="shrink-0 font-bold underline">쿠폰 받기</span>
           </div>
         </div>
       );
@@ -1562,16 +1579,20 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
             className="rounded-full border px-3 py-1 font-mono text-[10px] font-bold"
             style={{ ...mutedStyle, color: 'var(--bs-accent)' }}
           >
-            {str(node, 'eyebrow', 'NEW · v2.5 AI Design-to-Code Engine')}
+            {str(node, 'eyebrow', 'NEW RELEASE · 2026')}
           </span>
           <h1 className="max-w-2xl text-2xl @[640px]:text-3xl font-extrabold leading-tight tracking-tight">
-            {str(node, 'headline', '모듈처럼 조립하고, 프롬프트 한 번으로 완성하세요')}
+            {str(node, 'headline', '복잡한 과정 없이 핵심 경험을 하나로 완성하세요')}
           </h1>
           <p className="max-w-xl text-xs leading-relaxed" style={{ color: 'var(--bs-text-muted)' }}>
             {str(
               node,
               'subtitle',
-              '260종 이상의 실제 UI 컴포넌트를 자유롭게 배치하고 디자인 명세서를 추출합니다.',
+              str(
+                node,
+                'subcopy',
+                '직관적인 인터페이스와 실시간 자동화로 더 나은 디지털 경험을 제공합니다.',
+              ),
             )}
           </p>
           <div className="mt-1 flex items-center gap-2.5">
@@ -1579,13 +1600,14 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
               className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold"
               style={accentStyle}
             >
-              {str(node, 'primaryCta', '무료로 시작하기')} <ArrowRight className="h-3.5 w-3.5" />
+              {str(node, 'primaryCta', str(node, 'ctaPrimary', '무료로 시작하기'))}{' '}
+              <ArrowRight className="h-3.5 w-3.5" />
             </span>
             <span
               className="rounded border px-4 py-2 text-xs font-semibold"
               style={{ borderColor: 'var(--bs-border)' }}
             >
-              {str(node, 'secondaryCta', '라이브 데모 보기')}
+              {str(node, 'secondaryCta', str(node, 'ctaSecondary', '라이브 데모 보기'))}
             </span>
           </div>
         </div>
@@ -1594,12 +1616,12 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
     case 'mkt-bento-editorial': {
       const cardCount = Math.max(1, Math.min(4, Math.round(Number(node.props.cardCount ?? 3))));
       const posts = [
-        { tag: 'DESIGN SYSTEM', title: 'shadcn/ui 기반 멀티 브랜드 토큰 전략', read: '5분 읽기' },
-        { tag: 'AI WORKFLOW', title: 'Set-of-Mark 비주얼 프롬프팅 정확도 비교', read: '7분 읽기' },
-        { tag: 'CASE STUDY', title: '핀테크 홈 화면 전환율 34% 개선기', read: '4분 읽기' },
+        { tag: 'BRAND STORY', title: '브랜드 아이덴티티를 완성하는 공간과 디테일', read: '5분 읽기' },
+        { tag: 'INSIGHT', title: '고객 경험을 바꾸는 2026 디지털 트렌드 리포트', read: '7분 읽기' },
+        { tag: 'CASE STUDY', title: '데이터로 증명한 서비스 전환율 34% 개선기', read: '4분 읽기' },
         {
-          tag: 'ENGINEERING',
-          title: '멀티 스크린 앱 플로우를 React 코드로 직결하기',
+          tag: 'CULTURE',
+          title: '최고의 프로덕트 팀이 협업하고 의사결정하는 법',
           read: '6분 읽기',
         },
       ].slice(0, cardCount);

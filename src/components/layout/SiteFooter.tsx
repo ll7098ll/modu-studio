@@ -66,7 +66,7 @@ export function SiteFooter() {
         <div
           className={`${siteContainer} flex flex-col gap-1 py-4 text-[12px] text-[var(--studio-text-muted)] sm:flex-row sm:items-center sm:justify-between`}
         >
-          <span>Modu 스튜디오 v0.3</span>
+          <span>Modu 스튜디오 v0.4</span>
           <span>서버 없이 로컬에서 동작합니다</span>
         </div>
       </div>

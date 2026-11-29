@@ -971,10 +971,10 @@ export const INDUSTRY_CATALOG_ITEMS: CatalogItem[] = [
     ],
     defaultVariant: 'clean',
     defaultProps: {
-      eyebrow: 'NEW · v2.5 AI Design-to-Code Engine',
-      headline: '모듈처럼 조립하고, 프롬프트 한 번으로 완성하세요',
+      eyebrow: 'NEW RELEASE · 2026',
+      headline: '복잡한 과정 없이 핵심 경험을 하나로 완성하세요',
       subtitle:
-        '260종 이상의 실제 UI 컴포넌트를 자유롭게 배치하고 완벽한 디자인 명세서와 캡처를 추출합니다.',
+        '직관적인 인터페이스와 실시간 자동화로 팀과 고객 모두에게 더 나은 디지털 경험을 제공합니다.',
       primaryCta: '무료로 시작하기',
       secondaryCta: '라이브 데모 보기',
     },

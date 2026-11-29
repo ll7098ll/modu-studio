@@ -239,43 +239,56 @@ export function TopContextActionBar() {
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    {variations.map((v) => (
-                      <button
-                        key={v.componentType}
-                        type="button"
-                        onClick={() => {
-                          useStudioStore.getState().swapNodeComponent(node.id, v.componentType, {
-                            keepSize: true,
-                          });
-                          setOpenMenu(null);
-                          toast.success(`"${v.koName}" 디자인으로 교체했습니다.`);
-                        }}
-                        className="group overflow-hidden rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-left transition hover:border-[var(--studio-accent)]"
-                      >
-                        <div className="relative h-24 w-full overflow-hidden border-b border-[var(--studio-border)] bg-[var(--studio-canvas)]">
+                    {variations.map((v) => {
+                      const applySwap = () => {
+                        useStudioStore.getState().swapNodeComponent(node.id, v.componentType, {
+                          keepSize: true,
+                        });
+                        setOpenMenu(null);
+                        toast.success(`"${v.koName}" 디자인으로 교체했습니다.`);
+                      };
+                      return (
+                        <div
+                          key={v.componentType}
+                          role="button"
+                          tabIndex={0}
+                          onClick={applySwap}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              applySwap();
+                            }
+                          }}
+                          className="group cursor-pointer overflow-hidden rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-left transition hover:border-[var(--studio-accent)] focus-visible:outline-2 focus-visible:outline-[var(--studio-accent)]"
+                        >
                           <div
-                            className="bs-artboard-scope pointer-events-none origin-top-left"
-                            style={{
-                              ...tokenStyle,
-                              width: Math.max(320, v.previewNode.bounds.width),
-                              height: Math.max(140, v.previewNode.bounds.height),
-                              transform: `scale(${Math.min(0.45, 196 / Math.max(320, v.previewNode.bounds.width))})`,
-                            }}
+                            aria-hidden="true"
+                            className="relative h-24 w-full overflow-hidden border-b border-[var(--studio-border)] bg-[var(--studio-canvas)]"
                           >
-                            <BlockRenderer
-                              node={v.previewNode}
-                              isPlayMode={false}
-                              renderSlot={() => null}
-                              renderChildren={() => null}
-                              onPropEdit={NOOP}
-                            />
+                            <div
+                              className="bs-artboard-scope pointer-events-none origin-top-left"
+                              style={{
+                                ...tokenStyle,
+                                width: Math.max(320, v.previewNode.bounds.width),
+                                height: Math.max(140, v.previewNode.bounds.height),
+                                transform: `scale(${Math.min(0.45, 196 / Math.max(320, v.previewNode.bounds.width))})`,
+                              }}
+                            >
+                              <BlockRenderer
+                                node={v.previewNode}
+                                isPlayMode={false}
+                                renderSlot={() => null}
+                                renderChildren={() => null}
+                                onPropEdit={NOOP}
+                              />
+                            </div>
+                          </div>
+                          <div className="px-2 py-1.5">
+                            <div className="truncate text-[10.5px] font-bold">{v.koName}</div>
                           </div>
                         </div>
-                        <div className="px-2 py-1.5">
-                          <div className="truncate text-[10.5px] font-bold">{v.koName}</div>
-                        </div>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

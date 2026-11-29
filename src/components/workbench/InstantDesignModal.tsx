@@ -1,4 +1,13 @@
-import { ArrowRight, Monitor, RefreshCw, Smartphone, Sparkles, Wand2, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Monitor,
+  RefreshCw,
+  Smartphone,
+  Sparkles,
+  Tablet,
+  Wand2,
+  X,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -20,6 +29,12 @@ const EXAMPLE_PROMPTS = [
   '프로덕트 디자이너 포트폴리오 및 프로젝트 의뢰 페이지',
   '치과 · 피부과 비대면 진료 예약 포털',
   '핀테크 간편 송금 및 자산 관리 모바일 앱',
+  '반려동물 건강수첩 · 동물병원 예약 모바일 앱',
+  '모바일 청첩장 · 웨딩 RSVP 및 식순 안내',
+  '중견기업 HR 근태 · 휴가 · 전자결재 사내 인트라넷',
+  '스페셜티 카페 무인 주문 태블릿 키오스크',
+  '법률 · 세무 전문 변호사 1:1 온라인 상담 포털',
+  'e스포츠 토너먼트 대진표 · 라이브 스트리밍 앱',
 ];
 
 /**
@@ -38,7 +53,7 @@ export function InstantDesignModal() {
   const navigate = useNavigate();
 
   const [prompt, setPrompt] = useState(EXAMPLE_PROMPTS[0]);
-  const [device, setDevice] = useState<'auto' | 'desktop' | 'mobile'>('auto');
+  const [device, setDevice] = useState<'auto' | 'desktop' | 'tablet' | 'mobile'>('auto');
   const [seedNonce, setSeedNonce] = useState(0);
 
   useEffect(() => {
@@ -127,6 +142,7 @@ export function InstantDesignModal() {
                 [
                   ['auto', '자동'],
                   ['desktop', '웹'],
+                  ['tablet', '태블릿'],
                   ['mobile', '모바일'],
                 ] as const
               ).map(([id, lbl]) => (
@@ -141,6 +157,7 @@ export function InstantDesignModal() {
                   }`}
                 >
                   {id === 'desktop' && <Monitor className="h-3 w-3" />}
+                  {id === 'tablet' && <Tablet className="h-3 w-3" />}
                   {id === 'mobile' && <Smartphone className="h-3 w-3" />}
                   <span>{lbl}</span>
                 </button>
@@ -157,17 +174,17 @@ export function InstantDesignModal() {
             </button>
           </div>
 
-          {/* Quick Example Chips */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10.5px] font-semibold text-[var(--studio-text-muted)]">
-              예시 클릭:
+          {/* Quick Example Chips (single clean scrollable row so cards stay above the fold) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <span className="shrink-0 text-[10.5px] font-semibold text-[var(--studio-text-muted)]">
+              예시:
             </span>
             {EXAMPLE_PROMPTS.map((ex) => (
               <button
                 key={ex}
                 type="button"
                 onClick={() => setPrompt(ex)}
-                className={`rounded-full px-2.5 py-1 text-[10.5px] font-medium transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-medium transition ${
                   prompt === ex
                     ? 'bg-[var(--studio-accent-soft)] font-semibold text-[var(--studio-accent)]'
                     : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
@@ -181,7 +198,7 @@ export function InstantDesignModal() {
         </div>
 
         {/* 4 Live Visual Variant Cards */}
-        <div className="grid flex-1 grid-cols-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
+        <div className="grid flex-1 grid-cols-1 gap-3.5 overflow-y-auto p-4 sm:grid-cols-2">
           {variants.map((v) => {
             const entry = getEntryArtboard(v.project);
             const screenCount = Object.keys(v.project.artboards).length;
@@ -190,34 +207,43 @@ export function InstantDesignModal() {
                 key={v.id}
                 className="group flex flex-col overflow-hidden rounded-[12px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] transition hover:border-[var(--studio-accent)]"
               >
+                {/* Clean Meta Header Strip (never covers preview navbar CTA) */}
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 py-1.5">
+                  <span className="rounded-[5px] bg-[var(--studio-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--studio-accent)]">
+                    {v.badge}
+                  </span>
+                  <span className="font-mono text-[10px] text-[var(--studio-text-muted)]">
+                    {v.device === 'mobile'
+                      ? '모바일 390px'
+                      : v.device === 'tablet'
+                        ? '태블릿 1024px'
+                        : '웹 1280px'}{' '}
+                    · {screenCount}화면
+                  </span>
+                </div>
+
                 <div className="relative border-b border-[var(--studio-border)] bg-[var(--studio-canvas)]">
                   {entry && (
                     <ArtboardThumbnail
                       artboard={entry}
                       designSystem={v.project.designSystem}
-                      aspect={0.56}
+                      aspect={0.46}
                       fit={entry.preset === 'mobile' ? 'contain' : 'width'}
                     />
                   )}
-                  <span className="absolute top-2.5 left-2.5 rounded-[5px] bg-black/75 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
-                    {v.badge}
-                  </span>
-                  <span className="absolute top-2.5 right-2.5 rounded-[5px] bg-black/65 px-2 py-0.5 font-mono text-[9.5px] text-white/90">
-                    {v.device === 'mobile' ? '모바일 390px' : '웹 1280px'} · {screenCount}화면
-                  </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 p-3.5">
+                <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
                   <div className="min-w-0">
-                    <div className="truncate text-[13px] font-bold">{v.label}</div>
-                    <div className="mt-0.5 truncate text-[11px] text-[var(--studio-text-muted)]">
+                    <div className="truncate text-[12.5px] font-bold">{v.label}</div>
+                    <div className="mt-0.5 truncate text-[10.5px] text-[var(--studio-text-muted)]">
                       {v.themeName} · {v.subtitle}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handlePickVariant(v)}
-                    className="flex h-8 shrink-0 items-center gap-1 rounded-[7px] bg-[var(--studio-accent)] px-3 text-[11.5px] font-bold text-white transition hover:bg-[var(--studio-accent-hover)]"
+                    className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[7px] bg-[var(--studio-accent)] px-3 text-[11.5px] font-bold text-white transition hover:bg-[var(--studio-accent-hover)]"
                   >
                     <span>선택</span>
                     <ArrowRight className="h-3.5 w-3.5" />

@@ -1,7 +1,6 @@
 import {
   AlertTriangle,
   Heart,
-  Image,
   Inbox,
   MapPin,
   MessageCircle,
@@ -18,6 +17,7 @@ import {
 import type { ReactNode } from 'react';
 import type { SandboxNode } from '@/types/studio';
 import type { RendererContext } from './CoreFamilyRenderers';
+import { EditorialMediaArt } from './VisualArtwork';
 
 const str = (node: SandboxNode, key: string, fb: string) =>
   typeof node.props[key] === 'string' ? (node.props[key] as string) : fb;
@@ -61,11 +61,10 @@ function MediaRenderer({ node }: RendererContext) {
     case 'media-image':
       return (
         <div
-          className="flex h-full w-full flex-col items-center justify-center gap-2 border p-4 text-center"
-          style={mutedStyle}
+          className="relative h-full w-full overflow-hidden border"
+          style={cardStyle}
         >
-          <Image className="h-8 w-8 opacity-40" />
-          <span className="text-xs font-medium">{str(node, 'caption', '16:9 Product Visual')}</span>
+          <EditorialMediaArt seed={node.name.length} label={str(node, 'caption', '브랜드 비주얼 쇼케이스')} />
         </div>
       );
 
@@ -113,17 +112,14 @@ function MediaRenderer({ node }: RendererContext) {
     case 'media-gallery':
       return (
         <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-2">
-          <div
-            className="col-span-2 row-span-2 flex items-center justify-center rounded-lg border"
-            style={mutedStyle}
-          >
-            <Image className="h-7 w-7 opacity-35" />
+          <div className="col-span-2 row-span-2 overflow-hidden rounded-lg border" style={cardStyle}>
+            <EditorialMediaArt seed={0} label="메인 룩북" />
           </div>
-          <div className="flex items-center justify-center rounded-lg border" style={mutedStyle}>
-            <Image className="h-5 w-5 opacity-35" />
+          <div className="overflow-hidden rounded-lg border" style={cardStyle}>
+            <EditorialMediaArt seed={1} label="디테일 컷" />
           </div>
-          <div className="flex items-center justify-center rounded-lg border" style={mutedStyle}>
-            <Image className="h-5 w-5 opacity-35" />
+          <div className="overflow-hidden rounded-lg border" style={cardStyle}>
+            <EditorialMediaArt seed={2} label="공간 무드" />
           </div>
         </div>
       );
@@ -222,37 +218,78 @@ function MediaRenderer({ node }: RendererContext) {
         >
           <svg
             viewBox="0 0 400 260"
-            className="absolute inset-0 h-full w-full opacity-35"
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 h-full w-full"
             aria-hidden="true"
           >
+            {/* Park & Water zones */}
+            <path d="M0,185 Q120,160 220,192 T400,170 L400,260 L0,260 Z" fill="var(--bs-accent)" opacity="0.14" />
+            <rect x="22" y="24" width="92" height="58" rx="14" fill="var(--bs-success)" opacity="0.12" />
+            <rect x="284" y="34" width="84" height="64" rx="14" fill="var(--bs-success)" opacity="0.1" />
+            {/* Secondary grid blocks */}
+            <g stroke="var(--bs-border)" strokeWidth="2" opacity="0.65" fill="none">
+              <path d="M0,54 L400,72 M0,126 L400,118 M70,0 L56,260 M186,0 L204,260 M322,0 L306,260" />
+            </g>
+            {/* Major arterial roads */}
             <path
-              d="M0,70 L400,110 M0,190 L400,145 M120,0 L95,260 M280,0 L315,260"
-              stroke="var(--bs-border)"
-              strokeWidth="6"
+              d="M0,96 Q160,82 260,114 T400,98 M136,0 L124,260 M264,0 L292,260"
+              stroke="var(--bs-surface)"
+              strokeWidth="7"
+              fill="none"
+            />
+            <path
+              d="M128,128 Q200,92 276,120"
+              stroke="var(--bs-accent)"
+              strokeWidth="2.5"
+              strokeDasharray="5 4"
+              fill="none"
             />
           </svg>
-          <div
-            className="relative z-10 mx-auto rounded-full border px-3 py-1 text-[11px] font-semibold"
-            style={cardStyle}
-          >
-            {str(node, 'location', '성수동 주변')}
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span
+              className="rounded-full border px-3 py-1 text-[11px] font-bold shadow-xs"
+              style={cardStyle}
+            >
+              {str(node, 'location', '제주 애월 · 협재 주변')}
+            </span>
+            <div
+              className="flex flex-col overflow-hidden rounded-md border text-center font-mono text-[11px] font-bold"
+              style={cardStyle}
+            >
+              <span className="border-b px-2 py-0.5" style={{ borderColor: 'var(--bs-border)' }}>
+                +
+              </span>
+              <span className="px-2 py-0.5">−</span>
+            </div>
           </div>
-          <div className="relative z-10 flex justify-around">
-            {['₩89,000', '₩124,000', '₩96,000'].map((p, i) => (
+          <div className="relative z-10 flex items-center justify-around">
+            {['₩148,000', '₩185,000', '₩210,000'].map((p, i) => (
               <span
                 key={p}
-                className="flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] font-bold shadow"
-                style={i === 1 ? accentStyle : cardStyle}
+                className="flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[10.5px] font-bold shadow-sm"
+                style={
+                  i === 1
+                    ? { ...accentStyle, borderColor: 'var(--bs-accent)' }
+                    : cardStyle
+                }
               >
                 <MapPin className="h-3 w-3" /> {p}
               </span>
             ))}
           </div>
-          <div
-            className="relative z-10 text-right font-mono text-[10px]"
-            style={{ color: 'var(--bs-text-muted)' }}
-          >
-            Map Explorer
+          <div className="relative z-10 flex items-center justify-between text-[10px]">
+            <span
+              className="rounded-md border px-2 py-0.5 font-medium"
+              style={cardStyle}
+            >
+              지도에서 24개 위치 표시 중
+            </span>
+            <span
+              className="rounded-md border px-2 py-0.5 font-mono"
+              style={{ ...cardStyle, color: 'var(--bs-text-muted)' }}
+            >
+              실시간 지도
+            </span>
           </div>
         </div>
       );

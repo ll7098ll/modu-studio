@@ -635,9 +635,15 @@ export function TopStudioBar({
                 {(
                   [
                     ['login', '+ 로그인 화면'],
+                    ['onboarding', '+ 온보딩 화면'],
                     ['detail', '+ 상세 화면'],
+                    ['pricing', '+ 요금제 화면'],
                     ['checkout', '+ 결제 화면'],
+                    ['profile', '+ 마이페이지'],
+                    ['inbox', '+ 메시지함'],
+                    ['docs', '+ 문서 · 위키'],
                     ['settings', '+ 설정 화면'],
+                    ['status-error', '+ 404 · 상태'],
                   ] as const
                 ).map(([kind, lbl]) => (
                   <button

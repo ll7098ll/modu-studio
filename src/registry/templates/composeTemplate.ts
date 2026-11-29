@@ -6,7 +6,16 @@ import {
   getIndustryContentPack,
 } from '@/engines/auto-apply/brandKit';
 import { assignHierarchicalMarkIds } from '@/engines/sandbox/markId';
+import { getCatalogItem } from '@/registry/catalog';
 import { getSectionRecipe } from '@/registry/sections/sectionRecipes';
+import { COMMERCE_AND_LOCAL_BLUEPRINTS } from '@/registry/templates/blueprints/commerceAndLocal';
+import { DASHBOARDS_AND_DOCS_BLUEPRINTS } from '@/registry/templates/blueprints/dashboardsAndDocs';
+import { LANDING_AND_MARKETING_BLUEPRINTS } from '@/registry/templates/blueprints/landingAndMarketing';
+import { MOBILE_AND_TABLET_BLUEPRINTS } from '@/registry/templates/blueprints/mobileAndTablet';
+import { MULTI_SCREEN_FLOW_BLUEPRINTS } from '@/registry/templates/blueprints/multiScreenFlows';
+import { WEB_APPS_CREATIVE_AND_AI_BLUEPRINTS } from '@/registry/templates/blueprints/webAppsCreativeAndAi';
+import { WEB_APPS_DEV_AND_UTILITY_BLUEPRINTS } from '@/registry/templates/blueprints/webAppsDevAndUtility';
+import { WEB_APPS_PRODUCTIVITY_BLUEPRINTS } from '@/registry/templates/blueprints/webAppsProductivity';
 import { computeAutoCanvasPosition } from '@/registry/templates/multiScreenTemplates';
 import { createDefaultDesignSystem } from '@/registry/themes/presets';
 import type {
@@ -27,12 +36,64 @@ export type TemplateGalleryCategory =
   | 'local-booking'
   | 'ai-dev'
   | 'event-community'
-  | 'flow';
+  | 'tablet-kiosk'
+  | 'auth-system'
+  | 'flow'
+  | 'webapp-productivity'
+  | 'webapp-studio';
+
+export type ScreenLayoutShell =
+  | 'stack'
+  | 'sidebar-left'
+  | 'icon-rail'
+  | 'facet-sidebar'
+  | 'docs-toc'
+  | 'split-screen'
+  | 'tablet-pos'
+  | 'mobile-app'
+  | 'app-3pane'
+  | 'studio-workbench'
+  | 'ai-canvas'
+  | 'ide-workbench'
+  | 'player-app';
+
+export interface ScreenShellConfig {
+  sidebarWorkspace?: string;
+  sidebarItems?: string;
+  sidebarComponent?:
+    | 'nav-sidebar'
+    | 'nav-icon-rail'
+    | 'commerce-facet-sidebar'
+    | 'data-tree-view'
+    | 'webapp-source-notebook'
+    | 'webapp-prompt-presets';
+  sidebarWidth?: number;
+  sidebarProps?: Record<string, unknown>;
+  middlePaneComponent?: string;
+  middlePaneWidth?: number;
+  middlePaneProps?: Record<string, unknown>;
+  middlePaneName?: string;
+  rightRailComponent?: string;
+  rightRailWidth?: number;
+  rightRailProps?: Record<string, unknown>;
+  rightRailName?: string;
+  splitLeftComponent?: string;
+  splitLeftProps?: Record<string, unknown>;
+  bottomDockComponent?: string;
+  bottomDockHeight?: number;
+  bottomDockProps?: Record<string, unknown>;
+  bottomDockName?: string;
+  topNavId?: string;
+  pinnedBottomId?: string;
+}
 
 export interface DeclarativeScreenSpec {
   name: string;
   route: string;
-  preset: 'desktop' | 'mobile';
+  preset: 'desktop' | 'tablet' | 'mobile';
+  width?: number;
+  layoutShell?: ScreenLayoutShell;
+  shellConfig?: ScreenShellConfig;
   sectionIds: string[];
   gap?: number;
 }
@@ -48,7 +109,108 @@ export interface DeclarativeTemplateBlueprint {
   themePresetId: string;
   surfaceArchetype?: SurfaceArchetype;
   brandName?: string;
+  tags?: string[];
   screens: DeclarativeScreenSpec[];
+}
+
+function createShellNode(
+  componentType: string,
+  bounds: { x: number; y: number; width: number; height: number },
+  zIndex: number,
+  props: Record<string, unknown> = {},
+  nameOverride?: string,
+): SandboxNode {
+  const item = getCatalogItem(componentType);
+  return {
+    id: nanoid(10),
+    markId: 'B-00',
+    componentType,
+    category: item?.category ?? 'navigation',
+    name: nameOverride ?? item?.koName ?? componentType,
+    parentId: null,
+    compositionRole: 'root',
+    activeStatePreview: 'default',
+    childIds: [],
+    slots: {},
+    attachmentIds: [],
+    boundOverlayIds: [],
+    stateLayerIds: {},
+    containerMode: item?.defaultContainerMode ?? 'none',
+    bounds,
+    zIndex,
+    locked: false,
+    visible: true,
+    opacity: 1,
+    variant: item?.defaultVariant ?? 'default',
+    props: { ...(item?.defaultProps ?? {}), ...props },
+    ux: {
+      emphasis: 'supporting',
+      states: [],
+      interactions: [],
+      gestures: [],
+      motion: 'none',
+      responsive: {
+        mobileBehavior: componentType.includes('sidebar') ? 'collapse-drawer' : 'auto-adapt',
+        sticky: 'none',
+      },
+    },
+  };
+}
+
+const DATA_STATE_TYPES = new Set([
+  'data-table',
+  'chart-area',
+  'chart-line',
+  'chart-bar',
+  'chart-donut',
+  'saas-kanban',
+  'commerce-product-grid',
+  'webapp-notion-db',
+  'webapp-sql-grid',
+  'webapp-log-stream',
+  'webapp-mail-list',
+]);
+
+const STREAMING_STATE_TYPES = new Set([
+  'webapp-vibe-preview',
+  'webapp-ai-doc-canvas',
+  'webapp-audio-transcript',
+  'webapp-channel-chat',
+  'webapp-chatbot-simulator',
+]);
+
+function snap8(v: number): number {
+  return Math.round(v / 8) * 8;
+}
+
+function snapNodeToGrid(node: SandboxNode, artboardWidth: number): void {
+  const isFullWidth = node.bounds.x === 0 && node.bounds.width >= artboardWidth - 2;
+  node.bounds.x = Math.max(0, snap8(node.bounds.x));
+  node.bounds.y = Math.max(0, snap8(node.bounds.y));
+  if (isFullWidth) {
+    node.bounds.x = 0;
+    node.bounds.width = artboardWidth;
+  } else {
+    node.bounds.width = Math.max(48, snap8(node.bounds.width));
+    if (node.bounds.x + node.bounds.width > artboardWidth) {
+      node.bounds.width = Math.max(48, snap8(artboardWidth - node.bounds.x));
+    }
+  }
+  node.bounds.height = Math.max(32, snap8(node.bounds.height));
+}
+
+function deriveTemplateBrandName(bp: DeclarativeTemplateBlueprint, fallbackBrand: string): string {
+  if (bp.brandName?.trim()) return bp.brandName.trim();
+  const koHead = bp.koName
+    .split(/[·(—-]/)[0]
+    .replace(
+      /(?:^|\s)(모바일|태블릿|키오스크|웹|랜딩|페이지|포털|대시보드|어드민|앱|플로우)(?=\s|$)/g,
+      ' ',
+    )
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (koHead.length >= 2 && koHead.length <= 14) return koHead;
+  return fallbackBrand;
 }
 
 export function buildArtboardFromSections(
@@ -56,46 +218,503 @@ export function buildArtboardFromSections(
   existingArtboards: ArtboardDocument[],
   isEntryScreen: boolean,
 ): ArtboardDocument {
-  const width = spec.preset === 'mobile' ? 390 : 1280;
-  const gap = spec.gap ?? (spec.preset === 'mobile' ? 16 : 28);
+  const width =
+    spec.width ?? (spec.preset === 'mobile' ? 390 : spec.preset === 'tablet' ? 1024 : 1280);
+  const shell: ScreenLayoutShell =
+    spec.layoutShell ?? (spec.preset === 'mobile' ? 'mobile-app' : 'stack');
+  const gap = snap8(
+    spec.gap ?? (spec.preset === 'mobile' ? 16 : spec.preset === 'tablet' ? 24 : 24),
+  );
   const nodes: Record<string, SandboxNode> = {};
   const rootNodeIds: string[] = [];
 
-  let cursorY = 0;
+  const pushNode = (node: SandboxNode) => {
+    if (DATA_STATE_TYPES.has(node.componentType) && node.ux.states.length === 0) {
+      node.ux = {
+        ...node.ux,
+        states: ['loading-skeleton', 'empty-state'],
+      };
+    } else if (STREAMING_STATE_TYPES.has(node.componentType) && node.ux.states.length === 0) {
+      node.ux = {
+        ...node.ux,
+        states: ['streaming', 'loading-skeleton'],
+      };
+    }
+    nodes[node.id] = node;
+    rootNodeIds.push(node.id);
+    return node;
+  };
+
   let zIndex = 1;
 
-  for (let i = 0; i < spec.sectionIds.length; i++) {
-    const recipe = getSectionRecipe(spec.sectionIds[i]);
+  // Separate top navigation if this is a structured multi-column shell
+  const isMultiColShell =
+    shell === 'sidebar-left' ||
+    shell === 'icon-rail' ||
+    shell === 'facet-sidebar' ||
+    shell === 'docs-toc' ||
+    shell === 'split-screen' ||
+    shell === 'tablet-pos' ||
+    shell === 'app-3pane' ||
+    shell === 'studio-workbench' ||
+    shell === 'ai-canvas' ||
+    shell === 'ide-workbench' ||
+    shell === 'player-app';
+
+  let topNavHeight = 0;
+  let bodySectionIds = [...spec.sectionIds];
+
+  // Always extract mobile bottom tabs so they pin strictly to the bottom of the viewport
+  let pinnedBottomSectionId: string | null = spec.shellConfig?.pinnedBottomId ?? null;
+  if (spec.preset === 'mobile' || shell === 'mobile-app') {
+    const tabIdx = bodySectionIds.findIndex((id) => id === 'sec-mob-bottom-tabs');
+    if (tabIdx >= 0) {
+      pinnedBottomSectionId = bodySectionIds[tabIdx];
+      bodySectionIds.splice(tabIdx, 1);
+    }
+  }
+
+  if (isMultiColShell) {
+    const firstId = bodySectionIds[0];
+    const explicitTopId = spec.shellConfig?.topNavId;
+    const topId =
+      explicitTopId === 'none'
+        ? null
+        : (explicitTopId ??
+          (firstId && firstId.startsWith('sec-nav')
+            ? firstId
+            : shell === 'icon-rail'
+              ? null
+              : 'sec-nav-top'));
+
+    if (firstId && firstId === topId) {
+      bodySectionIds = bodySectionIds.slice(1);
+    }
+
+    if (topId) {
+      const topRecipe = getSectionRecipe(topId);
+      if (topRecipe) {
+        const builtTop = topRecipe.buildNodes(width);
+        if (builtTop.length > 0) {
+          const minY = Math.min(...builtTop.map((n) => n.bounds.y));
+          const maxB = Math.max(...builtTop.map((n) => n.bounds.y + n.bounds.height));
+          for (const node of builtTop) {
+            node.bounds.y = snap8(node.bounds.y - minY);
+            node.bounds.height = snap8(node.bounds.height);
+            node.zIndex = Math.max(node.zIndex, 20);
+            pushNode(node);
+          }
+          topNavHeight = Math.max(48, snap8(maxB - minY));
+        }
+      }
+    }
+  }
+
+  // Determine main content horizontal region for multi-column shells (8px-aligned)
+  let mainOffsetX = 0;
+  let mainBuildWidth = width;
+  let leftColWidth = 0;
+  let midColWidth = 0;
+  let rightColWidth = 0;
+  const gutter = 16;
+
+  if (shell === 'sidebar-left') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? (spec.preset === 'tablet' ? 216 : 240));
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth;
+  } else if (shell === 'icon-rail') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 64);
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth;
+  } else if (shell === 'facet-sidebar') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 264);
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth;
+  } else if (shell === 'docs-toc') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 232);
+    rightColWidth = snap8(spec.shellConfig?.rightRailWidth ?? 216);
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth - rightColWidth;
+  } else if (shell === 'split-screen') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? Math.round(width * 0.42));
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth;
+  } else if (shell === 'tablet-pos') {
+    rightColWidth = spec.shellConfig?.rightRailComponent
+      ? snap8(spec.shellConfig.rightRailWidth ?? 336)
+      : 0;
+    mainOffsetX = 0;
+    mainBuildWidth = width - rightColWidth;
+  } else if (shell === 'app-3pane') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 224);
+    midColWidth = spec.shellConfig?.middlePaneComponent
+      ? snap8(spec.shellConfig.middlePaneWidth ?? 320)
+      : 0;
+    rightColWidth = spec.shellConfig?.rightRailComponent
+      ? snap8(spec.shellConfig.rightRailWidth ?? 288)
+      : 0;
+    mainOffsetX = leftColWidth + midColWidth;
+    mainBuildWidth = width - leftColWidth - midColWidth - rightColWidth;
+  } else if (shell === 'studio-workbench') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 216);
+    rightColWidth = snap8(spec.shellConfig?.rightRailWidth ?? 264);
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth - rightColWidth;
+  } else if (shell === 'ai-canvas') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 224);
+    rightColWidth = snap8(spec.shellConfig?.rightRailWidth ?? 520);
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth - rightColWidth;
+  } else if (shell === 'ide-workbench') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 232);
+    rightColWidth = spec.shellConfig?.rightRailComponent
+      ? snap8(spec.shellConfig.rightRailWidth ?? 440)
+      : 0;
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth - rightColWidth;
+  } else if (shell === 'player-app') {
+    leftColWidth = snap8(spec.shellConfig?.sidebarWidth ?? 224);
+    rightColWidth = spec.shellConfig?.rightRailComponent
+      ? snap8(spec.shellConfig.rightRailWidth ?? 288)
+      : 0;
+    mainOffsetX = leftColWidth;
+    mainBuildWidth = width - leftColWidth - rightColWidth;
+  }
+
+  const shellRightComp = shell === 'tablet-pos' ? spec.shellConfig?.rightRailComponent : undefined;
+
+  // Render main body sections vertically inside [mainOffsetX .. mainOffsetX + mainBuildWidth]
+  let cursorY = isMultiColShell ? topNavHeight + 24 : 0;
+
+  for (let i = 0; i < bodySectionIds.length; i++) {
+    const recipe = getSectionRecipe(bodySectionIds[i]);
     if (!recipe) continue;
-    const built = recipe.buildNodes(width);
+    const rawBuilt = recipe.buildNodes(mainBuildWidth);
+    const built = shellRightComp
+      ? rawBuilt.filter(
+          (n) =>
+            n.componentType !== shellRightComp &&
+            !(
+              shellRightComp === 'commerce-kiosk-order-tray' &&
+              n.componentType === 'commerce-cart-summary'
+            ),
+        )
+      : rawBuilt;
     if (built.length === 0) continue;
 
     const minY = Math.min(...built.map((n) => n.bounds.y));
     const maxB = Math.max(...built.map((n) => n.bounds.y + n.bounds.height));
-    const sectionH = Math.max(32, maxB - minY);
+    const sectionH = Math.max(32, snap8(maxB - minY));
     const isFlushTop =
-      i === 0 && (recipe.id.startsWith('sec-nav') || recipe.id === 'sec-footer-standard');
+      !isMultiColShell &&
+      i === 0 &&
+      (recipe.id.startsWith('sec-nav') || recipe.id === 'sec-footer-standard');
 
-    if (i === 0 && !isFlushTop) cursorY = spec.preset === 'mobile' ? 16 : 24;
-
-    for (const node of built) {
-      node.bounds.y = Math.round(cursorY + (node.bounds.y - minY));
-      node.zIndex = Math.max(node.zIndex, zIndex++);
-      nodes[node.id] = node;
-      rootNodeIds.push(node.id);
+    if (!isMultiColShell && i === 0 && !isFlushTop) {
+      cursorY = spec.preset === 'mobile' ? 16 : 24;
     }
 
-    cursorY += sectionH + gap;
+    for (const node of built) {
+      const minLeft = isMultiColShell ? mainOffsetX + 16 : 0;
+      node.bounds.x = Math.max(minLeft, Math.round(node.bounds.x + mainOffsetX));
+      node.bounds.y = snap8(cursorY + (node.bounds.y - minY));
+      const maxRight = mainOffsetX + mainBuildWidth - (isMultiColShell ? 16 : 0);
+      if (isMultiColShell && node.bounds.x + node.bounds.width > maxRight) {
+        node.bounds.width = Math.max(160, maxRight - node.bounds.x);
+      }
+      snapNodeToGrid(node, width);
+      node.zIndex = Math.max(node.zIndex, zIndex++);
+      pushNode(node);
+    }
+
+    cursorY = snap8(cursorY + sectionH + (isFlushTop ? 16 : gap));
   }
 
-  const minH = spec.preset === 'mobile' ? 844 : 880;
+  const bottomTabNodes = pinnedBottomSectionId
+    ? (getSectionRecipe(pinnedBottomSectionId)?.buildNodes(width) ?? [])
+    : [];
+  const bottomTabH =
+    bottomTabNodes.length > 0 ? snap8(Math.max(...bottomTabNodes.map((n) => n.bounds.height))) : 0;
+
+  const bottomDockComp =
+    spec.shellConfig?.bottomDockComponent ??
+    (shell === 'player-app' ? 'media-audio-player' : undefined);
+  const bottomDockH = bottomDockComp
+    ? snap8(spec.shellConfig?.bottomDockHeight ?? (shell === 'player-app' ? 96 : 168))
+    : 0;
+
+  let totalHeight: number;
+  if (spec.preset === 'mobile') {
+    const needed = cursorY + (bottomTabH > 0 ? bottomTabH + 16 : 24);
+    const compactMinH = bottomTabH > 0 ? Math.min(720, Math.max(600, needed)) : 720;
+    totalHeight = snap8(Math.max(compactMinH, needed));
+  } else {
+    const minH = spec.preset === 'tablet' ? 768 : 880;
+    const bottomReserve = bottomDockH > 0 ? bottomDockH + 32 : 24;
+    totalHeight = snap8(Math.max(minH, cursorY + bottomReserve));
+  }
+
+  for (const tabNode of bottomTabNodes) {
+    tabNode.bounds.x = 0;
+    tabNode.bounds.width = width;
+    tabNode.bounds.height = snap8(tabNode.bounds.height);
+    tabNode.bounds.y = Math.max(cursorY + 8, totalHeight - tabNode.bounds.height);
+    tabNode.zIndex = 25;
+    pushNode(tabNode);
+  }
+
+  const bottomDockY = bottomDockH > 0 ? snap8(totalHeight - bottomDockH - 8) : totalHeight;
+  const railH = Math.max(
+    424,
+    snap8((bottomDockH > 0 ? bottomDockY - 8 : totalHeight) - topNavHeight),
+  );
+
+  // Helper for left rail injection across Web App shells
+  const pushLeftRail = (defaultComp: string, defaultLabel: string) => {
+    const comp = spec.shellConfig?.sidebarComponent ?? defaultComp;
+    const isFlushRail = comp === 'nav-sidebar' || comp === 'nav-icon-rail';
+    const bounds = isFlushRail
+      ? { x: 0, y: topNavHeight, width: leftColWidth, height: railH }
+      : {
+          x: 16,
+          y: topNavHeight + 24,
+          width: snap8(leftColWidth - 24),
+          height: snap8(Math.min(680, railH - 40)),
+        };
+    pushNode(
+      createShellNode(
+        comp,
+        bounds,
+        12,
+        {
+          ...(spec.shellConfig?.sidebarWorkspace
+            ? comp === 'data-tree-view'
+              ? { title: spec.shellConfig.sidebarWorkspace }
+              : { workspace: spec.shellConfig.sidebarWorkspace }
+            : {}),
+          ...(spec.shellConfig?.sidebarItems ? { items: spec.shellConfig.sidebarItems } : {}),
+          ...(spec.shellConfig?.sidebarProps ?? {}),
+        },
+        defaultLabel,
+      ),
+    );
+  };
+
+  // Inject structural shell chrome
+  if (shell === 'sidebar-left') {
+    pushLeftRail('nav-sidebar', '좌측 워크스페이스 사이드바');
+  } else if (shell === 'icon-rail') {
+    pushNode(
+      createShellNode(
+        'nav-icon-rail',
+        { x: 0, y: topNavHeight, width: leftColWidth, height: railH },
+        12,
+        {},
+        '좌측 아이콘 레일',
+      ),
+    );
+  } else if (shell === 'facet-sidebar') {
+    pushNode(
+      createShellNode(
+        'commerce-facet-sidebar',
+        {
+          x: 16,
+          y: topNavHeight + 24,
+          width: snap8(leftColWidth - 24),
+          height: snap8(Math.min(624, railH - 40)),
+        },
+        10,
+        {},
+        '카탈로그 필터 사이드바',
+      ),
+    );
+  } else if (shell === 'docs-toc') {
+    pushNode(
+      createShellNode(
+        spec.shellConfig?.sidebarComponent ?? 'data-tree-view',
+        {
+          x: 16,
+          y: topNavHeight + 24,
+          width: snap8(leftColWidth - 24),
+          height: snap8(Math.min(640, railH - 40)),
+        },
+        10,
+        { title: spec.shellConfig?.sidebarWorkspace ?? '문서 탐색' },
+        '문서 계층 트리',
+      ),
+    );
+    pushNode(
+      createShellNode(
+        spec.shellConfig?.rightRailComponent ?? 'nav-toc',
+        {
+          x: snap8(width - rightColWidth + 8),
+          y: topNavHeight + 24,
+          width: snap8(rightColWidth - 24),
+          height: 304,
+        },
+        10,
+        spec.shellConfig?.rightRailProps ?? {},
+        '문서 목차 (TOC)',
+      ),
+    );
+  } else if (shell === 'split-screen') {
+    const leftComp = spec.shellConfig?.splitLeftComponent ?? 'media-map-explorer';
+    pushNode(
+      createShellNode(
+        leftComp,
+        {
+          x: 16,
+          y: topNavHeight + 24,
+          width: snap8(leftColWidth - gutter - 16),
+          height: snap8(Math.min(680, railH - 40)),
+        },
+        8,
+        spec.shellConfig?.splitLeftProps ?? {},
+      ),
+    );
+  } else if (shell === 'tablet-pos' && rightColWidth > 0 && spec.shellConfig?.rightRailComponent) {
+    pushNode(
+      createShellNode(
+        spec.shellConfig.rightRailComponent,
+        {
+          x: snap8(width - rightColWidth + 8),
+          y: topNavHeight + 24,
+          width: snap8(rightColWidth - 24),
+          height: snap8(Math.min(624, railH - 40)),
+        },
+        10,
+        spec.shellConfig.rightRailProps ?? {},
+      ),
+    );
+  } else if (shell === 'app-3pane') {
+    pushLeftRail('nav-sidebar', '좌측 워크스페이스 네비게이션');
+    if (midColWidth > 0 && spec.shellConfig?.middlePaneComponent) {
+      pushNode(
+        createShellNode(
+          spec.shellConfig.middlePaneComponent,
+          {
+            x: snap8(leftColWidth + 16),
+            y: topNavHeight + 24,
+            width: snap8(midColWidth - 24),
+            height: snap8(Math.min(720, railH - 40)),
+          },
+          10,
+          spec.shellConfig.middlePaneProps ?? {},
+          spec.shellConfig.middlePaneName ?? '중앙 목록 패널',
+        ),
+      );
+    }
+    if (rightColWidth > 0 && spec.shellConfig?.rightRailComponent) {
+      pushNode(
+        createShellNode(
+          spec.shellConfig.rightRailComponent,
+          {
+            x: snap8(width - rightColWidth + 8),
+            y: topNavHeight + 24,
+            width: snap8(rightColWidth - 24),
+            height: snap8(Math.min(720, railH - 40)),
+          },
+          10,
+          spec.shellConfig.rightRailProps ?? {},
+          spec.shellConfig.rightRailName ?? '우측 상세 인스펙터',
+        ),
+      );
+    }
+  } else if (shell === 'studio-workbench') {
+    pushLeftRail('nav-sidebar', '좌측 스튜디오 툴 · 레이어');
+    pushNode(
+      createShellNode(
+        spec.shellConfig?.rightRailComponent ?? 'webapp-inspector-panel',
+        {
+          x: snap8(width - rightColWidth + 8),
+          y: topNavHeight + 24,
+          width: snap8(rightColWidth - 24),
+          height: snap8(Math.min(680, railH - 40)),
+        },
+        10,
+        spec.shellConfig?.rightRailProps ?? {},
+        spec.shellConfig?.rightRailName ?? '우측 속성 인스펙터',
+      ),
+    );
+  } else if (shell === 'ai-canvas') {
+    pushLeftRail('nav-sidebar', '좌측 대화 · 소스 탐색');
+    pushNode(
+      createShellNode(
+        spec.shellConfig?.rightRailComponent ?? 'webapp-vibe-preview',
+        {
+          x: snap8(width - rightColWidth + 8),
+          y: topNavHeight + 24,
+          width: snap8(rightColWidth - 24),
+          height: snap8(Math.min(720, railH - 40)),
+        },
+        10,
+        spec.shellConfig?.rightRailProps ?? {},
+        spec.shellConfig?.rightRailName ?? '우측 라이브 아티팩트 · 프리뷰',
+      ),
+    );
+  } else if (shell === 'ide-workbench') {
+    pushLeftRail('data-tree-view', '좌측 파일 · 스키마 트리');
+    if (rightColWidth > 0 && spec.shellConfig?.rightRailComponent) {
+      pushNode(
+        createShellNode(
+          spec.shellConfig.rightRailComponent,
+          {
+            x: snap8(width - rightColWidth + 8),
+            y: topNavHeight + 24,
+            width: snap8(rightColWidth - 24),
+            height: snap8(Math.min(680, railH - 40)),
+          },
+          10,
+          spec.shellConfig.rightRailProps ?? {},
+          spec.shellConfig.rightRailName ?? '우측 실행 결과 · 응답',
+        ),
+      );
+    }
+  } else if (shell === 'player-app') {
+    pushLeftRail('nav-sidebar', '좌측 라이브러리 · 재생목록');
+    if (rightColWidth > 0 && spec.shellConfig?.rightRailComponent) {
+      pushNode(
+        createShellNode(
+          spec.shellConfig.rightRailComponent,
+          {
+            x: snap8(width - rightColWidth + 8),
+            y: topNavHeight + 24,
+            width: snap8(rightColWidth - 24),
+            height: snap8(Math.min(680, railH - 40)),
+          },
+          10,
+          spec.shellConfig.rightRailProps ?? {},
+          spec.shellConfig.rightRailName ?? '우측 대기열 · 컨트롤',
+        ),
+      );
+    }
+  }
+
+  // Bottom pinned dock for player-app / studio-workbench (timeline, media bar, console)
+  if (bottomDockComp && bottomDockH > 0) {
+    pushNode(
+      createShellNode(
+        bottomDockComp,
+        {
+          x: 16,
+          y: bottomDockY,
+          width: snap8(width - 32),
+          height: bottomDockH,
+        },
+        18,
+        spec.shellConfig?.bottomDockProps ?? {},
+        spec.shellConfig?.bottomDockName ?? '하단 고정 컨트롤 바',
+      ),
+    );
+  }
+
   const ab: ArtboardDocument = {
     id: `ab-${nanoid(7)}`,
     name: spec.name,
     route: spec.route,
     preset: spec.preset,
     width,
-    height: Math.max(minH, Math.round(cursorY + 24)),
+    height: totalHeight,
     foldLineY: spec.preset === 'desktop' ? 780 : undefined,
     canvasPosition: computeAutoCanvasPosition(existingArtboards, width),
     isEntryScreen,
@@ -125,6 +744,8 @@ export function buildProjectFromBlueprint(
   const ds = createDefaultDesignSystem(bp.themePresetId);
   if (bp.surfaceArchetype) ds.surfaceArchetype = bp.surfaceArchetype;
 
+  const resolvedBrand = deriveTemplateBrandName(bp, pack.brandSample);
+
   const project: StudioProject = {
     schemaVersion: '2.0.0',
     id: `proj-${bp.id}-${nanoid(5)}`,
@@ -142,7 +763,8 @@ export function buildProjectFromBlueprint(
 
   const brandKit: BrandKitConfig = {
     ...createDefaultBrandKit(bp.industryId),
-    brandName: bp.brandName ?? pack.brandSample,
+    brandName: resolvedBrand,
+    tagline: bp.description,
     accentColor: ds.palette.accent,
     darkMode: ds.palette.background.startsWith('#0') || ds.palette.background.startsWith('#1'),
     ...brandKitOverride,
@@ -154,8 +776,60 @@ export function buildProjectFromBlueprint(
     updateMeta: Boolean(brandKitOverride?.brandName),
   });
 
+  // Differentiate each blueprint's hero headline & visual kind when not overridden by custom Brand Kit
+  if (!brandKitOverride?.brandName) {
+    const entryAb = builtBoards[0];
+    if (entryAb) {
+      const wantsMobileHero =
+        bp.id.includes('mobile-app') || bp.id.includes('app-launch') || bp.id.includes('app-qr');
+      const wantsEditorialHero =
+        bp.themePresetId === 'editorial-paper' ||
+        bp.themePresetId === 'swiss-grid' ||
+        bp.themePresetId === 'noir-editorial' ||
+        bp.themePresetId === 'wedding-ivory' ||
+        bp.id.includes('editorial') ||
+        bp.id.includes('brand-story');
+      for (const node of Object.values(entryAb.nodes)) {
+        if (node.componentType === 'mkt-hero-split' || node.componentType === 'mkt-hero-centered') {
+          if (bp.koName && !bp.koName.startsWith('SaaS 벤토')) {
+            const cleanHeadline = bp.koName.replace(/\s*\([^)]*\)/g, '').trim();
+            if (cleanHeadline.length >= 6) {
+              node.props.headline = cleanHeadline;
+            }
+          }
+          if (node.componentType === 'mkt-hero-split') {
+            if (wantsMobileHero) node.props.visualKind = 'mobile-app';
+            else if (wantsEditorialHero) node.props.visualKind = 'editorial';
+          }
+          break;
+        }
+      }
+    }
+  }
+
   if (builtBoards.length > 1) {
     project.screenFlows = autoWireProjectFlows(project);
+    // Guarantee zero orphan screens (every artboard has at least one incoming or outgoing flow)
+    for (let i = 0; i < builtBoards.length; i++) {
+      const ab = builtBoards[i];
+      const connected = project.screenFlows.some(
+        (f) => f.fromArtboardId === ab.id || f.toArtboardId === ab.id,
+      );
+      if (!connected) {
+        const peer = i === 0 ? builtBoards[1] : builtBoards[i - 1];
+        const fromAb = i === 0 ? ab : peer;
+        const toAb = i === 0 ? peer : ab;
+        project.screenFlows.push({
+          id: `sf-auto-${i + 1}`,
+          fromArtboardId: fromAb.id,
+          fromNodeId: '*',
+          toArtboardId: toAb.id,
+          trigger: 'click',
+          transition: 'slide-left',
+          label: `${fromAb.name} → ${toAb.name}`,
+        });
+      }
+    }
   }
 
   return project;
@@ -538,7 +1212,7 @@ export const DECLARATIVE_TEMPLATE_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
     badge: '투자 · 금융',
     category: 'dashboard',
     industryId: 'fintech',
-    themePresetId: 'obsidian-wealth',
+    themePresetId: 'obsidian-gold',
     screens: [
       {
         name: '자산 대시보드',
@@ -1755,6 +2429,14 @@ export const DECLARATIVE_TEMPLATE_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
       },
     ],
   },
+  ...LANDING_AND_MARKETING_BLUEPRINTS,
+  ...DASHBOARDS_AND_DOCS_BLUEPRINTS,
+  ...COMMERCE_AND_LOCAL_BLUEPRINTS,
+  ...MOBILE_AND_TABLET_BLUEPRINTS,
+  ...MULTI_SCREEN_FLOW_BLUEPRINTS,
+  ...WEB_APPS_CREATIVE_AND_AI_BLUEPRINTS,
+  ...WEB_APPS_PRODUCTIVITY_BLUEPRINTS,
+  ...WEB_APPS_DEV_AND_UTILITY_BLUEPRINTS,
 ];
 
 export function getDeclarativeBlueprint(id: string): DeclarativeTemplateBlueprint | undefined {

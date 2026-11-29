@@ -22,6 +22,20 @@ npm run preview
 
 Modu Studio는 `react-router`의 `BrowserRouter`를 사용하므로 `/studio/:projectId`, `/templates`, `/themes` 등의 경로에서 새로고침 시 `index.html`로 Fallback 되도록 설정해야 합니다.
 
+### GitHub Pages (`gh-pages` 브랜치 배포)
+Modu Studio는 `vite.config.ts`의 `VITE_BASE_PATH` 환경변수와 `BrowserRouter basename={import.meta.env.BASE_URL}`를 통해 서브경로(`/modu-studio/`) 배포를 기본 지원합니다.
+
+```bash
+# 1. 서브경로 기준 프로덕션 빌드
+VITE_BASE_PATH=/modu-studio/ npm run build
+
+# 2. GitHub Pages SPA 라우팅용 404.html 및 .nojekyll 생성
+cp dist/index.html dist/404.html
+touch dist/.nojekyll
+
+# 3. gh-pages 브랜치에 dist/ 산출물 배포 후 push
+```
+
 ### Vercel
 프로젝트 루트에 `vercel.json`을 추가하거나 대시보드에서 Vite 프리셋으로 배포합니다:
 ```json

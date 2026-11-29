@@ -1,6 +1,10 @@
 import { nanoid } from 'nanoid';
 import { getCatalogItem } from '@/registry/catalog';
 import type { SandboxNode } from '@/types/studio';
+import { EXPANSION_DOMAIN_APP_RECIPES } from './recipes/expansionDomainApps';
+import { EXPANSION_MARKETING_DATA_RECIPES } from './recipes/expansionMarketingData';
+import { EXPANSION_MOBILE_SYSTEM_RECIPES } from './recipes/expansionMobileSystem';
+import { EXPANSION_WEB_APP_RECIPES } from './recipes/expansionWebApps';
 
 export type SectionCategoryId =
   | 'header'
@@ -13,7 +17,11 @@ export type SectionCategoryId =
   | 'social'
   | 'cta-auth'
   | 'ai-dev'
+  | 'webapp-collab'
+  | 'webapp-studio'
   | 'mobile-app'
+  | 'tablet-kiosk'
+  | 'auth-system'
   | 'footer';
 
 export interface SectionCategoryMeta {
@@ -25,15 +33,35 @@ export interface SectionCategoryMeta {
 export const SECTION_CATEGORIES: SectionCategoryMeta[] = [
   { id: 'header', koName: '상단 헤더', desc: '네비게이션 · 공지 띠 · 페이지 제목' },
   { id: 'hero', koName: '히어로 배너', desc: '첫 화면 메인 소개 · 스플릿 · 중앙 강조' },
-  { id: 'features', koName: '특장점 · 벤토', desc: '기능 그리드 · 3열 카드 · 에디토리얼' },
-  { id: 'commerce', koName: '상품 · 예약', desc: '쇼핑몰 · 메뉴 · 숙소 · 병원 · 부동산' },
-  { id: 'dashboard', koName: 'KPI · 차트', desc: '핵심 지표 + 영역/막대/도넛/퍼널 차트' },
-  { id: 'data', koName: '표 · 보드', desc: '테이블 · 칸반 · 로드맵 · 타임라인' },
-  { id: 'pricing', koName: '요금제 · 비교', desc: '플랜 카드 · 기능 비교표 · 결제창' },
-  { id: 'social', koName: '후기 · FAQ', desc: '고객 리뷰 · 로고 클라우드 · 자주 묻는 질문' },
+  { id: 'features', koName: '특장점 · 벤토', desc: '기능 그리드 · 팀원 · 연혁 · 연동' },
+  { id: 'commerce', koName: '상품 · 예약 · 도메인', desc: '쇼핑 · 좌석 · 펫 · 법률 · 웨딩 · 기부' },
+  { id: 'dashboard', koName: 'KPI · 고급 차트', desc: '코호트 · 워터폴 · 트리맵 · 호가창 · SLA' },
+  { id: 'data', koName: '표 · HR · 문서', desc: '테이블 · 전자결재 · OKR · 위키 · 파일' },
+  { id: 'pricing', koName: '요금제 · 계산기', desc: '플랜 카드 · 요금 계산기 · 초대 리워드' },
+  { id: 'social', koName: '후기 · 게임 · 업데이트', desc: '리뷰 · FAQ · Changelog · e스포츠' },
   { id: 'cta-auth', koName: 'CTA · 로그인', desc: '전환 배너 · 로그인 · 문의 폼' },
-  { id: 'ai-dev', koName: 'AI · 개발자', desc: 'AI 챗 · 아티팩트 · 배포 · API 테스터' },
-  { id: 'mobile-app', koName: '모바일 전용', desc: '잔액 히어로 · 피드 · 하단 탭바 · 시트' },
+  { id: 'ai-dev', koName: 'AI · 개발자', desc: '워크플로우 · 바이브코딩 · SQL · API · 로그' },
+  {
+    id: 'webapp-collab',
+    koName: '협업 · 생산성 웹앱',
+    desc: '채팅 · 메일 · 타임블록 캘린더 · 노션 DB · 포모도로',
+  },
+  {
+    id: 'webapp-studio',
+    koName: '에디터 · 빌더 툴',
+    desc: '화이트보드 · 폼 빌더 · 영상 타임라인 · 슬라이드 · 토큰',
+  },
+  { id: 'mobile-app', koName: '모바일 전용', desc: '온보딩 · 가계부 · 습관 · EV · AI 음성' },
+  {
+    id: 'tablet-kiosk',
+    koName: '태블릿 · 키오스크 · IoT',
+    desc: '무인 주문 · 스마트홈 · 물류 관제 · 공공',
+  },
+  {
+    id: 'auth-system',
+    koName: '인증 · 온보딩 · 시스템',
+    desc: '소셜 OAuth · 가입 위저드 · 2FA · 영수증',
+  },
   { id: 'footer', koName: '푸터', desc: '하단 링크 · 저작권 마무리' },
 ];
 
@@ -2074,6 +2102,10 @@ export const SECTION_RECIPES: SectionRecipe[] = [
       ];
     },
   },
+  ...EXPANSION_MARKETING_DATA_RECIPES,
+  ...EXPANSION_DOMAIN_APP_RECIPES,
+  ...EXPANSION_MOBILE_SYSTEM_RECIPES,
+  ...EXPANSION_WEB_APP_RECIPES,
 ];
 
 export function getSectionRecipe(id: string): SectionRecipe | undefined {

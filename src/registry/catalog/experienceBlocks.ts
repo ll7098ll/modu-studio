@@ -97,7 +97,7 @@ export const EXPERIENCE_CATALOG_ITEMS: CatalogItem[] = [
     defaultVariant: 'card',
     defaultProps: {
       author: '박서준 · @seojun',
-      body: 'Modu에서 모듈과 UX 흐름을 직접 조립해 AI에 넘기니 레이아웃 오차가 확 줄었습니다.',
+      body: '오늘 성수동 팝업 공간 다녀왔는데 동선부터 조명, 시그니처 메뉴까지 디테일이 정말 인상적이었어요.',
     },
     composability: {
       providesTags: ['DATA_WIDGET', 'ANY_CONTENT'],

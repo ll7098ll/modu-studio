@@ -10,6 +10,12 @@ export type PresetScreenKind =
   | 'settings'
   | 'checkout'
   | 'landing'
+  | 'onboarding'
+  | 'pricing'
+  | 'profile'
+  | 'inbox'
+  | 'docs'
+  | 'status-error'
   | 'blank'
   | 'mobile-pair';
 
@@ -427,6 +433,332 @@ export function buildPresetScreenArtboard(
     });
   }
 
+  if (kind === 'onboarding') {
+    return makeBoard(id, '온보딩 · 웰컴', '/onboarding', preset, pos, false, (push) => {
+      if (isMobile) {
+        push(
+          createNode('nav-mobile-header', {
+            bounds: { x: 0, y: 0, width: 390, height: 56 },
+            props: { title: `${brand} 시작하기`, action: '건너뛰기' },
+          }),
+        );
+        push(
+          createNode('ux-onboarding-checklist', {
+            bounds: { x: 16, y: 76, width: 358, height: 240 },
+            props: { title: '3단계로 초기 설정 완료하기' },
+          }),
+        );
+        push(
+          createNode('input-consent-checklist', {
+            bounds: { x: 16, y: 332, width: 358, height: 230 },
+          }),
+        );
+        push(
+          createNode('btn-primary', {
+            bounds: { x: 16, y: 584, width: 358, height: 48 },
+            props: { label: '설정 마치고 시작하기 →' },
+          }),
+        );
+      } else {
+        push(
+          createNode('nav-top-bar', {
+            bounds: { x: 0, y: 0, width: 1280, height: 64 },
+            props: { brand, links: '가이드,연동,도움말', cta: '대시보드 이동' },
+          }),
+        );
+        push(
+          createNode('nav-stepper', {
+            bounds: { x: 200, y: 92, width: 880, height: 56 },
+            props: { steps: '워크스페이스 생성,팀원 초대,앱 연동,준비 완료', currentStep: 2 },
+          }),
+        );
+        push(
+          createNode('ux-onboarding-checklist', {
+            bounds: { x: 120, y: 176, width: 520, height: 320 },
+            props: { title: `${brand} 빠른 시작 체크리스트` },
+          }),
+        );
+        push(
+          createNode('mkt-integration-grid', {
+            bounds: { x: 668, y: 176, width: 492, height: 320 },
+            props: { title: '원클릭 도구 연동' },
+          }),
+        );
+        push(
+          createNode('btn-primary', {
+            bounds: { x: 960, y: 524, width: 200, height: 46 },
+            props: { label: '온보딩 완료 →' },
+          }),
+        );
+      }
+    });
+  }
+
+  if (kind === 'pricing') {
+    return makeBoard(id, '요금제 · 플랜', '/pricing', preset, pos, false, (push) => {
+      if (isMobile) {
+        push(
+          createNode('nav-mobile-header', {
+            bounds: { x: 0, y: 0, width: 390, height: 56 },
+            props: { title: '요금제 안내', action: '문의' },
+          }),
+        );
+        push(
+          createNode('mkt-paywall-card', {
+            bounds: { x: 16, y: 76, width: 358, height: 380 },
+            props: { title: `${brand} Pro 멤버십` },
+          }),
+        );
+        push(
+          createNode('data-accordion', {
+            bounds: { x: 16, y: 472, width: 358, height: 220 },
+            props: { title: '결제 자주 묻는 질문' },
+          }),
+        );
+        push(
+          createNode('nav-bottom-tabs', {
+            bounds: { x: 0, y: 776, width: 390, height: 68 },
+          }),
+        );
+      } else {
+        push(
+          createNode('nav-top-bar', {
+            bounds: { x: 0, y: 0, width: 1280, height: 64 },
+            props: { brand, links: '기능,요금제,엔터프라이즈,FAQ', cta: '무료 체험' },
+          }),
+        );
+        push(
+          createNode('mkt-pricing', {
+            bounds: { x: 64, y: 92, width: 1152, height: 360 },
+          }),
+        );
+        push(
+          createNode('mkt-pricing-calculator', {
+            bounds: { x: 64, y: 476, width: 560, height: 300 },
+          }),
+        );
+        push(
+          createNode('data-accordion', {
+            bounds: { x: 648, y: 476, width: 568, height: 300 },
+            props: { title: '요금제 · 결제 FAQ' },
+          }),
+        );
+      }
+    });
+  }
+
+  if (kind === 'profile') {
+    return makeBoard(id, '내 프로필 · 마이페이지', '/profile', preset, pos, false, (push) => {
+      if (isMobile) {
+        push(
+          createNode('nav-mobile-header', {
+            bounds: { x: 0, y: 0, width: 390, height: 56 },
+            props: { title: '마이페이지', action: '편집' },
+          }),
+        );
+        push(
+          createNode('data-profile-card', {
+            bounds: { x: 16, y: 72, width: 358, height: 112 },
+          }),
+        );
+        push(
+          createNode('commerce-loyalty-card', {
+            bounds: { x: 16, y: 200, width: 358, height: 190 },
+          }),
+        );
+        push(
+          createNode('data-list', {
+            bounds: { x: 16, y: 406, width: 358, height: 240 },
+            props: { title: '최근 이용 · 주문 내역' },
+          }),
+        );
+        push(
+          createNode('nav-bottom-tabs', {
+            bounds: { x: 0, y: 776, width: 390, height: 68 },
+          }),
+        );
+      } else {
+        push(
+          createNode('nav-top-bar', {
+            bounds: { x: 0, y: 0, width: 1280, height: 64 },
+            props: { brand, links: '홈,활동,마이페이지,설정', cta: '프로필 편집' },
+          }),
+        );
+        push(
+          createNode('data-profile-card', {
+            bounds: { x: 48, y: 92, width: 380, height: 220 },
+          }),
+        );
+        push(
+          createNode('commerce-loyalty-card', {
+            bounds: { x: 48, y: 336, width: 380, height: 210 },
+          }),
+        );
+        push(
+          createNode('data-timeline', {
+            bounds: { x: 456, y: 92, width: 776, height: 320 },
+            props: { title: '최근 활동 타임라인' },
+          }),
+        );
+        push(
+          createNode('data-table', {
+            bounds: { x: 456, y: 436, width: 776, height: 280 },
+            props: { title: '저장한 항목 · 이력', rowCount: 4 },
+          }),
+        );
+      }
+    });
+  }
+
+  if (kind === 'inbox') {
+    return makeBoard(id, '메시지 · 인박스', '/inbox', preset, pos, false, (push) => {
+      if (isMobile) {
+        push(
+          createNode('nav-mobile-header', {
+            bounds: { x: 0, y: 0, width: 390, height: 56 },
+            props: { title: '메시지함', action: '새 글' },
+          }),
+        );
+        push(
+          createNode('workplace-inbox-split', {
+            bounds: { x: 16, y: 72, width: 358, height: 420 },
+          }),
+        );
+        push(
+          createNode('saas-notification-center', {
+            bounds: { x: 16, y: 508, width: 358, height: 240 },
+          }),
+        );
+        push(
+          createNode('nav-bottom-tabs', {
+            bounds: { x: 0, y: 776, width: 390, height: 68 },
+          }),
+        );
+      } else {
+        push(
+          createNode('nav-top-bar', {
+            bounds: { x: 0, y: 0, width: 1280, height: 64 },
+            props: { brand, links: '인박스,알림,채널,보관함', cta: '새 메시지' },
+          }),
+        );
+        push(
+          createNode('nav-sidebar', {
+            bounds: { x: 0, y: 64, width: 224, height: 796 },
+            props: { workspace: '커뮤니케이션', items: '전체 받은함,안 읽음,중요 표시,보낸함,알림 센터' },
+          }),
+        );
+        push(
+          createNode('workplace-inbox-split', {
+            bounds: { x: 248, y: 88, width: 680, height: 720 },
+          }),
+        );
+        push(
+          createNode('saas-notification-center', {
+            bounds: { x: 948, y: 88, width: 304, height: 720 },
+          }),
+        );
+      }
+    });
+  }
+
+  if (kind === 'docs') {
+    return makeBoard(id, '문서 · 가이드 위키', '/docs', preset, pos, false, (push) => {
+      if (isMobile) {
+        push(
+          createNode('nav-mobile-header', {
+            bounds: { x: 0, y: 0, width: 390, height: 56 },
+            props: { title: `${brand} 문서`, action: '목차' },
+          }),
+        );
+        push(
+          createNode('input-search', {
+            bounds: { x: 16, y: 72, width: 358, height: 42 },
+            props: { placeholder: '가이드 · API 검색...' },
+          }),
+        );
+        push(
+          createNode('workplace-rich-doc-editor', {
+            bounds: { x: 16, y: 128, width: 358, height: 340 },
+          }),
+        );
+        push(
+          createNode('workplace-wiki-callout', {
+            bounds: { x: 16, y: 484, width: 358, height: 156 },
+          }),
+        );
+      } else {
+        push(
+          createNode('nav-top-bar', {
+            bounds: { x: 0, y: 0, width: 1280, height: 64 },
+            props: { brand: `${brand} Docs`, links: '빠른 시작,API 레퍼런스,예제,변경로그', cta: '검색 ⌘K' },
+          }),
+        );
+        push(
+          createNode('data-tree-view', {
+            bounds: { x: 16, y: 84, width: 240, height: 740 },
+            props: { title: '문서 트리' },
+          }),
+        );
+        push(
+          createNode('workplace-rich-doc-editor', {
+            bounds: { x: 276, y: 84, width: 736, height: 420 },
+          }),
+        );
+        push(
+          createNode('workplace-wiki-callout', {
+            bounds: { x: 276, y: 524, width: 736, height: 180 },
+          }),
+        );
+        push(
+          createNode('workplace-docs-toc', {
+            bounds: { x: 1032, y: 84, width: 224, height: 320 },
+          }),
+        );
+      }
+    });
+  }
+
+  if (kind === 'status-error') {
+    return makeBoard(id, '상태 · 점검 / 404', '/status', preset, pos, false, (push) => {
+      if (isMobile) {
+        push(
+          createNode('nav-mobile-header', {
+            bounds: { x: 0, y: 0, width: 390, height: 56 },
+            props: { title: '안내', action: '홈으로' },
+          }),
+        );
+        push(
+          createNode('overlay-error-404', {
+            bounds: { x: 16, y: 100, width: 358, height: 320 },
+          }),
+        );
+        push(
+          createNode('btn-primary', {
+            bounds: { x: 16, y: 444, width: 358, height: 48 },
+            props: { label: '메인 홈으로 돌아가기' },
+          }),
+        );
+      } else {
+        push(
+          createNode('nav-top-bar', {
+            bounds: { x: 0, y: 0, width: 1280, height: 64 },
+            props: { brand, links: '홈,고객지원,시스템 상태', cta: '홈으로' },
+          }),
+        );
+        push(
+          createNode('overlay-error-404', {
+            bounds: { x: 280, y: 156, width: 720, height: 360 },
+          }),
+        );
+        push(
+          createNode('chart-sla-calendar', {
+            bounds: { x: 280, y: 540, width: 720, height: 220 },
+          }),
+        );
+      }
+    });
+  }
+
   // blank or mobile-pair
   return makeBoard(
     id,
@@ -576,20 +908,44 @@ export function buildSaasMultiPageFlowProject(createNode: NodeCreator): StudioPr
           id: 'ms-dash-area',
           bounds: { x: 256, y: 312, width: 648, height: 248 },
           props: { title: '월간 반복 매출(MRR) 추이', subtitle: '최근 90일 실시간 집계' },
+          ux: {
+            emphasis: 'primary',
+            states: ['loading-skeleton', 'empty-state'],
+            interactions: [],
+            gestures: [],
+            motion: 'subtle-fade',
+            responsive: { mobileBehavior: 'stack', sticky: 'none' },
+          },
         }),
       );
       push(
         createNode('chart-donut', {
           id: 'ms-dash-donut',
-          bounds: { x: 924, y: 312, width: 324, height: 248 },
+          bounds: { x: 920, y: 312, width: 328, height: 248 },
+          ux: {
+            emphasis: 'secondary',
+            states: ['loading-skeleton', 'empty-state'],
+            interactions: [],
+            gestures: [],
+            motion: 'none',
+            responsive: { mobileBehavior: 'stack', sticky: 'none' },
+          },
         }),
       );
       push(
         createNode('data-table', {
           id: 'ms-dash-table',
           name: '주요 고객 테이블 (클릭 시 상세 이동)',
-          bounds: { x: 256, y: 580, width: 992, height: 256 },
+          bounds: { x: 256, y: 576, width: 992, height: 256 },
           props: { title: '최근 구독 고객 (클릭해 상세 화면 이동)', rowCount: 4 },
+          ux: {
+            emphasis: 'primary',
+            states: ['loading-skeleton', 'empty-state', 'error-retry'],
+            interactions: [],
+            gestures: [],
+            motion: 'none',
+            responsive: { mobileBehavior: 'horizontal-scroll', sticky: 'none' },
+          },
         }),
       );
     },
@@ -821,7 +1177,7 @@ export function buildMobileCommerceFlowProject(createNode: NodeCreator): StudioP
         createNode('nav-mobile-header', {
           id: 'mc-home-hdr',
           bounds: { x: 0, y: 0, width: 390, height: 56 },
-          props: { title: 'MODU STORE', action: '장바구니(2)' },
+          props: { title: 'LUMIÈRE SELECT', action: '장바구니(2)' },
         }),
       );
       push(
@@ -1135,27 +1491,59 @@ export function buildHealthcareFlowProject(createNode: NodeCreator): StudioProje
       push(
         createNode('health-vitals-card', {
           id: 'hc-vitals',
-          bounds: { x: 40, y: 92, width: 780, height: 168 },
+          bounds: { x: 40, y: 88, width: 784, height: 168 },
         }),
       );
       push(
         createNode('btn-primary', {
           id: 'hc-book-btn',
           name: '전문의 예약 이동 버튼',
-          bounds: { x: 844, y: 92, width: 396, height: 54 },
-          props: { label: '전문의 진료 예약하기 →' },
+          bounds: { x: 848, y: 88, width: 392, height: 56 },
+          props: { label: '전문의 진료 예약하기' },
         }),
       );
       push(
         createNode('health-medication-tracker', {
           id: 'hc-meds',
-          bounds: { x: 844, y: 164, width: 396, height: 276 },
+          bounds: { x: 848, y: 160, width: 392, height: 272 },
         }),
       );
       push(
         createNode('health-symptom-checker', {
           id: 'hc-sym',
-          bounds: { x: 40, y: 280, width: 780, height: 240 },
+          bounds: { x: 40, y: 272, width: 784, height: 240 },
+        }),
+      );
+      push(
+        createNode('food-nutrition-panel', {
+          id: 'hc-macro',
+          bounds: { x: 848, y: 448, width: 392, height: 184 },
+        }),
+      );
+      push(
+        createNode('chart-area', {
+          id: 'hc-trend',
+          bounds: { x: 40, y: 528, width: 784, height: 280 },
+          props: { title: '최근 30일 심박수 · 수면 회복 추이', subtitle: '웨어러블 자동 동기화' },
+          ux: {
+            emphasis: 'secondary',
+            states: ['loading-skeleton', 'empty-state'],
+            interactions: [],
+            gestures: [],
+            motion: 'none',
+            responsive: { mobileBehavior: 'stack', sticky: 'none' },
+          },
+        }),
+      );
+      push(
+        createNode('typo-callout', {
+          id: 'hc-tip',
+          variant: 'success',
+          bounds: { x: 848, y: 648, width: 392, height: 160 },
+          props: {
+            title: '주치의 맞춤 건강 코멘트',
+            text: '최근 7일 평균 수면 시간이 7.4시간으로 안정적입니다. 수분 섭취를 하루 1.8L 이상 유지하세요.',
+          },
         }),
       );
     },

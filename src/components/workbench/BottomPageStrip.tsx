@@ -1,4 +1,4 @@
-import { Copy, LayoutTemplate, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react';
+import { Copy, LayoutTemplate, Monitor, Plus, Smartphone, Tablet, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ArtboardThumbnail } from '@/components/preview/StaticArtboard';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
@@ -39,6 +39,11 @@ export function BottomPageStrip() {
         {artboards.map((ab, idx) => {
           const isActive = ab.id === project.activeArtboardId;
           const isMobile = ab.preset === 'mobile';
+          const isTablet = ab.preset === 'tablet';
+          const activatePage = () => {
+            setActiveArtboard(ab.id);
+            selectOnly(null);
+          };
           return (
             <div
               key={ab.id}
@@ -48,25 +53,30 @@ export function BottomPageStrip() {
                   : 'border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] hover:border-[var(--studio-border-strong)]'
               }`}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveArtboard(ab.id);
-                  selectOnly(null);
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={activatePage}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activatePage();
+                  }
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className="flex h-full items-center gap-2 rounded-[6px] px-0.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--studio-accent)]"
+                className="flex h-full cursor-pointer items-center gap-2 rounded-[6px] px-0.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--studio-accent)]"
               >
-                {/* Mini Live Thumbnail */}
+                {/* Mini Live Thumbnail (aria-hidden so inner preview controls aren't nested inside interactive card) */}
                 <div
-                  className={`overflow-hidden rounded-[4px] border border-[var(--studio-border)] bg-[var(--studio-canvas)] ${
-                    isMobile ? 'w-[28px]' : 'w-[58px]'
+                  aria-hidden="true"
+                  className={`pointer-events-none overflow-hidden rounded-[4px] border border-[var(--studio-border)] bg-[var(--studio-canvas)] ${
+                    isMobile ? 'w-[28px]' : isTablet ? 'w-[46px]' : 'w-[58px]'
                   }`}
                 >
                   <ArtboardThumbnail
                     artboard={ab}
                     designSystem={project.designSystem}
-                    aspect={isMobile ? 1.5 : 0.68}
+                    aspect={isMobile ? 1.5 : isTablet ? 0.78 : 0.68}
                     fit={isMobile ? 'contain' : 'width'}
                   />
                 </div>
@@ -81,13 +91,15 @@ export function BottomPageStrip() {
                   <div className="mt-0.5 flex items-center gap-1 text-[9.5px] text-[var(--studio-text-muted)]">
                     {isMobile ? (
                       <Smartphone className="h-2.5 w-2.5" />
+                    ) : isTablet ? (
+                      <Tablet className="h-2.5 w-2.5" />
                     ) : (
                       <Monitor className="h-2.5 w-2.5" />
                     )}
-                    <span>{isMobile ? '모바일' : '웹'}</span>
+                    <span>{isMobile ? '모바일' : isTablet ? '태블릿' : '웹'}</span>
                   </div>
                 </div>
-              </button>
+              </div>
 
               {/* Hover actions */}
               <div className="flex flex-col gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">

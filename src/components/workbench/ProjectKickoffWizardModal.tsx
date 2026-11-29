@@ -43,20 +43,20 @@ const ARCHETYPES: AppArchetype[] = [
   {
     id: 'commerce',
     label: '모바일 커머스 앱',
-    desc: '390px 모바일 쇼핑 · 상세 · 결제 플로우',
+    desc: '390px 모바일 쇼핑 · 상세 · 결제 · 마이페이지',
     defaultPreset: 'mobile',
     defaultTheme: 'warm-commerce',
-    defaultScreens: ['login', 'detail', 'checkout', 'settings'],
+    defaultScreens: ['login', 'detail', 'checkout', 'profile'],
     defaultName: 'Loom Store 모바일',
     defaultDesc: '큐레이션 상품 탐색부터 간편 결제·주문 추적까지 이어지는 모바일 커머스',
   },
   {
     id: 'ai-product',
     label: 'AI 프로덕트 · 런칭',
-    desc: '랜딩 · 가입 · 대시보드 · 설정',
+    desc: '랜딩 · 요금제 · 온보딩 · 대시보드',
     defaultPreset: 'desktop',
     defaultTheme: 'linear-dark',
-    defaultScreens: ['landing', 'login', 'dashboard'],
+    defaultScreens: ['landing', 'pricing', 'onboarding', 'dashboard'],
     defaultName: 'Aether AI Studio',
     defaultDesc: 'AI 자동화 워크플로우를 제공하는 차세대 프로덕트 웹앱',
   },
@@ -70,15 +70,61 @@ const ARCHETYPES: AppArchetype[] = [
     defaultName: 'MediFlow 클리닉',
     defaultDesc: '환자 건강 지표 확인과 간편 비대면 진료 예약 포털',
   },
+  {
+    id: 'hr-intranet',
+    label: 'HR 인트라넷 · 사내 포털',
+    desc: '로그인 · 근태 대시보드 · 인박스 · 설정',
+    defaultPreset: 'desktop',
+    defaultTheme: 'cobalt-enterprise',
+    defaultScreens: ['login', 'dashboard', 'inbox', 'settings'],
+    defaultName: 'PeopleGrid HR',
+    defaultDesc: '출퇴근·휴가 신청·전자결재와 사내 커뮤니케이션을 통합한 워크스페이스',
+  },
+  {
+    id: 'pet-local',
+    label: '반려동물 · 로컬 예약 앱',
+    desc: '온보딩 · 상세 예약 · 결제 · 마이페이지',
+    defaultPreset: 'mobile',
+    defaultTheme: 'pet-butter',
+    defaultScreens: ['onboarding', 'detail', 'checkout', 'profile'],
+    defaultName: '포우케어 (PawCare)',
+    defaultDesc: '반려동물 건강수첩 기록과 동물병원·미용 원클릭 예약 모바일 앱',
+  },
+  {
+    id: 'team-docs',
+    label: '개발자 · 팀 문서 위키',
+    desc: '랜딩 · 3단 문서 위키 · 요금제 · 상태 페이지',
+    defaultPreset: 'desktop',
+    defaultTheme: 'notion-minimal',
+    defaultScreens: ['landing', 'docs', 'pricing', 'status-error'],
+    defaultName: 'KubeDocs 포털',
+    defaultDesc: '제품 가이드, API 레퍼런스, 시스템 가동률을 한곳에 모은 문서 포털',
+  },
+  {
+    id: 'legal-pro',
+    label: '법률 · 세무 전문 상담',
+    desc: '소개 랜딩 · 사건 상세 · 인박스 · 결제',
+    defaultPreset: 'desktop',
+    defaultTheme: 'legal-navy',
+    defaultScreens: ['landing', 'detail', 'inbox', 'checkout'],
+    defaultName: '로펌 정율',
+    defaultDesc: '전문 분야별 변호사 매칭과 비대면 상담 예약을 제공하는 법률 포털',
+  },
 ];
 
 const SCREEN_CHOICES: Array<{ kind: PresetScreenKind; label: string; route: string }> = [
   { kind: 'landing', label: '랜딩 홈', route: '/' },
   { kind: 'login', label: '로그인 / 가입', route: '/login' },
+  { kind: 'onboarding', label: '온보딩 · 웰컴', route: '/onboarding' },
   { kind: 'dashboard', label: '메인 대시보드', route: '/dashboard' },
   { kind: 'detail', label: '상세 페이지', route: '/detail' },
+  { kind: 'pricing', label: '요금제 · 플랜', route: '/pricing' },
   { kind: 'checkout', label: '장바구니 / 결제', route: '/checkout' },
+  { kind: 'profile', label: '마이페이지 · 프로필', route: '/profile' },
+  { kind: 'inbox', label: '메시지 · 인박스', route: '/inbox' },
+  { kind: 'docs', label: '문서 · 가이드 위키', route: '/docs' },
   { kind: 'settings', label: '워크스페이스 설정', route: '/settings' },
+  { kind: 'status-error', label: '상태 · 점검 / 404', route: '/status' },
   { kind: 'mobile-pair', label: '모바일 반응형 뷰 (390px)', route: '/mobile' },
 ];
 
@@ -347,7 +393,8 @@ export function ProjectKickoffWizardModal() {
           {step === 2 && (
             <div className="space-y-3">
               <div className="text-xs font-semibold text-[var(--studio-text-secondary)]">
-                서비스 성격에 어울리는 12종 디자인 시스템 중 하나를 선택하세요 (언제든 변경 가능)
+                서비스 성격에 어울리는 {THEME_PRESETS.length}종 디자인 시스템 중 하나를 선택하세요
+                (언제든 변경 가능)
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {THEME_PRESETS.map((preset) => {

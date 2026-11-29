@@ -10,6 +10,9 @@ import {
   Type,
   Wand2,
 } from 'lucide-react';
+import { SECTION_RECIPES } from '@/registry/sections/sectionRecipes';
+import { STARTER_TEMPLATES } from '@/registry/templates/starterTemplates';
+import { THEME_PRESETS } from '@/registry/themes/presets';
 import { type LeftSidebarTab, useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 
 interface CanvaRailItem {
@@ -24,13 +27,13 @@ const RAIL_ITEMS: CanvaRailItem[] = [
     id: 'templates',
     label: '템플릿',
     icon: LayoutTemplate,
-    hint: '76종 완성 화면 템플릿 골라 쓰기',
+    hint: `${STARTER_TEMPLATES.length}종 완성 화면 템플릿 골라 쓰기`,
   },
   {
     id: 'sections',
     label: '섹션',
     icon: LayoutGrid,
-    hint: '68종 레고 섹션 클릭 한 번에 쌓기',
+    hint: `${SECTION_RECIPES.length}종 레고 섹션 클릭 한 번에 쌓기`,
   },
   {
     id: 'elements',
@@ -48,7 +51,7 @@ const RAIL_ITEMS: CanvaRailItem[] = [
     id: 'styles',
     label: '스타일',
     icon: Palette,
-    hint: '원클릭 배색 셔플 · 이미지 색상 추출 · 24종 테마',
+    hint: `원클릭 배색 셔플 · 이미지 색상 추출 · ${THEME_PRESETS.length}종 테마`,
   },
   {
     id: 'brand',

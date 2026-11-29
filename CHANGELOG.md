@@ -3,6 +3,26 @@
 All notable changes to **Modu Studio** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-29
+
+### Added
+- **Modern Interactive Web App Templates & 5 Dedicated App Shells (`168 → 216종` 템플릿)**:
+  - **신규 웹앱 전용 레이아웃 쉘 5종** (`composeTemplate.ts`, 총 13종): `app-3pane` (3단 채팅·메일·캘린더), `studio-workbench` (좌 툴바 + 중앙 스테이지 + 우 인스펙터 + 선택적 하단 타임라인), `ai-canvas` (좌 소스/대화 + 중앙 AI 채팅 + 우 라이브 프리뷰), `ide-workbench` (파일/스키마 트리 + 에디터/SQL + 응답), `player-app` (하단 고정 플레이어/타이머 독)
+  - **신규 웹앱 시그니처 블록 24종 & 전용 렌더러** (`webAppBlocks.ts`, `WebAppFamilyRenderers.tsx`): 채널 채팅, 인박스 스플릿/AI 메일 뷰어, 주간 타임블록 캘린더, 미팅 예약 링크, 이슈/속성 인스펙터, 무한 화이트보드, 노코드 폼 에디터, 멀티트랙 영상 타임라인, 16:9 슬라이드 스테이지, 디자인 토큰 스튜디오, 바이브코딩 라이브 프리뷰, AI 리서치 소스 노트북, 화자 분리 회의록 전사, AI 공동편집 문서 캔버스, 챗봇 시뮬레이터, 노션형 멀티뷰 DB, 웹 SQL 그리드, HTTP API 클라이언트, 실시간 로그 APM, 포모도로 타이머·사운드 믹서, 북마크 하이라이트 리더
+  - **현대 웹앱 블루프린트 48종** (`webAppsCreativeAndAi.ts` 18종 · `webAppsProductivity.ts` 16종 · `webAppsDevAndUtility.ts` 14종): AI 네이티브 웹앱(바이브코딩 IDE · NotebookLM · 클로바노트형 회의록 · AI 영상/보이스/챗봇), 브라우저 크리에이티브·노코드 툴(화이트보드 · 폼 빌더 · 숏폼 편집기 · 슬라이드 메이커 · 디자인 토큰 · 뮤직 플레이어), 생산성·협업 앱(노션 DB · 타임블록 · 포모도로 · 북마크 리더 · 슬랙 · 슈퍼휴먼 메일 · 리니어 트리아지 · Cal.com 스케줄러), 개발/마이크로 SaaS(Supabase SQL · Postman · Datadog APM · n8n 자동화 · 인보이스/SEO/단축 URL) 및 **멀티스크린 웹앱 풀 플로우 6종** (데스크톱 3단 웹앱 + 모바일 PWA 페어 포함)
+  - **신규 웹앱 섹션 레시피 30종** (`expansionWebApps.ts`, 총 160종 · 16개 카테고리)
+- **Domain, Kiosk, Multi-Shell & Visual Artwork Expansion (`76 → 168종` 기반 확장)**:
+  - **추가 카탈로그 블록 70종 & 렌더러 3종**: `conversionAndDataBlocks.ts`(24종), `workplaceAndCommerceBlocks.ts`(24종), `lifestyleAndAgentBlocks.ts`(22종) 및 `VisualArtwork.tsx` SVG 아트워크
+  - **도메인 · 태블릿 · 멀티플로우 블루프린트 92종**: `landingAndMarketing.ts`, `dashboardsAndDocs.ts`, `commerceAndLocal.ts`, `mobileAndTablet.ts`, `multiScreenFlows.ts` + 3단 문서 TOC · 필터 2단 · 좌우 분할 · 태블릿 POS 쉘
+  - **검증된 테마 프리셋 12종 추가 (`24 → 36종`)**: 웨딩·펫·법률·e스포츠·공공·EV·말차·스위스 그리드 + 현대 웹앱 특화 4종(`raycast-obsidian`, `figma-neutral`, `supabase-emerald`, `paper-studio`) — 전수 WCAG AA(4.5:1+) 통과
+  - **업종 콘텐츠 팩 13종 추가 (`15 → 28종`)**: 반려동물·법률·웨딩·모빌리티·게임·스마트홈·공공·HR·OTT·공연 + 현대 웹앱 3종(`productivity`, `creative-tool`, `collab-chat`)
+- **Gallery Discovery UX, Instant Synthesizer & React Exporter**:
+  - 템플릿 갤러리(`TemplatesPage.tsx`) 및 에셋 서랍(`CanvaAssetDrawer.tsx`)에 **협업 · 생산성 웹앱**, **에디터 · 빌더 툴** 탭과 **앱 레이아웃 쉘 필터** 추가
+  - 한 줄 4안 자동 조합기(`instantSynthesizer.ts`)에 현대 웹앱 의도 감지(`webapp-ai`, `webapp-studio`, `webapp-collab`) 및 5종 앱 쉘 합성 추가
+  - React + Tailwind 스타터 생성기(`reactExporter.ts`)에 신규 24종 `webapp-*` 블록 JSX 출력 지원
+- **Automated Quality Gate (`src/__tests__/templateQuality.test.ts`)**:
+  - 전체 **216종 템플릿 · 160종 섹션 레시피 · 36종 테마 · 28종 업종 팩**에 대해 0 겹침, 0 오버플로우, 0 고립 플로우, WCAG AA 대비, S등급(90점+) 자동 검증 테스트(총 27개 Vitest 테스트 통과)
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

@@ -27,6 +27,7 @@ import {
   getTemplatePreviewProject,
 } from '@/components/preview/templatePreview';
 import { ALL_CATALOG_ITEMS, SHADCN_PRIMITIVE_CATALOG } from '@/registry/catalog';
+import { SECTION_RECIPES } from '@/registry/sections/sectionRecipes';
 import { STARTER_TEMPLATES } from '@/registry/templates/starterTemplates';
 import { THEME_PRESETS } from '@/registry/themes/presets';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
@@ -139,9 +140,9 @@ export function IntroPage() {
             </h1>
 
             <p className="mt-5 max-w-[58ch] text-[16px] leading-[1.68] text-[var(--studio-text-secondary)]">
-              복잡한 피그마 지식 없이 {STARTER_TEMPLATES.length}종 템플릿과 68종 레고 섹션을
-              조합하세요. 브랜드·업종 카피 자동 채우기, 이미지 1장 색상 추출, 모바일 자동 변환,
-              React 코드·AI 스펙 추출까지 브라우저 안에서 바로 끝납니다.
+              복잡한 피그마 지식 없이 {STARTER_TEMPLATES.length}종 템플릿과 {SECTION_RECIPES.length}
+              종 레고 섹션을 조합하세요. 브랜드·업종 카피 자동 채우기, 이미지 1장 색상 추출, 모바일
+              자동 변환, React 코드·AI 스펙 추출까지 브라우저 안에서 바로 끝납니다.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">

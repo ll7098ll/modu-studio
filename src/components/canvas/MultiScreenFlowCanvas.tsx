@@ -63,10 +63,16 @@ function renderStaticNode(ab: ArtboardDocument, nodeId: string): ReactNode {
 const PRESET_SCREEN_MENU: Array<{ kind: PresetScreenKind; label: string; desc: string }> = [
   { kind: 'dashboard', label: '대시보드 화면', desc: 'KPI + 차트 + 테이블' },
   { kind: 'login', label: '로그인 / 가입', desc: '인증 카드 + CTA' },
+  { kind: 'onboarding', label: '온보딩 · 웰컴', desc: '체크리스트 + 도구 연동' },
   { kind: 'detail', label: '상세 페이지', desc: '속성 그리드 + 타임라인' },
+  { kind: 'pricing', label: '요금제 · 플랜', desc: '가격표 + 계산기 + FAQ' },
   { kind: 'checkout', label: '장바구니 / 결제', desc: '결제 폼 + 주문 요약' },
+  { kind: 'profile', label: '마이페이지 · 프로필', desc: '회원 카드 + 멤버십 · 이력' },
+  { kind: 'inbox', label: '메시지 · 인박스', desc: '스플릿 메시지함 + 알림' },
+  { kind: 'docs', label: '문서 · 가이드 위키', desc: '트리 + 에디터 + 목차(TOC)' },
   { kind: 'settings', label: '워크스페이스 설정', desc: '프로필 + 플랜 + 팀' },
   { kind: 'landing', label: '랜딩 홈', desc: '히어로 + 벤토 + 지표' },
+  { kind: 'status-error', label: '상태 · 점검 / 404', desc: '에러 안내 + 가동률' },
   { kind: 'mobile-pair', label: '모바일 반응형 쌍 (390px)', desc: '모바일 전용 뷰 추가' },
   { kind: 'blank', label: '빈 화면', desc: '백지 아트보드' },
 ];
@@ -284,93 +290,99 @@ export function MultiScreenFlowCanvas() {
         backgroundSize: '20px 20px',
       }}
     >
-      {/* Top-Left Status & Connect Mode Banner */}
+      {/* Unified Top HUD: Status + Actions (auto-wraps cleanly without colliding) */}
       <div
         data-flow-hud="true"
-        className="absolute top-3 left-3 z-30 flex items-center gap-2 rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/95 px-3 py-1.5 text-xs backdrop-blur"
-        style={{ boxShadow: 'var(--studio-shadow-dock)' }}
+        className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-wrap items-center justify-between gap-2"
       >
-        <Spline className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
-        <span className="font-bold text-[var(--studio-text)]">멀티 스크린 플로우 맵</span>
-        <span className="rounded bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--studio-text-secondary)]">
-          {artboards.length}개 화면 · {screenFlows.length}개 연결
-        </span>
-        {connectingFlowFrom && (
-          <div className="ml-1 flex items-center gap-1.5 rounded bg-[var(--studio-accent)] px-2 py-0.5 text-[11px] font-semibold text-white">
-            <span>이동할 대상 화면을 클릭하세요</span>
-            <button
-              type="button"
-              onClick={() => setConnectingFlowFrom(null)}
-              className="rounded p-0.5 hover:bg-white/20"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Top-Right Action HUD: Add Screen, Fit All, Play Prototype */}
-      <div data-flow-hud="true" className="absolute top-3 right-3 z-30 flex items-center gap-1.5">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setAddMenuOpen((v) => !v)}
-            className="flex items-center gap-1.5 rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
-            style={{ boxShadow: 'var(--studio-shadow-dock)' }}
-          >
-            <Plus className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
-            <span>화면 추가</span>
-          </button>
-
-          {addMenuOpen && (
-            <div
-              style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-              className="absolute right-0 top-full mt-1.5 w-60 rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-1.5"
-            >
-              <div className="px-2 py-1 text-[10px] font-semibold text-[var(--studio-text-muted)]">
-                프리셋 화면 즉시 생성
-              </div>
-              {PRESET_SCREEN_MENU.map((item) => (
-                <button
-                  key={item.kind}
-                  type="button"
-                  onClick={() => {
-                    addPresetScreen(item.kind);
-                    setAddMenuOpen(false);
-                    toast.success(`"${item.label}" 화면을 추가했습니다.`);
-                  }}
-                  className="flex w-full flex-col rounded-md px-2.5 py-1.5 text-left hover:bg-[var(--studio-hover)]"
-                >
-                  <span className="text-[11.5px] font-semibold text-[var(--studio-text)]">
-                    {item.label}
-                  </span>
-                  <span className="text-[10px] text-[var(--studio-text-muted)]">{item.desc}</span>
-                </button>
-              ))}
+        <div
+          className="pointer-events-auto flex items-center gap-2 rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/95 px-2.5 py-1.5 text-xs backdrop-blur"
+          style={{ boxShadow: 'var(--studio-shadow-dock)' }}
+        >
+          <Spline className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
+          <span className="whitespace-nowrap font-bold text-[var(--studio-text)]">
+            멀티 스크린 플로우 맵
+          </span>
+          <span className="shrink-0 whitespace-nowrap rounded bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--studio-text-secondary)]">
+            {artboards.length}개 화면 · {screenFlows.length}개 연결
+          </span>
+          {connectingFlowFrom && (
+            <div className="ml-1 flex items-center gap-1.5 whitespace-nowrap rounded bg-[var(--studio-accent)] px-2 py-0.5 text-[11px] font-semibold text-white">
+              <span>이동할 대상 화면을 클릭하세요</span>
+              <button
+                type="button"
+                onClick={() => setConnectingFlowFrom(null)}
+                className="rounded p-0.5 hover:bg-white/20"
+              >
+                <X className="h-3 w-3" />
+              </button>
             </div>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={fitAllScreens}
-          title="모든 화면이 한눈에 보이게 맞춤"
-          className="flex items-center gap-1 rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
-          style={{ boxShadow: 'var(--studio-shadow-dock)' }}
-        >
-          <Maximize2 className="h-3.5 w-3.5" />
-          <span>전체 맞춤</span>
-        </button>
+        {/* Right Action HUD: Add Screen, Fit All, Play Prototype */}
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setAddMenuOpen((v) => !v)}
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
+              style={{ boxShadow: 'var(--studio-shadow-dock)' }}
+            >
+              <Plus className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
+              <span>화면 추가</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => setMode('play')}
-          className="flex items-center gap-1.5 rounded-lg bg-[var(--studio-socket)] px-3 py-1.5 text-xs font-bold text-white hover:brightness-110"
-          style={{ boxShadow: 'var(--studio-shadow-dock)' }}
-        >
-          <Play className="h-3.5 w-3.5" />
-          <span>프로토타입 실행</span>
-        </button>
+            {addMenuOpen && (
+              <div
+                style={{ boxShadow: 'var(--studio-shadow-popover)' }}
+                className="absolute right-0 top-full mt-1.5 max-h-[70vh] w-60 overflow-y-auto rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-1.5"
+              >
+                <div className="px-2 py-1 text-[10px] font-semibold text-[var(--studio-text-muted)]">
+                  프리셋 화면 즉시 생성
+                </div>
+                {PRESET_SCREEN_MENU.map((item) => (
+                  <button
+                    key={item.kind}
+                    type="button"
+                    onClick={() => {
+                      addPresetScreen(item.kind);
+                      setAddMenuOpen(false);
+                      toast.success(`"${item.label}" 화면을 추가했습니다.`);
+                    }}
+                    className="flex w-full flex-col rounded-md px-2.5 py-1.5 text-left hover:bg-[var(--studio-hover)]"
+                  >
+                    <span className="text-[11.5px] font-semibold text-[var(--studio-text)]">
+                      {item.label}
+                    </span>
+                    <span className="text-[10px] text-[var(--studio-text-muted)]">{item.desc}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={fitAllScreens}
+            title="모든 화면이 한눈에 보이게 맞춤"
+            className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+            style={{ boxShadow: 'var(--studio-shadow-dock)' }}
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            <span>전체 맞춤</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMode('play')}
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--studio-socket)] px-3 py-1.5 text-xs font-bold text-white hover:brightness-110"
+            style={{ boxShadow: 'var(--studio-shadow-dock)' }}
+          >
+            <Play className="h-3.5 w-3.5" />
+            <span>프로토타입 실행</span>
+          </button>
+        </div>
       </div>
 
       {/* Infinite Transformed Flow Plane */}

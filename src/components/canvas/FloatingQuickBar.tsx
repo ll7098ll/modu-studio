@@ -63,8 +63,10 @@ export function FloatingQuickBar({
   const node = selectedId && artboard ? artboard.nodes[selectedId] : null;
 
   useEffect(() => {
-    setOpenPicker(null);
-    setSwapOpen(false);
+    if (selectedId !== undefined) {
+      setOpenPicker(null);
+      setSwapOpen(false);
+    }
   }, [selectedId]);
 
   if (captureMode !== 'none' || mode !== 'edit' || !artboard || !node || draggingNodeId) {
@@ -86,14 +88,17 @@ export function FloatingQuickBar({
   const anchorTopY = originY + abs.y * camera.zoom;
   const anchorBottomY = originY + (abs.y + abs.height) * camera.zoom;
 
-  const measuredHalfW = (barRef.current?.offsetWidth ?? 560) / 2;
-  const minLeft = measuredHalfW + 28; // clears 20px left pixel ruler + 8px breathing room
+  const maxBarWidth = Math.max(300, Math.min(620, vpWidth - 36));
+  const measuredW = Math.min(maxBarWidth, barRef.current?.offsetWidth ?? maxBarWidth);
+  const measuredHalfW = measuredW / 2;
+  const barH = barRef.current?.offsetHeight ?? 44;
+  const minLeft = measuredHalfW + 24; // clears 20px left pixel ruler + breathing room
   const maxLeft = Math.max(minLeft, vpWidth - measuredHalfW - 12);
   const left = Math.max(minLeft, Math.min(maxLeft, anchorCenterX));
-  const placeBelow = anchorTopY < 86;
+  const placeBelow = anchorTopY < barH + 40;
   const top = placeBelow
-    ? Math.min(vpHeight - 68, anchorBottomY + 12)
-    : Math.max(28, anchorTopY - 48);
+    ? Math.min(vpHeight - barH - 20, anchorBottomY + 12)
+    : Math.max(24, anchorTopY - barH - 10);
 
   const ov = node.styleOverride ?? {};
   const currentFontSize = ov.fontSize ?? 14;
@@ -149,8 +154,11 @@ export function FloatingQuickBar({
       className="absolute z-40 -translate-x-1/2 select-none"
     >
       <div
-        style={{ boxShadow: 'var(--studio-shadow-dock)' }}
-        className="flex items-center gap-0.5 whitespace-nowrap rounded-[10px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1.5 py-1 text-[11px] text-[var(--studio-text)]"
+        style={{
+          boxShadow: 'var(--studio-shadow-dock)',
+          maxWidth: `${Math.round(maxBarWidth)}px`,
+        }}
+        className="flex flex-wrap items-center justify-center gap-1 rounded-[10px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1.5 py-1 text-[11px] text-[var(--studio-text)]"
       >
         {/* Mark ID pill */}
         <span className="shrink-0 rounded-[4px] bg-[var(--studio-accent)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">

@@ -179,7 +179,7 @@ const DEFS: QuickDef[] = [
     minH: 30,
     primaryTextProp: 'text',
     defaultProps: {
-      text: 'Modu Studio 출시 — 260+ 모듈과 실시간 미리보기로 누구나 UI를 조립하세요 →',
+      text: '신규 시즌 오픈 — 첫 이용 고객 20% 특별 혜택과 무료 체험을 만나보세요',
     },
     providesTags: ['NAV_ITEM'],
   },
@@ -376,7 +376,7 @@ const DEFS: QuickDef[] = [
     w: 560,
     h: 220,
     primaryTextProp: 'title',
-    defaultProps: { title: '겨울 시즌 신제품 컬렉션 · 최대 30% OFF' },
+    defaultProps: { title: '시즌 시그니처 컬렉션 · 스페셜 큐레이션' },
     providesTags: ['DATA_WIDGET', 'ANY_CONTENT'],
     acceptsAttachments: true,
   },

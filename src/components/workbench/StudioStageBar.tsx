@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useMemo } from 'react';
 import { computeDesignAuditReport } from '@/engines/ux-lint/autoFixer';
+import { ALL_CATALOG_ITEMS } from '@/registry/catalog';
+import { THEME_PRESETS } from '@/registry/themes/presets';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 
@@ -61,7 +63,7 @@ export function StudioStageBar({ onOpenOutput }: StudioStageBarProps) {
       Icon: Palette,
       done: true,
       onClick: () => setRightTab('system'),
-      tip: '12종 테마 프리셋과 OKLCH 브랜드 팔레트·다이얼을 설정합니다.',
+      tip: `${THEME_PRESETS.length}종 테마 프리셋과 OKLCH 브랜드 팔레트·다이얼을 설정합니다.`,
     },
     {
       num: 3,
@@ -72,7 +74,7 @@ export function StudioStageBar({ onOpenOutput }: StudioStageBarProps) {
         setCanvasViewMode('focus');
         setRightTab('design');
       },
-      tip: '262종 컴포넌트를 조립하고 글자 직접 편집·개수 조절(−/+)·UI 교체를 수행합니다.',
+      tip: `${ALL_CATALOG_ITEMS.length}종 컴포넌트를 조립하고 글자 직접 편집·개수 조절(−/+)·UI 교체를 수행합니다.`,
     },
     {
       num: 4,

@@ -1,9 +1,10 @@
 import { nanoid } from 'nanoid';
 import { assignHierarchicalMarkIds } from '@/engines/sandbox/markId';
-import { getCatalogItem } from '@/registry/catalog';
+import { ALL_CATALOG_ITEMS, getCatalogItem } from '@/registry/catalog';
 import {
   buildProjectFromBlueprint,
   DECLARATIVE_TEMPLATE_BLUEPRINTS,
+  type ScreenLayoutShell,
   type TemplateGalleryCategory,
 } from '@/registry/templates/composeTemplate';
 import {
@@ -24,7 +25,10 @@ export interface StarterTemplate {
   badge: string;
   category?: Exclude<TemplateGalleryCategory, 'all'>;
   industryId?: string;
-  device?: 'desktop' | 'mobile';
+  device?: 'desktop' | 'tablet' | 'mobile';
+  screenCount?: number;
+  layoutShell?: ScreenLayoutShell;
+  tags?: string[];
   build: (brandKitOverride?: Partial<BrandKitConfig>) => StudioProject;
 }
 
@@ -503,13 +507,23 @@ function buildLandingPageProject(): StudioProject {
       id: 'lp-nav',
       variant: 'marketing',
       bounds: { x: 0, y: 0, width: 1280, height: 64 },
-      props: { brand: 'Modu', links: '기능,템플릿,요금제,문서', cta: '무료 시작' },
+      props: { brand: 'Veloce', links: '제품 소개,고객 사례,요금제,문서', cta: '무료로 시작' },
     }),
   );
   pushRoot(
     createNodeFromCatalog('mkt-hero-split', {
       id: 'lp-hero',
-      bounds: { x: 80, y: 84, width: 1120, height: 420 },
+      bounds: { x: 80, y: 88, width: 1120, height: 424 },
+      props: {
+        eyebrow: 'VELOCE ANALYTICS · 2026',
+        headline: '고객 행동부터 매출 전환까지 하나의 화면에서 설계하세요',
+        subcopy:
+          '복잡한 SQL 쿼리 없이 팀 전체가 실시간 퍼널·코호트·구독 지표를 공유하고 즉시 실험을 배포합니다.',
+        ctaPrimary: '14일 무료 체험 시작',
+        ctaSecondary: '라이브 데모 보기',
+        visualKind: 'dashboard',
+        visualMetric: '+41.2% 전환',
+      },
       ux: {
         emphasis: 'primary',
         states: [],
@@ -523,41 +537,59 @@ function buildLandingPageProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('mkt-logo-cloud', {
       id: 'lp-logos',
-      bounds: { x: 80, y: 524, width: 1120, height: 88 },
+      bounds: { x: 80, y: 536, width: 1120, height: 88 },
+      props: {
+        caption: '빠르게 성장하는 4,200개 프로덕트 팀이 Veloce와 함께합니다',
+        logos: 'TOSS,KARROT,KRAFTON,BUCKETPLACE,MUSINSA',
+      },
     }),
   );
   pushRoot(
     createNodeFromCatalog('mkt-feature-bento', {
       id: 'lp-bento',
-      bounds: { x: 80, y: 632, width: 1120, height: 390 },
+      bounds: { x: 80, y: 648, width: 1120, height: 392 },
+      props: {
+        heading: '데이터 팀과 프로덕트 팀이 하나로 일하는 방식',
+        cardCount: 3,
+      },
     }),
   );
   pushRoot(
     createNodeFromCatalog('mkt-pricing', {
       id: 'lp-pricing',
-      bounds: { x: 80, y: 1044, width: 1120, height: 420 },
+      bounds: { x: 80, y: 1064, width: 1120, height: 424 },
+      props: { heading: '팀 규모에 맞춘 투명한 요금제', tierCount: 3 },
     }),
   );
   pushRoot(
     createNodeFromCatalog('mkt-cta-banner', {
       id: 'lp-cta',
-      bounds: { x: 80, y: 1488, width: 1120, height: 184 },
+      bounds: { x: 80, y: 1512, width: 1120, height: 184 },
+      props: {
+        title: '5분 만에 첫 실시간 퍼널 대시보드를 연결해 보세요',
+        cta: '무료 워크스페이스 만들기',
+      },
     }),
   );
   pushRoot(
     createNodeFromCatalog('mkt-footer', {
       id: 'lp-footer',
-      bounds: { x: 0, y: 1696, width: 1280, height: 220 },
+      bounds: { x: 0, y: 1720, width: 1280, height: 224 },
+      props: {
+        brand: 'Veloce',
+        tagline: '빠르게 성장하는 프로덕트 팀을 위한 실시간 분석 플랫폼',
+        copyright: '© 2026 Veloce Inc. All rights reserved.',
+      },
     }),
   );
 
   const artboard = finalizeArtboard({
     id: artboardId,
-    name: '제품 랜딩페이지 (장문 슬라이싱 데모)',
+    name: '모던 SaaS 제품 랜딩페이지',
     route: '/',
     preset: 'desktop',
     width: 1280,
-    height: 1940,
+    height: 1968,
     foldLineY: 760,
     nodes,
     rootNodeIds: rootIds,
@@ -568,8 +600,8 @@ function buildLandingPageProject(): StudioProject {
   return {
     schemaVersion: '2.0.0',
     id: nanoid(10),
-    name: 'Modern SaaS Landing Page',
-    description: '전환 중심 히어로·벤토 기능소개·요금제·CTA로 구성된 모던 랜딩페이지',
+    name: 'Veloce SaaS Landing',
+    description: '전환 중심 히어로·고객사 로고·벤토 기능소개·요금제·CTA로 구성된 모던 랜딩페이지',
     targetAudience: '스타트업 창업자 및 SaaS 방문자',
     techStack: 'nextjs-tailwind',
     activeArtboardId: artboardId,
@@ -702,7 +734,7 @@ function buildKanbanIssueProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('nav-sidebar', {
       id: 'kb-side',
-      bounds: { x: 0, y: 0, width: 228, height: 820 },
+      bounds: { x: 0, y: 0, width: 232, height: 824 },
       props: {
         workspace: 'Core Engineering',
         items: '내 이슈,활성 스프린트,백로그,로드맵,팀 설정',
@@ -712,7 +744,7 @@ function buildKanbanIssueProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('nav-page-header', {
       id: 'kb-hdr',
-      bounds: { x: 252, y: 20, width: 1000, height: 76 },
+      bounds: { x: 256, y: 24, width: 1000, height: 72 },
       props: {
         breadcrumb: 'Core Engineering / Sprint 24',
         title: '이슈 트래커 보드',
@@ -723,7 +755,15 @@ function buildKanbanIssueProject(): StudioProject {
   const kanban = pushRoot(
     createNodeFromCatalog('saas-kanban', {
       id: 'kb-board',
-      bounds: { x: 252, y: 112, width: 1000, height: 420 },
+      bounds: { x: 256, y: 112, width: 1000, height: 424 },
+      ux: {
+        emphasis: 'primary',
+        states: ['loading-skeleton', 'empty-state'],
+        interactions: [],
+        gestures: ['drag-reorder'],
+        motion: 'subtle-fade',
+        responsive: { mobileBehavior: 'horizontal-scroll', sticky: 'none' },
+      },
     }),
   );
   const kbFilter = createNodeFromCatalog('nav-filter-bar', {
@@ -740,7 +780,7 @@ function buildKanbanIssueProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('saas-gantt', {
       id: 'kb-gantt',
-      bounds: { x: 252, y: 548, width: 1000, height: 244 },
+      bounds: { x: 256, y: 552, width: 1000, height: 248 },
     }),
   );
 
@@ -750,7 +790,7 @@ function buildKanbanIssueProject(): StudioProject {
     route: '/issues',
     preset: 'desktop',
     width: 1280,
-    height: 820,
+    height: 824,
     nodes,
     rootNodeIds: rootIds,
     connectors: [],
@@ -790,7 +830,7 @@ function buildBlankSandboxProject(): StudioProject {
     schemaVersion: '2.0.0',
     id: nanoid(10),
     name: 'Untitled Sandbox',
-    description: '좌측 135종 팔레트에서 컴포넌트를 끌어다 자유롭게 조합해 보세요.',
+    description: `좌측 ${ALL_CATALOG_ITEMS.length}종 팔레트에서 컴포넌트를 끌어다 자유롭게 조합해 보세요.`,
     targetAudience: '웹/모바일 제품 사용자',
     techStack: 'react-tailwind-shadcn',
     activeArtboardId: artboardId,
@@ -814,7 +854,7 @@ function buildHealthcarePortalProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('nav-top-bar', {
       id: 'hl-nav',
-      bounds: { x: 0, y: 0, width: 1280, height: 60 },
+      bounds: { x: 0, y: 0, width: 1280, height: 64 },
       props: {
         brand: 'CarePulse',
         links: '내 건강,진료 예약,복약 관리,검진 기록',
@@ -836,38 +876,46 @@ function buildHealthcarePortalProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('health-vitals-card', {
       id: 'hl-vitals',
-      bounds: { x: 40, y: 162, width: 770, height: 156 },
+      bounds: { x: 40, y: 160, width: 768, height: 160 },
     }),
   );
   pushRoot(
     createNodeFromCatalog('food-nutrition-panel', {
       id: 'hl-macro',
-      bounds: { x: 830, y: 162, width: 410, height: 156 },
+      bounds: { x: 824, y: 160, width: 416, height: 160 },
     }),
   );
   pushRoot(
     createNodeFromCatalog('health-doctor-card', {
       id: 'hl-doc',
-      bounds: { x: 40, y: 338, width: 380, height: 224 },
+      bounds: { x: 40, y: 336, width: 376, height: 224 },
     }),
   );
   pushRoot(
     createNodeFromCatalog('health-medication-tracker', {
       id: 'hl-med',
-      bounds: { x: 440, y: 338, width: 370, height: 224 },
+      bounds: { x: 432, y: 336, width: 376, height: 224 },
     }),
   );
   pushRoot(
     createNodeFromCatalog('health-symptom-checker', {
       id: 'hl-sym',
-      bounds: { x: 830, y: 338, width: 410, height: 224 },
+      bounds: { x: 824, y: 336, width: 416, height: 224 },
     }),
   );
   pushRoot(
     createNodeFromCatalog('chart-area', {
       id: 'hl-chart',
-      bounds: { x: 40, y: 582, width: 1200, height: 244 },
+      bounds: { x: 40, y: 576, width: 1200, height: 248 },
       props: { title: '최근 30일 안정시 심박수 및 수면 추이', subtitle: '스마트워치 자동 동기화' },
+      ux: {
+        emphasis: 'primary',
+        states: ['loading-skeleton', 'empty-state'],
+        interactions: [],
+        gestures: [],
+        motion: 'subtle-fade',
+        responsive: { mobileBehavior: 'stack', sticky: 'none' },
+      },
     }),
   );
 
@@ -877,7 +925,7 @@ function buildHealthcarePortalProject(): StudioProject {
     route: '/patient/home',
     preset: 'desktop',
     width: 1280,
-    height: 860,
+    height: 864,
     foldLineY: 780,
     nodes,
     rootNodeIds: rootIds,
@@ -913,37 +961,43 @@ function buildTravelBookingProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('nav-top-bar', {
       id: 'tr-nav',
-      bounds: { x: 0, y: 0, width: 1280, height: 60 },
-      props: { brand: 'StayFlow', links: '숙소,항공권,일정 플래너,트립 가이드', cta: '예약 조회' },
+      bounds: { x: 0, y: 0, width: 1280, height: 64 },
+      props: { brand: 'StayFlow', links: '제주 스테이,항공권,일정 플래너,트립 가이드', cta: '예약 조회' },
     }),
   );
   pushRoot(
     createNodeFromCatalog('input-search', {
       id: 'tr-search',
-      bounds: { x: 40, y: 80, width: 520, height: 42 },
-      props: { placeholder: '도쿄, 제주, 오사카 숙소 또는 항공편 검색...' },
+      bounds: { x: 40, y: 80, width: 520, height: 48 },
+      props: { placeholder: '제주 애월, 성산, 서귀포 스테이 또는 항공편 검색...' },
     }),
   );
   pushRoot(
     createNodeFromCatalog('nav-filter-bar', {
       id: 'tr-filter',
-      bounds: { x: 580, y: 80, width: 660, height: 42 },
+      bounds: { x: 576, y: 80, width: 664, height: 48 },
       props: { filters: '전체,오션뷰,슈퍼호스트,무료취소,조식포함' },
     }),
   );
   pushRoot(
     createNodeFromCatalog('travel-hotel-card', {
       id: 'tr-h1',
-      bounds: { x: 40, y: 142, width: 290, height: 290 },
+      variant: 'badge',
+      bounds: { x: 40, y: 144, width: 288, height: 288 },
+      props: {
+        title: '성산 오션뷰 스테이',
+        location: '제주 서귀포시 · 해변 도보 3분',
+        price: '₩185,000 / 박',
+      },
     }),
   );
   pushRoot(
     createNodeFromCatalog('travel-hotel-card', {
       id: 'tr-h2',
-      bounds: { x: 350, y: 142, width: 290, height: 290 },
+      bounds: { x: 344, y: 144, width: 288, height: 288 },
       props: {
-        title: '아오야마 부티크 디자인 호텔',
-        location: '도쿄 미나토구 · 역 도보 4분',
+        title: '애월 돌담 프라이빗 빌라',
+        location: '제주 애월읍 · 바다 전망 테라스',
         price: '₩240,000 / 박',
       },
     }),
@@ -951,25 +1005,40 @@ function buildTravelBookingProject(): StudioProject {
   pushRoot(
     createNodeFromCatalog('media-map-explorer', {
       id: 'tr-map',
-      bounds: { x: 660, y: 142, width: 580, height: 290 },
+      bounds: { x: 648, y: 144, width: 592, height: 288 },
+      props: { location: '제주 애월 · 성산 주변' },
     }),
   );
   pushRoot(
     createNodeFromCatalog('travel-flight-card', {
       id: 'tr-fl',
-      bounds: { x: 40, y: 454, width: 600, height: 156 },
+      bounds: { x: 40, y: 448, width: 592, height: 160 },
+      props: {
+        airline: '대한항공 KE1205',
+        depart: '09:20',
+        arrive: '10:35',
+        from: 'GMP',
+        to: 'CJU',
+        price: '₩98,000',
+      },
     }),
   );
   pushRoot(
     createNodeFromCatalog('mobility-ride-tracker', {
       id: 'tr-ride',
-      bounds: { x: 40, y: 630, width: 600, height: 196 },
+      bounds: { x: 40, y: 624, width: 592, height: 200 },
+      props: {
+        eta: '제주공항 5분 후 픽업',
+        driver: '현우진 기사님 · ★ 4.98',
+        plate: '제주 21하 4820',
+      },
     }),
   );
   pushRoot(
     createNodeFromCatalog('travel-itinerary-timeline', {
       id: 'tr-itin',
-      bounds: { x: 660, y: 454, width: 580, height: 372 },
+      bounds: { x: 648, y: 448, width: 592, height: 376 },
+      props: { title: 'Day 1 · 제주 애월 & 협재 해안 코스' },
     }),
   );
 
@@ -979,7 +1048,7 @@ function buildTravelBookingProject(): StudioProject {
     route: '/explore',
     preset: 'desktop',
     width: 1280,
-    height: 860,
+    height: 864,
     foldLineY: 780,
     nodes,
     rootNodeIds: rootIds,
@@ -992,7 +1061,7 @@ function buildTravelBookingProject(): StudioProject {
     id: nanoid(10),
     name: 'StayFlow Travel & Booking',
     description:
-      '숙소 리스팅·지도 탐색·항공권 티켓·일정 타임라인·공항 픽업 배차를 통합한 여행 플랫폼',
+      '제주 숙소 리스팅·실시간 지도 탐색·김포-제주 항공권·일정 타임라인·공항 픽업 배차를 통합한 여행 플랫폼',
     targetAudience: '자유여행객 및 숙소/항공 예약 고객',
     techStack: 'nextjs-tailwind',
     activeArtboardId: artboardId,
@@ -1266,6 +1335,8 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     description: '토스 스타일 잔액 히어로 + 티커 + 거래내역 + 스와이프 제스처 + 바텀시트',
     themePresetId: 'fintech-crisp',
     badge: '모바일 UX',
+    device: 'mobile',
+    screenCount: 1,
     build: buildMobileFintechProject,
   },
   {
@@ -1275,6 +1346,8 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     description: '사이드바 + 필터 결합 3컬럼 칸반 보드 + 분기 로드맵 간트 차트',
     themePresetId: 'linear-dark',
     badge: '생산성 앱',
+    device: 'desktop',
+    screenCount: 1,
     build: buildKanbanIssueProject,
   },
   {
@@ -1285,6 +1358,8 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
       '로그인 → 매출 대시보드 → 고객 상세 · 설정까지 화면 플로우와 Play 시뮬레이션이 연결된 풀 앱',
     themePresetId: 'clean-saas',
     badge: '4화면 플로우',
+    device: 'desktop',
+    screenCount: 4,
     build: () => buildSaasMultiPageFlowProject(createNodeFromCatalog),
   },
   {
@@ -1294,6 +1369,8 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     description: '스토어 홈 → 상품 상세 → 장바구니/결제 → 배송 추적 390px 모바일 멀티스크린 앱',
     themePresetId: 'warm-commerce',
     badge: '모바일 4화면',
+    device: 'mobile',
+    screenCount: 4,
     build: () => buildMobileCommerceFlowProject(createNodeFromCatalog),
   },
   {
@@ -1303,6 +1380,8 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     description: '환자 바이탈 대시보드 → 전문의·시간대 선택 → 예약 확정까지 연결된 의료 앱 플로우',
     themePresetId: 'clinical-mint',
     badge: '3화면 플로우',
+    device: 'desktop',
+    screenCount: 3,
     build: () => buildHealthcareFlowProject(createNodeFromCatalog),
   },
   {
@@ -1312,15 +1391,19 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
     description: '프로덕트 랜딩 → 빠른 가입 → AI 에이전트 워크스페이스 3화면 멀티스크린 앱',
     themePresetId: 'linear-dark',
     badge: '3화면 플로우',
+    device: 'desktop',
+    screenCount: 3,
     build: () => buildAiLaunchFlowProject(createNodeFromCatalog),
   },
   {
     id: 'blank-sandbox',
     name: 'Blank Canvas',
     koName: '빈 캔버스',
-    description: '백지 아트보드에서 508종 UI/UX 컴포넌트를 자유롭게 설계',
+    description: `백지 아트보드에서 ${ALL_CATALOG_ITEMS.length}종 UI/UX 컴포넌트를 자유롭게 설계`,
     themePresetId: 'clean-saas',
     badge: '빈 캔버스',
+    device: 'desktop',
+    screenCount: 1,
     build: buildBlankSandboxProject,
   },
   ...DECLARATIVE_TEMPLATE_BLUEPRINTS.map(
@@ -1334,6 +1417,9 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
       category: bp.category,
       industryId: bp.industryId,
       device: bp.screens[0]?.preset ?? 'desktop',
+      screenCount: bp.screens.length,
+      layoutShell: bp.screens[0]?.layoutShell,
+      tags: bp.tags,
       build: (brandKitOverride) => buildProjectFromBlueprint(bp, brandKitOverride),
     }),
   ),

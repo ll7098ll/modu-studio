@@ -2,12 +2,16 @@ import type { ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { getCatalogItem } from '@/registry/catalog';
 import type { SandboxNode } from '@/types/studio';
+import { ConversionAndDataRenderer } from './ConversionAndDataRenderers';
 import { type RendererContext, renderCoreFamily } from './CoreFamilyRenderers';
 import { renderDomainFamily } from './DomainFamilyRenderers';
 import { renderExperienceFamily } from './ExperienceFamilyRenderers';
 import { IndustryFamilyRenderer } from './IndustryFamilyRenderers';
+import { LifestyleAndAgentRenderer } from './LifestyleAndAgentRenderers';
 import { ShadcnPrimitiveRenderer } from './ShadcnPrimitiveRenderers';
 import { ExpandedFamilyRenderer, renderTypographyFamily } from './TypographyAndExpandedRenderers';
+import { WebAppFamilyRenderer } from './WebAppFamilyRenderers';
+import { WorkplaceAndCommerceRenderer } from './WorkplaceAndCommerceRenderers';
 
 interface BlockRendererProps {
   node: SandboxNode;
@@ -24,6 +28,18 @@ function InnerBlockSwitch(props: RendererContext) {
   }
   if (catalog?.rendererFamily === 'industry') {
     return <IndustryFamilyRenderer {...props} />;
+  }
+  if (catalog?.rendererFamily === 'conversion-data') {
+    return <ConversionAndDataRenderer {...props} />;
+  }
+  if (catalog?.rendererFamily === 'workplace-commerce') {
+    return <WorkplaceAndCommerceRenderer {...props} />;
+  }
+  if (catalog?.rendererFamily === 'lifestyle-agent') {
+    return <LifestyleAndAgentRenderer {...props} />;
+  }
+  if (catalog?.rendererFamily === 'webapp') {
+    return <WebAppFamilyRenderer {...props} />;
   }
   if (props.node.category === 'typography' || catalog?.rendererFamily === 'typography') {
     return <>{renderTypographyFamily(props)}</>;

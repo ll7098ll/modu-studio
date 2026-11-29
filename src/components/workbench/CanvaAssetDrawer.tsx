@@ -13,6 +13,7 @@ import {
   Smartphone,
   Sparkles,
   Star,
+  Tablet,
   Trash2,
   Upload,
   Wand2,
@@ -59,26 +60,33 @@ import type { BrandKitConfig, CatalogCategory } from '@/types/studio';
 
 const TEMPLATE_CHIPS: Array<{ id: TemplateFacet; label: string }> = [
   { id: 'all', label: '전체' },
+  { id: 'webapp-productivity', label: '협업·생산성 앱' },
+  { id: 'webapp-studio', label: '에디터·빌더 툴' },
+  { id: 'ai-dev', label: 'AI·바이브코딩' },
   { id: 'landing', label: '랜딩' },
   { id: 'mobile', label: '모바일 앱' },
   { id: 'dashboard', label: '대시보드' },
   { id: 'commerce', label: '쇼핑몰' },
   { id: 'local-booking', label: '카페·예약' },
+  { id: 'tablet-kiosk', label: '태블릿·키오스크' },
+  { id: 'auth-system', label: '인증·시스템' },
   { id: 'portfolio', label: '포트폴리오' },
   { id: 'flow', label: '멀티화면' },
-  { id: 'ai-dev', label: 'AI·개발' },
   { id: 'event-community', label: '이벤트·커뮤니티' },
 ];
 
 const EASY_ELEMENT_GROUPS: Array<{ id: string; label: string; cats: CatalogCategory[] }> = [
   { id: 'all', label: '전체', cats: [] },
+  { id: 'typography', label: '텍스트 · 아이콘', cats: ['typography'] },
   { id: 'inputs', label: '버튼 · 입력', cats: ['inputs'] },
   { id: 'frames', label: '카드 · 박스', cats: ['frames'] },
   { id: 'navigation', label: '메뉴 · 탭', cats: ['navigation'] },
   { id: 'charts', label: '차트 · 지표', cats: ['charts'] },
   { id: 'data', label: '표 · 목록', cats: ['data'] },
+  { id: 'saas', label: '협업 · HR · SaaS', cats: ['saas'] },
   { id: 'commerce', label: '상품 · 예약', cats: ['commerce', 'marketing'] },
   { id: 'media', label: '미디어 · AI', cats: ['media', 'ai'] },
+  { id: 'overlays', label: '모달 · 상태', cats: ['overlays'] },
 ];
 
 const CHOSEONG_ONLY = /^[ㄱ-ㅎ]+$/;
@@ -107,7 +115,9 @@ export function CanvaAssetDrawer() {
   const customPrefabs = useStudioStore((s) => s.customPrefabs);
 
   const [tplFacet, setTplFacet] = useState<TemplateFacet>('all');
+  const [tplDevice, setTplDevice] = useState<'all' | 'desktop' | 'tablet' | 'mobile'>('all');
   const [tplQuery, setTplQuery] = useState('');
+  const [tplLimit, setTplLimit] = useState(24);
   const [previewWithBrand, setPreviewWithBrand] = useState(true);
 
   const [secCategory, setSecCategory] = useState<SectionCategoryId | 'all'>('all');
@@ -115,6 +125,7 @@ export function CanvaAssetDrawer() {
 
   const [elemGroup, setElemGroup] = useState('all');
   const [elemQuery, setElemQuery] = useState('');
+  const [elemLimit, setElemLimit] = useState(48);
   const [showSavedElements, setShowSavedElements] = useState(false);
 
   // Style Remix state
@@ -137,9 +148,22 @@ export function CanvaAssetDrawer() {
       STARTER_TEMPLATES.filter((t) => {
         if (t.id === 'blank-sandbox') return false;
         if (!templateMatchesFacet(t, tplFacet)) return false;
-        return matchesKoreanQuery(`${t.koName} ${t.name} ${t.description} ${t.badge}`, tplQuery);
+        if (tplDevice !== 'all') {
+          const dev =
+            t.device ??
+            (t.category === 'tablet-kiosk'
+              ? 'tablet'
+              : t.category === 'mobile' || t.id.includes('mobile')
+                ? 'mobile'
+                : 'desktop');
+          if (dev !== tplDevice) return false;
+        }
+        return matchesKoreanQuery(
+          `${t.koName} ${t.name} ${t.description} ${t.badge} ${(t.tags ?? []).join(' ')}`,
+          tplQuery,
+        );
       }),
-    [tplFacet, tplQuery],
+    [tplFacet, tplDevice, tplQuery],
   );
 
   const filteredSections = useMemo(
@@ -157,7 +181,7 @@ export function CanvaAssetDrawer() {
       grp && grp.cats.length > 0
         ? ALL_CATALOG_ITEMS.filter((item) => grp.cats.includes(item.category))
         : ALL_CATALOG_ITEMS.filter((item) => item.category !== 'ux');
-    return searchCatalog(elemQuery, 'all', 'all', pool).slice(0, 72);
+    return searchCatalog(elemQuery, 'all', 'all', pool);
   }, [elemGroup, elemQuery]);
 
   const handleImageFileExtract = async (file: File | undefined) => {
@@ -303,13 +327,44 @@ export function CanvaAssetDrawer() {
               )}
             </div>
 
+            {/* Mini Device Filter */}
+            <div className="grid grid-cols-4 gap-0.5 rounded-[7px] bg-[var(--studio-surface-subtle)] p-0.5 text-[10px] font-semibold">
+              {(
+                [
+                  ['all', '전체'],
+                  ['desktop', '웹'],
+                  ['tablet', '태블릿'],
+                  ['mobile', '모바일'],
+                ] as const
+              ).map(([devId, lbl]) => (
+                <button
+                  key={devId}
+                  type="button"
+                  onClick={() => {
+                    setTplDevice(devId);
+                    setTplLimit(24);
+                  }}
+                  className={`rounded-[5px] py-1 transition ${
+                    tplDevice === devId
+                      ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
+                      : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text-secondary)]'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+
             {/* Category Chips */}
             <div className="flex gap-1 overflow-x-auto pb-0.5">
               {TEMPLATE_CHIPS.map((c) => (
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setTplFacet(c.id)}
+                  onClick={() => {
+                    setTplFacet(c.id);
+                    setTplLimit(24);
+                  }}
                   className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition ${
                     tplFacet === c.id
                       ? 'bg-[var(--studio-accent)] text-white'
@@ -342,74 +397,89 @@ export function CanvaAssetDrawer() {
                 일치하는 템플릿이 없습니다.
               </div>
             ) : (
-              filteredTemplates.map((tpl) => {
-                const isMobile = tpl.device === 'mobile' || tpl.id.includes('mobile');
-                return (
-                  <div
-                    key={tpl.id}
-                    className="group overflow-hidden rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] transition hover:border-[var(--studio-accent)]"
-                  >
-                    <div className="relative">
-                      <LazyTemplateThumbnail
-                        templateId={tpl.id}
-                        brandKit={activeBrandForPreview}
-                        aspect={0.62}
-                      />
-                      <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-[5px] bg-black/70 px-1.5 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">
-                        {isMobile ? (
-                          <Smartphone className="h-2.5 w-2.5" />
-                        ) : (
-                          <Monitor className="h-2.5 w-2.5" />
-                        )}
-                        {tpl.badge}
-                      </span>
+              <>
+                {filteredTemplates.slice(0, tplLimit).map((tpl, idx) => {
+                  const isMobile = tpl.device === 'mobile' || tpl.id.includes('mobile');
+                  const isTablet = tpl.device === 'tablet' || tpl.category === 'tablet-kiosk';
+                  return (
+                    <div
+                      key={tpl.id}
+                      className="group overflow-hidden rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] transition hover:border-[var(--studio-accent)]"
+                    >
+                      <div className="relative">
+                        <LazyTemplateThumbnail
+                          templateId={tpl.id}
+                          brandKit={activeBrandForPreview}
+                          aspect={0.62}
+                          eager={idx < 4}
+                        />
+                        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-[5px] bg-black/70 px-1.5 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">
+                          {isMobile ? (
+                            <Smartphone className="h-2.5 w-2.5" />
+                          ) : isTablet ? (
+                            <Tablet className="h-2.5 w-2.5" />
+                          ) : (
+                            <Monitor className="h-2.5 w-2.5" />
+                          )}
+                          {tpl.badge}
+                        </span>
 
-                      {/* Hover Quick Apply Actions */}
-                      <div className="absolute inset-x-0 bottom-0 flex gap-1.5 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            useStudioStore
-                              .getState()
-                              .applyTemplateToActiveArtboard(tpl.id, { applyTheme: true });
-                            selectOnly(null);
-                            triggerFitViewport();
-                            toast.success(`"${tpl.koName}"을(를) 현재 페이지에 적용했습니다.`);
-                          }}
-                          className="flex-1 rounded-[6px] bg-[var(--studio-accent)] py-1.5 text-[10.5px] font-bold text-white shadow-xs hover:bg-[var(--studio-accent-hover)]"
-                        >
-                          현재 페이지 적용
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const newId = useStudioStore.getState().addTemplateAsNewPage(tpl.id);
-                            if (newId) {
+                        {/* Hover Quick Apply Actions */}
+                        <div className="absolute inset-x-0 bottom-0 flex gap-1.5 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              useStudioStore
+                                .getState()
+                                .applyTemplateToActiveArtboard(tpl.id, { applyTheme: true });
                               selectOnly(null);
                               triggerFitViewport();
-                              toast.success(`"${tpl.koName}"을(를) 새 페이지로 추가했습니다.`);
-                            }
-                          }}
-                          title="새 페이지로 추가"
-                          className="flex items-center gap-1 rounded-[6px] bg-white/92 px-2 py-1.5 text-[10.5px] font-bold text-slate-900 hover:bg-white"
-                        >
-                          <FilePlus2 className="h-3 w-3" />
-                          <span>새 페이지</span>
-                        </button>
+                              toast.success(`"${tpl.koName}"을(를) 현재 페이지에 적용했습니다.`);
+                            }}
+                            className="flex-1 rounded-[6px] bg-[var(--studio-accent)] py-1.5 text-[10.5px] font-bold text-white shadow-xs hover:bg-[var(--studio-accent-hover)]"
+                          >
+                            현재 페이지 적용
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newId = useStudioStore.getState().addTemplateAsNewPage(tpl.id);
+                              if (newId) {
+                                selectOnly(null);
+                                triggerFitViewport();
+                                toast.success(`"${tpl.koName}"을(를) 새 페이지로 추가했습니다.`);
+                              }
+                            }}
+                            title="새 페이지로 추가"
+                            className="flex items-center gap-1 rounded-[6px] bg-white/92 px-2 py-1.5 text-[10.5px] font-bold text-slate-900 hover:bg-white"
+                          >
+                            <FilePlus2 className="h-3 w-3" />
+                            <span>새 페이지</span>
+                          </button>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="p-2">
-                      <div className="truncate text-[11.5px] font-bold text-[var(--studio-text)]">
-                        {tpl.koName}
+                      <div className="p-2">
+                        <div className="truncate text-[11.5px] font-bold text-[var(--studio-text)]">
+                          {tpl.koName}
+                        </div>
+                        <p className="mt-0.5 line-clamp-1 text-[10px] text-[var(--studio-text-muted)]">
+                          {tpl.description}
+                        </p>
                       </div>
-                      <p className="mt-0.5 line-clamp-1 text-[10px] text-[var(--studio-text-muted)]">
-                        {tpl.description}
-                      </p>
                     </div>
-                  </div>
-                );
-              })
+                  );
+                })}
+                {filteredTemplates.length > tplLimit && (
+                  <button
+                    type="button"
+                    onClick={() => setTplLimit((n) => n + 24)}
+                    className="w-full rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] py-2 text-[11px] font-semibold text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)]"
+                  >
+                    템플릿 더 보기 ({filteredTemplates.length - tplLimit}종 남음)
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -483,40 +553,50 @@ export function CanvaAssetDrawer() {
           </div>
 
           <div className="flex-1 space-y-2.5 overflow-y-auto p-2.5">
-            {filteredSections.map((recipe) => (
-              <button
-                key={recipe.id}
-                type="button"
-                onClick={() => {
-                  const id = useStudioStore
-                    .getState()
-                    .insertSectionRecipe(recipe.id, pendingSectionInsertIndex ?? undefined);
-                  setPendingSectionInsertIndex(null);
-                  if (id) selectOnly(id);
-                  toast.success(`"${recipe.koName}" 섹션을 깔끔하게 쌓았습니다.`);
-                }}
-                className="group block w-full overflow-hidden rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-left transition hover:border-[var(--studio-accent)]"
-              >
-                <div className="relative">
-                  <LazySectionThumbnail
-                    recipe={recipe}
-                    designSystem={project.designSystem}
-                    artboardWidth={artboard?.width ?? 1280}
-                  />
-                  <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-[6px] bg-[var(--studio-accent)] px-2 py-1 text-[10px] font-bold text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100">
-                    <Plus className="h-3 w-3" /> 클릭해 추가
-                  </span>
-                </div>
-                <div className="p-2">
-                  <div className="truncate text-[11.5px] font-bold text-[var(--studio-text)]">
-                    {recipe.koName}
+            {filteredSections.map((recipe) => {
+              const handleInsertSection = () => {
+                const id = useStudioStore
+                  .getState()
+                  .insertSectionRecipe(recipe.id, pendingSectionInsertIndex ?? undefined);
+                setPendingSectionInsertIndex(null);
+                if (id) selectOnly(id);
+                toast.success(`"${recipe.koName}" 섹션을 깔끔하게 쌓았습니다.`);
+              };
+              return (
+                <div
+                  key={recipe.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleInsertSection}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleInsertSection();
+                    }
+                  }}
+                  className="group block w-full cursor-pointer overflow-hidden rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-left transition hover:border-[var(--studio-accent)] focus-visible:outline-2 focus-visible:outline-[var(--studio-accent)]"
+                >
+                  <div aria-hidden="true" className="relative pointer-events-none">
+                    <LazySectionThumbnail
+                      recipe={recipe}
+                      designSystem={project.designSystem}
+                      artboardWidth={artboard?.width ?? 1280}
+                    />
+                    <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-[6px] bg-[var(--studio-accent)] px-2 py-1 text-[10px] font-bold text-white opacity-0 shadow-xs transition-opacity group-hover:opacity-100">
+                      <Plus className="h-3 w-3" /> 클릭해 추가
+                    </span>
                   </div>
-                  <div className="mt-0.5 line-clamp-1 text-[10px] text-[var(--studio-text-muted)]">
-                    {recipe.description}
+                  <div className="p-2">
+                    <div className="truncate text-[11.5px] font-bold text-[var(--studio-text)]">
+                      {recipe.koName}
+                    </div>
+                    <div className="mt-0.5 line-clamp-1 text-[10px] text-[var(--studio-text-muted)]">
+                      {recipe.description}
+                    </div>
                   </div>
                 </div>
-              </button>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -628,7 +708,7 @@ export function CanvaAssetDrawer() {
             </div>
           ) : (
             <div className="grid flex-1 auto-rows-max grid-cols-2 gap-2 overflow-y-auto p-2.5">
-              {filteredElements.map((item) => (
+              {filteredElements.slice(0, elemLimit).map((item) => (
                 <button
                   key={item.type}
                   type="button"
@@ -673,6 +753,15 @@ export function CanvaAssetDrawer() {
                   </div>
                 </button>
               ))}
+              {filteredElements.length > elemLimit && (
+                <button
+                  type="button"
+                  onClick={() => setElemLimit((n) => n + 48)}
+                  className="col-span-2 rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] py-2 text-[11px] font-semibold text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)]"
+                >
+                  요소 더 보기 ({filteredElements.length - elemLimit}개 남음)
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -1044,7 +1133,9 @@ export function CanvaAssetDrawer() {
           <section className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold">업종 콘텐츠 팩 (클릭 시 즉시 미리채움)</span>
-              <span className="font-mono text-[9.5px] text-[var(--studio-text-muted)]">15종</span>
+              <span className="font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+                {INDUSTRY_CONTENT_PACKS.length}종
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {INDUSTRY_CONTENT_PACKS.map((pack) => {

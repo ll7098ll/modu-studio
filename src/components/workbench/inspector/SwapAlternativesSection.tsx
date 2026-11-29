@@ -7,7 +7,12 @@ import {
   getSwapAlternatives,
   INDUSTRY_PACKS,
 } from '@/engines/swap/alternatives';
-import { getCanonicalShortName, getCatalogItem, searchCatalog } from '@/registry/catalog';
+import {
+  ALL_CATALOG_ITEMS,
+  getCanonicalShortName,
+  getCatalogItem,
+  searchCatalog,
+} from '@/registry/catalog';
 import { buildDesignTokenCssVars } from '@/registry/themes/presets';
 import { useStudioStore } from '@/store/useStudioStore';
 import type { CatalogItem, SandboxNode } from '@/types/studio';
@@ -149,7 +154,7 @@ export function SwapAlternativesPanel({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="262종 중 교체할 UI 검색 (예: 막대, 칸반, 병원, 항공...)"
+            placeholder={`${ALL_CATALOG_ITEMS.length}종 중 교체할 UI 검색 (예: 막대, 칸반, 병원, 항공...)`}
             className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] pr-2 pl-7 text-[10.5px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
           />
         </div>

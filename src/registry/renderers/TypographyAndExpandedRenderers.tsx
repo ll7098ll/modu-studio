@@ -33,6 +33,7 @@ import {
 import { type ReactNode, useState } from 'react';
 import type { SandboxNode } from '@/types/studio';
 import type { RendererContext } from './CoreFamilyRenderers';
+import { EditorialMediaArt } from './VisualArtwork';
 
 const str = (node: SandboxNode, key: string, fb: string) =>
   typeof node.props[key] === 'string' ? (node.props[key] as string) : fb;
@@ -844,24 +845,51 @@ export function ExpandedFamilyRenderer({ node, isPlayMode }: RendererContext) {
 
     case 'media-carousel': {
       const slideCount = Math.max(2, Math.min(6, Math.round(Number(node.props.slideCount ?? 3))));
+      const title = str(node, 'title', '시즌 시그니처 컬렉션');
+      const subtitle = str(node, 'subtitle', '엄선된 에디토리얼 큐레이션과 단독 혜택을 만나보세요');
       return (
         <div
           className="relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden border p-5 text-center"
-          style={mutedStyle}
+          style={cardStyle}
         >
-          <ChevronLeft className="absolute left-3 h-5 w-5 opacity-60" />
-          <ChevronRight className="absolute right-3 h-5 w-5 opacity-60" />
-          <div className="text-sm font-bold" style={{ color: 'var(--bs-text)' }}>
-            {str(node, 'title', '프로모션 배너')}
+          <div className="pointer-events-none absolute inset-0 opacity-65">
+            <EditorialMediaArt seed={title.length} />
           </div>
-          <div className="absolute bottom-3 flex gap-1.5">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, color-mix(in srgb, var(--bs-surface) 35%, transparent) 0%, color-mix(in srgb, var(--bs-surface) 88%, transparent) 100%)',
+            }}
+          />
+          <span
+            className="absolute left-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border"
+            style={cardStyle}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </span>
+          <span
+            className="absolute right-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border"
+            style={cardStyle}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </span>
+          <div className="relative z-10 max-w-md space-y-1">
+            <div className="text-base font-extrabold tracking-tight" style={{ color: 'var(--bs-text)' }}>
+              {title}
+            </div>
+            <div className="text-[11.5px]" style={{ color: 'var(--bs-text-muted)' }}>
+              {subtitle}
+            </div>
+          </div>
+          <div className="absolute bottom-3 z-10 flex gap-1.5">
             {Array.from({ length: slideCount }).map((_, idx) => (
               <span
                 key={idx}
                 className={
-                  idx === 0 ? 'h-1.5 w-5 rounded-full' : 'h-1.5 w-1.5 rounded-full bg-slate-400/60'
+                  idx === 0 ? 'h-1.5 w-5 rounded-full' : 'h-1.5 w-1.5 rounded-full opacity-45'
                 }
-                style={idx === 0 ? { background: 'var(--bs-accent)' } : undefined}
+                style={{ background: idx === 0 ? 'var(--bs-accent)' : 'var(--bs-text-muted)' }}
               />
             ))}
           </div>
@@ -875,10 +903,20 @@ export function ExpandedFamilyRenderer({ node, isPlayMode }: RendererContext) {
           className="relative flex h-full w-full overflow-hidden border text-xs font-bold"
           style={cardStyle}
         >
-          <div className="flex flex-1 items-center justify-center bg-slate-200/70 text-slate-600">
-            BEFORE
+          <div className="relative flex flex-1 flex-col justify-between p-3" style={mutedStyle}>
+            <svg viewBox="0 0 180 120" className="absolute inset-0 h-full w-full opacity-45" aria-hidden="true">
+              <circle cx="90" cy="64" r="36" fill="var(--bs-border)" />
+              <rect x="44" y="88" width="92" height="10" rx="5" fill="var(--bs-border)" />
+            </svg>
+            <span
+              className="relative z-10 self-start rounded px-2 py-0.5 font-mono text-[9.5px] font-bold"
+              style={cardStyle}
+            >
+              BEFORE
+            </span>
+            <span className="relative z-10 text-[10.5px] font-semibold">도입 · 케어 전</span>
           </div>
-          <div className="relative w-0.5" style={{ background: 'var(--bs-accent)' }}>
+          <div className="relative z-20 w-0.5" style={{ background: 'var(--bs-accent)' }}>
             <span
               className="absolute top-1/2 -left-3.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[10px] shadow"
               style={accentStyle}
@@ -886,8 +924,21 @@ export function ExpandedFamilyRenderer({ node, isPlayMode }: RendererContext) {
               ↔
             </span>
           </div>
-          <div className="flex flex-1 items-center justify-center" style={mutedStyle}>
-            AFTER
+          <div className="relative flex flex-1 flex-col justify-between p-3" style={cardStyle}>
+            <svg viewBox="0 0 180 120" className="absolute inset-0 h-full w-full" aria-hidden="true">
+              <circle cx="90" cy="60" r="44" fill="var(--bs-accent)" opacity="0.14" />
+              <circle cx="90" cy="60" r="24" fill="var(--bs-accent)" opacity="0.32" />
+              <path d="M26,92 Q78,52 156,30" fill="none" stroke="var(--bs-accent)" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+            <span
+              className="relative z-10 self-end rounded px-2 py-0.5 font-mono text-[9.5px] font-bold"
+              style={accentStyle}
+            >
+              AFTER
+            </span>
+            <span className="relative z-10 text-right text-[10.5px] font-bold" style={{ color: 'var(--bs-accent)' }}>
+              4주 개선 결과 (+64%)
+            </span>
           </div>
         </div>
       );

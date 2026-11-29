@@ -80,25 +80,25 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
     <div className="flex-1 overflow-y-auto text-[11.5px]">
       {/* Multi-Screen App Flow Connector Section */}
       <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-        <div className="flex items-center justify-between gap-1">
-          <h3 className="flex items-center gap-1 text-[11px] font-semibold text-[var(--studio-text)]">
-            <GitBranch className="h-3 w-3 text-[var(--studio-accent)]" />
-            화면 간 이동 플로우 ({relevantScreenFlows.length})
+        <div className="flex items-center justify-between gap-1.5">
+          <h3 className="flex min-w-0 items-center gap-1 text-[11px] font-semibold text-[var(--studio-text)]">
+            <GitBranch className="h-3 w-3 shrink-0 text-[var(--studio-accent)]" />
+            <span className="truncate">화면 이동 ({relevantScreenFlows.length})</span>
           </h3>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => setCanvasViewMode('flow-map')}
-              className="rounded-[4px] bg-[var(--studio-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
+              className="shrink-0 whitespace-nowrap rounded-[4px] bg-[var(--studio-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
             >
               플로우 맵
             </button>
             <button
               type="button"
               onClick={() => setMode('play')}
-              className="flex items-center gap-0.5 rounded-[4px] bg-[var(--studio-socket)] px-1.5 py-0.5 text-[10px] font-semibold text-white hover:brightness-110"
+              className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[4px] bg-[var(--studio-socket)] px-1.5 py-0.5 text-[10px] font-semibold text-white hover:brightness-110"
             >
-              <Play className="h-2.5 w-2.5" /> Play
+              <Play className="h-2.5 w-2.5 shrink-0" /> Play
             </button>
           </div>
         </div>

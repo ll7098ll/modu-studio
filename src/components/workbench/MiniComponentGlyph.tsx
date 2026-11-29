@@ -1045,6 +1045,284 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
           <rect x="25" y="28" width="14" height="3.5" rx="1.5" fill={acc} />
         </svg>
       );
+    // 8. EXPANDED MARKETING, CHARTS, WORKPLACE, COMMERCE, AI & SPECIAL DOMAIN GLYPHS (+95)
+    case 'mkt-marquee-strip':
+    case 'chart-live-ticker':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="4" y="13" width="56" height="14" rx="4" stroke={sub} strokeWidth="1.2" fill={surf} />
+          <rect x="8" y="18" width="12" height="4" rx="1.5" fill={acc} />
+          <rect x="24" y="18" width="14" height="4" rx="1.5" fill={sub} />
+          <rect x="42" y="18" width="14" height="4" rx="1.5" fill={muted} />
+        </svg>
+      );
+    case 'mkt-pricing-calculator':
+    case 'estate-mortgage-calc':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="7" y="5" width="50" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <path d="M13 15 H51" stroke={line} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M13 15 H36" stroke={acc} strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="36" cy="15" r="3" fill={acc} />
+          <rect x="13" y="23" width="18" height="6" rx="2" fill={fg} />
+          <rect x="38" y="23" width="13" height="6" rx="2" fill={acc} />
+        </svg>
+      );
+    case 'mkt-team-grid':
+    case 'mkt-press-badges':
+    case 'mkt-trust-guarantees':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          {[8, 25, 42].map((x) => (
+            <g key={x}>
+              <rect x={x} y="7" width="14" height="26" rx="3" stroke={sub} strokeWidth="1.2" fill={surf} />
+              <circle cx={x + 7} cy="15" r="3.5" fill={acc} fillOpacity="0.8" />
+              <rect x={x + 2.5} y="22" width="9" height="2.4" rx="1" fill={sub} />
+              <rect x={x + 3.5} y="26.5" width="7" height="2" rx="1" fill={muted} />
+            </g>
+          ))}
+        </svg>
+      );
+    case 'mkt-app-download-banner':
+    case 'mkt-referral-card':
+    case 'mkt-announcement-modal':
+    case 'mkt-newsletter-hero':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="6" y="7" width="52" height="26" rx="4" stroke={acc} strokeWidth="1.3" fill={surf} />
+          <rect x="11" y="12" width="24" height="3.5" rx="1.2" fill={fg} />
+          <rect x="11" y="18" width="18" height="2.5" rx="1" fill={muted} />
+          <rect x="11" y="24" width="14" height="5" rx="2" fill={acc} />
+          <rect x="42" y="12" width="11" height="16" rx="2" stroke={sub} strokeWidth="1.2" fill={line} fillOpacity="0.35" />
+        </svg>
+      );
+    case 'mkt-brand-timeline':
+    case 'legal-case-progress':
+    case 'saas-approval-flow':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <path d="M12 16 H52" stroke={line} strokeWidth="1.8" />
+          <circle cx="14" cy="16" r="4" fill={ok} />
+          <circle cx="32" cy="16" r="4" fill={acc} />
+          <circle cx="50" cy="16" r="4" stroke={sub} strokeWidth="1.4" fill={surf} />
+          <rect x="9" y="24" width="10" height="3" rx="1" fill={muted} />
+          <rect x="27" y="24" width="10" height="3" rx="1" fill={fg} />
+          <rect x="45" y="24" width="10" height="3" rx="1" fill={muted} />
+        </svg>
+      );
+    case 'chart-cohort-matrix':
+    case 'chart-sla-calendar':
+    case 'chart-heatmap':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          {[0, 1, 2].map((r) =>
+            [0, 1, 2, 3, 4].map((c) => (
+              <rect
+                key={`${r}-${c}`}
+                x={8 + c * 10}
+                y={7 + r * 9}
+                width="8"
+                height="7"
+                rx="1.5"
+                fill={acc}
+                fillOpacity={Math.max(0.18, 1 - (c * 0.16 + r * 0.12))}
+              />
+            )),
+          )}
+        </svg>
+      );
+    case 'chart-waterfall':
+    case 'chart-stacked-bar':
+    case 'chart-comparison-bar':
+    case 'trade-orderbook':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="8" y="10" width="9" height="22" rx="1.5" fill={acc} />
+          <rect x="21" y="10" width="9" height="10" rx="1.5" fill={warn} />
+          <rect x="34" y="20" width="9" height="8" rx="1.5" fill={muted} />
+          <rect x="47" y="14" width="9" height="18" rx="1.5" fill={ok} />
+        </svg>
+      );
+    case 'chart-treemap':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="7" y="6" width="26" height="28" rx="2.5" fill={acc} fillOpacity="0.85" />
+          <rect x="36" y="6" width="21" height="14" rx="2.5" fill={ok} fillOpacity="0.7" />
+          <rect x="36" y="23" width="10" height="11" rx="2" fill={warn} fillOpacity="0.75" />
+          <rect x="48" y="23" width="9" height="11" rx="2" fill={line} />
+        </svg>
+      );
+    case 'chart-goal-bullets':
+    case 'chart-geo-stats':
+    case 'chart-metric-compare':
+    case 'saas-usage-quota':
+    case 'ai-token-cost-meter':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="8" y="9" width="48" height="5" rx="2.5" fill={line} />
+          <rect x="8" y="9" width="36" height="5" rx="2.5" fill={acc} />
+          <rect x="8" y="18" width="48" height="5" rx="2.5" fill={line} />
+          <rect x="8" y="18" width="26" height="5" rx="2.5" fill={ok} />
+          <rect x="8" y="27" width="48" height="5" rx="2.5" fill={line} />
+          <rect x="8" y="27" width="42" height="5" rx="2.5" fill={warn} />
+        </svg>
+      );
+    case 'chart-radar':
+    case 'chart-scatter':
+    case 'fintech-budget-ring':
+    case 'chart-progress-rings':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <polygon points="32,6 47,16 42,33 22,33 17,16" stroke={line} strokeWidth="1.2" fill="none" />
+          <polygon points="32,10 42,17 38,29 25,27 22,18" fill={acc} fillOpacity="0.28" stroke={acc} strokeWidth="1.5" />
+        </svg>
+      );
+    case 'input-social-auth-stack':
+    case 'input-consent-checklist':
+    case 'input-address-finder':
+    case 'input-wizard-form':
+    case 'input-2fa-setup':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="10" y="5" width="44" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <rect x="15" y="10" width="34" height="5" rx="2" fill={acc} />
+          <rect x="15" y="18" width="34" height="5" rx="2" fill={line} />
+          <rect x="15" y="26" width="34" height="5" rx="2" stroke={sub} strokeWidth="1" />
+        </svg>
+      );
+    case 'overlay-success-receipt':
+    case 'saas-invoice-preview':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="15" y="4" width="34" height="32" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <circle cx="32" cy="13" r="4.5" fill={ok} fillOpacity="0.22" stroke={ok} strokeWidth="1.5" />
+          <path d="M29.5 13L31.2 14.8L34.8 11.2" stroke={ok} strokeWidth="1.5" strokeLinecap="round" />
+          <rect x="21" y="22" width="22" height="2.4" rx="1" fill={sub} />
+          <rect x="24" y="27" width="16" height="2.4" rx="1" fill={muted} />
+        </svg>
+      );
+    case 'saas-leave-request':
+    case 'saas-okr-tracker':
+    case 'saas-meeting-notes':
+    case 'saas-changelog-feed':
+    case 'saas-live-activity':
+    case 'saas-support-ticket':
+    case 'saas-doc-callout-wiki':
+    case 'public-service-status':
+    case 'mobile-habit-grid':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="7" y="5" width="50" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <circle cx="14" cy="13" r="2.6" fill={ok} />
+          <rect x="20" y="11.5" width="30" height="3" rx="1" fill={fg} />
+          <circle cx="14" cy="21" r="2.6" fill={acc} />
+          <rect x="20" y="19.5" width="24" height="3" rx="1" fill={sub} />
+          <circle cx="14" cy="29" r="2.6" fill={line} />
+          <rect x="20" y="27.5" width="28" height="3" rx="1" fill={muted} />
+        </svg>
+      );
+    case 'saas-file-manager':
+    case 'saas-integration-grid':
+    case 'iot-device-grid':
+    case 'ai-media-gen-grid':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          {[0, 1].map((r) =>
+            [0, 1, 2].map((c) => (
+              <rect
+                key={`${r}-${c}`}
+                x={8 + c * 17}
+                y={7 + r * 14}
+                width="14"
+                height="11"
+                rx="2.5"
+                stroke={c === 0 && r === 0 ? acc : sub}
+                strokeWidth="1.2"
+                fill={surf}
+              />
+            )),
+          )}
+        </svg>
+      );
+    case 'commerce-variant-picker':
+    case 'commerce-free-shipping-bar':
+    case 'commerce-loyalty-card':
+    case 'commerce-spec-compare':
+    case 'commerce-waiting-ticket':
+    case 'commerce-store-hours-map':
+    case 'commerce-wishlist-bar':
+    case 'commerce-kiosk-order-tray':
+    case 'fintech-savings-goal':
+    case 'fintech-split-bill':
+    case 'pet-care-booking':
+    case 'legal-lawyer-card':
+    case 'ngo-donation-campaign':
+    case 'health-doctor-card':
+    case 'travel-hotel-card':
+    case 'travel-flight-card':
+    case 'food-menu-card':
+    case 'estate-property-card':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="7" y="5" width="50" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <rect x="11" y="9" width="16" height="16" rx="3" fill={line} fillOpacity="0.65" />
+          <rect x="31" y="10" width="21" height="3.2" rx="1.2" fill={fg} />
+          <rect x="31" y="16" width="14" height="2.6" rx="1" fill={muted} />
+          <rect x="31" y="23" width="21" height="7" rx="2.5" fill={acc} />
+        </svg>
+      );
+    case 'commerce-live-stream':
+    case 'gaming-stream-overlay':
+    case 'wedding-invitation-hero':
+    case 'wedding-rsvp-account':
+    case 'mobile-onboarding-card':
+    case 'pet-profile-card':
+    case 'mobility-ev-charger':
+    case 'iot-thermostat-dial':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="18" y="4" width="28" height="32" rx="5" stroke={sub} strokeWidth="1.4" fill={surf} />
+          <rect x="22" y="8" width="20" height="13" rx="2.5" fill={acc} fillOpacity="0.24" stroke={acc} strokeWidth="1.2" />
+          <rect x="22" y="24" width="16" height="2.6" rx="1" fill={fg} />
+          <rect x="22" y="29" width="20" height="4" rx="1.5" fill={acc} />
+        </svg>
+      );
+    case 'ai-workflow-canvas':
+    case 'dev-schema-erd':
+    case 'gaming-tournament-bracket':
+    case 'logistics-fleet-monitor':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="5" y="13" width="14" height="14" rx="3" stroke={sub} strokeWidth="1.2" fill={surf} />
+          <rect x="25" y="7" width="14" height="11" rx="3" stroke={acc} strokeWidth="1.4" fill={surf} />
+          <rect x="25" y="22" width="14" height="11" rx="3" stroke={sub} strokeWidth="1.2" fill={surf} />
+          <rect x="45" y="13" width="14" height="14" rx="3" stroke={ok} strokeWidth="1.3" fill={surf} />
+          <path d="M19 20 H25 M39 12 L45 18 M39 27 L45 22" stroke={acc} strokeWidth="1.2" />
+        </svg>
+      );
+    case 'ai-hitl-approval':
+    case 'ai-rag-sources':
+    case 'ai-prompt-diff':
+    case 'ai-realtime-call':
+    case 'ai-model-compare':
+    case 'dev-env-vars-panel':
+    case 'dev-api-playground':
+    case 'dev-code-diff':
+    case 'dev-deployment-list':
+    case 'edu-quiz-card':
+    case 'edu-flashcard':
+    case 'crm-deal-card':
+    case 'hr-candidate-card':
+    case 'hr-attendance-widget':
+      return (
+        <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="52" height="28" rx="4" stroke={acc} strokeWidth="1.3" fill={surf} />
+          <circle cx="15" cy="14" r="3" fill={acc} />
+          <rect x="21" y="12.5" width="22" height="3" rx="1" fill={fg} />
+          <rect x="12" y="21" width="18" height="8" rx="2" fill={line} fillOpacity="0.6" />
+          <rect x="34" y="21" width="18" height="8" rx="2" fill={acc} fillOpacity="0.85" />
+        </svg>
+      );
     default:
       break;
   }

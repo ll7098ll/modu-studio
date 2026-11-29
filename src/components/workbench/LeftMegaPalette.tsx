@@ -53,6 +53,8 @@ export function LeftMegaPalette() {
   const [scope, setScope] = useState<CatalogScope>('shadcn');
   const [shadcnGroup, setShadcnGroup] = useState<ShadcnMicroGroup>('all');
   const [query, setQuery] = useState('');
+  const [tplSearch, setTplSearch] = useState('');
+  const [tplVisibleCount, setTplVisibleCount] = useState(30);
   const [selectedSuperGroup, setSelectedSuperGroup] = useState<CatalogSuperGroup | 'all'>('all');
   const [selectedCategory, setSelectedCategory] = useState<CatalogCategory | 'all'>('all');
   const [screensExpanded, setScreensExpanded] = useState(true);
@@ -413,26 +415,32 @@ export function LeftMegaPalette() {
                 </div>
 
                 {/* Scope Segmented Switch: shadcn/ui Primitives | Sections | All */}
-                <div className="grid grid-cols-3 gap-0.5 rounded-[6px] bg-[var(--studio-surface-subtle)] p-0.5 text-[10px] font-semibold">
+                <div className="flex items-center gap-0.5 rounded-[6px] bg-[var(--studio-surface-subtle)] p-0.5 text-[10px] font-semibold">
                   {(
                     [
-                      ['shadcn', 'shadcn/ui', SHADCN_PRIMITIVE_CATALOG.length],
-                      ['sections', '섹션·도메인', SECTION_AND_DOMAIN_CATALOG.length],
-                      ['all', '전체', ALL_CATALOG_ITEMS.length],
+                      ['shadcn', 'shadcn', 'shadcn/ui 기본 요소', SHADCN_PRIMITIVE_CATALOG.length],
+                      [
+                        'sections',
+                        '섹션',
+                        '섹션 · 도메인 모듈',
+                        SECTION_AND_DOMAIN_CATALOG.length,
+                      ],
+                      ['all', '전체', '전체 컴포넌트', ALL_CATALOG_ITEMS.length],
                     ] as const
-                  ).map(([id, label, count]) => (
+                  ).map(([id, label, fullTitle, count]) => (
                     <button
                       key={id}
                       type="button"
+                      title={fullTitle}
                       onClick={() => setScope(id)}
-                      className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-[5px] py-1 transition ${
+                      className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 py-1 transition ${
                         scope === id
                           ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)] shadow-2xs'
                           : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text-secondary)]'
                       }`}
                     >
                       <span>{label}</span>
-                      <span className="font-mono text-[9px] opacity-70">{count}</span>
+                      <span className="shrink-0 font-mono text-[9px] opacity-70">{count}</span>
                     </button>
                   ))}
                 </div>
@@ -692,32 +700,81 @@ export function LeftMegaPalette() {
 
           {/* SUB-TAB 3: Starter Templates */}
           {assetsSubTab === 'templates' && (
-            <div className="flex-1 space-y-2 overflow-y-auto p-2.5">
-              {STARTER_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => {
-                    useStudioStore.getState().loadTemplate(tpl.id);
-                    useCanvasSessionStore.getState().selectOnly(null);
-                    toast.success(`"${tpl.koName}" 스타터 템플릿을 불러왔습니다.`);
-                  }}
-                  className="flex w-full flex-col gap-1 rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-3 text-left transition hover:border-[var(--studio-accent)]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--studio-text)]">
-                      <LayoutTemplate className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
-                      {tpl.koName}
-                    </span>
-                    <span className="rounded bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--studio-accent)]">
-                      {tpl.badge}
-                    </span>
-                  </div>
-                  <p className="text-[11px] leading-snug text-[var(--studio-text-muted)]">
-                    {tpl.description}
-                  </p>
-                </button>
-              ))}
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="border-b border-[var(--studio-border)] p-2">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--studio-text-muted)]" />
+                  <input
+                    value={tplSearch}
+                    onChange={(e) => {
+                      setTplSearch(e.target.value);
+                      setTplVisibleCount(30);
+                    }}
+                    placeholder={`템플릿 ${STARTER_TEMPLATES.length}종 검색...`}
+                    className="h-7 w-full rounded-[6px] border border-transparent bg-[var(--studio-elevated)] pr-6 pl-8 text-[11.5px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
+                  />
+                  {tplSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setTplSearch('')}
+                      aria-label="검색어 지우기"
+                      className="absolute top-1.5 right-1.5 rounded p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="flex-1 space-y-2 overflow-y-auto p-2.5">
+                {(() => {
+                  const q = tplSearch.trim().toLowerCase();
+                  const list = q
+                    ? STARTER_TEMPLATES.filter((t) =>
+                        `${t.koName} ${t.name} ${t.description} ${t.badge} ${(t.tags ?? []).join(' ')}`
+                          .toLowerCase()
+                          .includes(q),
+                      )
+                    : STARTER_TEMPLATES;
+                  return (
+                    <>
+                      {list.slice(0, tplVisibleCount).map((tpl) => (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          onClick={() => {
+                            useStudioStore.getState().loadTemplate(tpl.id);
+                            useCanvasSessionStore.getState().selectOnly(null);
+                            toast.success(`"${tpl.koName}" 스타터 템플릿을 불러왔습니다.`);
+                          }}
+                          className="flex w-full flex-col gap-1 rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2.5 text-left transition hover:border-[var(--studio-accent)]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-[var(--studio-text)]">
+                              <LayoutTemplate className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
+                              <span className="truncate">{tpl.koName}</span>
+                            </span>
+                            <span className="shrink-0 rounded bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--studio-accent)]">
+                              {tpl.badge}
+                            </span>
+                          </div>
+                          <p className="line-clamp-2 text-[10.5px] leading-snug text-[var(--studio-text-muted)]">
+                            {tpl.description}
+                          </p>
+                        </button>
+                      ))}
+                      {list.length > tplVisibleCount && (
+                        <button
+                          type="button"
+                          onClick={() => setTplVisibleCount((n) => n + 30)}
+                          className="w-full rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] py-1.5 text-[11px] font-semibold text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)]"
+                        >
+                          더 보기 ({list.length - tplVisibleCount}종 남음)
+                        </button>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
             </div>
           )}
         </div>

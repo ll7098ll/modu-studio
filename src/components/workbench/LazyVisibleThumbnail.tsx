@@ -13,22 +13,27 @@ interface LazyTemplateThumbnailProps {
   templateId: string;
   brandKit?: BrandKitConfig | null;
   aspect?: number;
+  fit?: 'width' | 'contain' | 'auto';
+  eager?: boolean;
   className?: string;
 }
 
 /**
- * IntersectionObserver-gated live template thumbnail so scrolling 76+ templates stays silky 60fps.
+ * IntersectionObserver-gated live template thumbnail so scrolling 160+ templates stays silky 60fps.
  */
 export const LazyTemplateThumbnail = memo(function LazyTemplateThumbnail({
   templateId,
   brandKit,
   aspect = 0.68,
+  fit,
+  eager = false,
   className = '',
 }: LazyTemplateThumbnailProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(eager);
 
   useEffect(() => {
+    if (visible) return;
     const el = hostRef.current;
     if (!el) return;
     if (typeof IntersectionObserver === 'undefined') {
@@ -42,11 +47,11 @@ export const LazyTemplateThumbnail = memo(function LazyTemplateThumbnail({
           io.disconnect();
         }
       },
-      { rootMargin: '160px' },
+      { rootMargin: '200px' },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [visible]);
 
   const preview = useMemo(
     () => (visible ? getTemplatePreviewProject(templateId, brandKit) : null),
@@ -65,7 +70,7 @@ export const LazyTemplateThumbnail = memo(function LazyTemplateThumbnail({
           artboard={entry}
           designSystem={preview.designSystem}
           aspect={aspect}
-          fit={entry.preset === 'mobile' ? 'contain' : 'width'}
+          fit={fit ?? (entry.preset === 'mobile' ? 'contain' : 'width')}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-[var(--studio-surface-subtle)]">

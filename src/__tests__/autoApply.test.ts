@@ -24,21 +24,24 @@ import {
   COLOR_HARMONY_MODES,
   generateHarmonyPalette,
 } from '@/engines/auto-apply/styleRemix';
+import { ALL_CATALOG_ITEMS, getCatalogItem } from '@/registry/catalog';
 import { SECTION_RECIPES } from '@/registry/sections/sectionRecipes';
 import { TEXT_PAIRINGS } from '@/registry/sections/textPairings';
 import { STARTER_TEMPLATES } from '@/registry/templates/starterTemplates';
 import { createDefaultDesignSystem, THEME_PRESETS } from '@/registry/themes/presets';
 
 describe('Auto-Apply & Canva-Style Composition Engines', () => {
-  it('provides 70+ starter templates, 60+ section recipes, 24 themes, and 15 industry packs', () => {
-    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(70);
-    expect(SECTION_RECIPES.length).toBeGreaterThanOrEqual(60);
+  it('provides 330+ components, 210+ starter templates, 160+ section recipes, 36 themes, and 28 industry packs', () => {
+    expect(ALL_CATALOG_ITEMS.length).toBeGreaterThanOrEqual(330);
+    expect(STARTER_TEMPLATES.length).toBeGreaterThanOrEqual(216);
+    expect(SECTION_RECIPES.length).toBeGreaterThanOrEqual(160);
     expect(TEXT_PAIRINGS.length).toBeGreaterThanOrEqual(10);
-    expect(THEME_PRESETS.length).toBeGreaterThanOrEqual(24);
-    expect(INDUSTRY_CONTENT_PACKS.length).toBe(15);
+    expect(THEME_PRESETS.length).toBeGreaterThanOrEqual(36);
+    expect(INDUSTRY_CONTENT_PACKS.length).toBeGreaterThanOrEqual(28);
   });
 
-  it('builds every starter template cleanly with valid artboards and nodes', () => {
+  it('builds every starter template cleanly with valid artboards, nodes, and registered catalog types', () => {
+    const missingTypes = new Set<string>();
     for (const tpl of STARTER_TEMPLATES) {
       const proj = tpl.build();
       expect(proj.activeArtboardId).toBeTruthy();
@@ -47,7 +50,15 @@ describe('Auto-Apply & Canva-Style Composition Engines', () => {
       if (tpl.id !== 'blank-sandbox') {
         expect(active.rootNodeIds.length).toBeGreaterThan(0);
       }
+      for (const ab of Object.values(proj.artboards)) {
+        for (const node of Object.values(ab.nodes)) {
+          if (!getCatalogItem(node.componentType)) {
+            missingTypes.add(`${tpl.id}:${node.componentType}`);
+          }
+        }
+      }
     }
+    expect([...missingTypes]).toEqual([]);
   });
 
   it('applies Brand Kit and Industry Content Pack while protecting manually edited props', () => {
@@ -198,5 +209,38 @@ describe('Auto-Apply & Canva-Style Composition Engines', () => {
     proj.screenFlows = [];
     const added = autoWireProjectFlows(proj);
     expect(added.length).toBeGreaterThan(0);
+  });
+
+  it('synthesizes 4 valid variants with registered catalog types across all 25 industries, tablet kiosk & docs TOC shells', () => {
+    const missingTypes = new Set<string>();
+    const probes: Array<{ prompt: string; device?: 'auto' | 'desktop' | 'tablet' | 'mobile' }> = [
+      ...INDUSTRY_CONTENT_PACKS.map((p) => ({
+        prompt: `${p.label} ${p.keywords[0] ?? ''} 서비스`,
+        device: 'auto' as const,
+      })),
+      { prompt: '성수 카페 무인 주문 키오스크 포스', device: 'tablet' },
+      { prompt: '개발자 API 문서 위키 가이드', device: 'desktop' },
+      { prompt: 'B2B 쇼핑몰 카탈로그 어드민 대시보드', device: 'desktop' },
+      { prompt: '바이브코딩 AI 앱 빌더 웹앱', device: 'desktop' },
+      { prompt: '슬랙 스타일 팀 채팅 협업 웹앱', device: 'desktop' },
+      { prompt: '노코드 폼 빌더 화이트보드 에디터 웹앱', device: 'desktop' },
+    ];
+
+    for (const probe of probes) {
+      const variants = synthesizeFourVariants(probe.prompt, { device: probe.device });
+      expect(variants).toHaveLength(4);
+      for (const v of variants) {
+        for (const ab of Object.values(v.project.artboards)) {
+          expect(ab.rootNodeIds.length).toBeGreaterThan(0);
+          for (const node of Object.values(ab.nodes)) {
+            if (!getCatalogItem(node.componentType)) {
+              missingTypes.add(`${probe.prompt}:${node.componentType}`);
+            }
+          }
+        }
+      }
+    }
+
+    expect([...missingTypes]).toEqual([]);
   });
 });

@@ -23,6 +23,8 @@ import {
   siteContainer,
 } from '@/components/layout/siteUi';
 import { SHORTCUT_GROUPS } from '@/constants/shortcuts';
+import { ALL_CATALOG_ITEMS } from '@/registry/catalog';
+import { THEME_PRESETS } from '@/registry/themes/presets';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 
 const SIX_STAGES = [
@@ -31,7 +33,7 @@ const SIX_STAGES = [
     title: '기획 · 60초 마법사',
     icon: Wand2,
     summary:
-      '앱 유형, 12종 디자인 시스템, 포함할 화면(로그인·대시보드·상세·결제·설정)을 고르면 멀티스크린 앱과 기본 플로우가 즉시 생성됩니다.',
+      `앱 유형, ${THEME_PRESETS.length}종 디자인 시스템, 포함할 화면(로그인·대시보드·상세·결제·설정)을 고르면 멀티스크린 앱과 기본 플로우가 즉시 생성됩니다.`,
   },
   {
     num: '02',
@@ -45,7 +47,7 @@ const SIX_STAGES = [
     title: '블록 조립 & 인라인 편집',
     icon: LayoutGrid,
     summary:
-      '262+종 블록을 끌어다 놓으면 호환 슬롯에 자석처럼 결합됩니다. 글자는 더블 클릭으로 바로 수정하고, −/+ 버튼으로 카드·컬럼 개수를 조절합니다.',
+      `${ALL_CATALOG_ITEMS.length}종 블록을 끌어다 놓으면 호환 슬롯에 자석처럼 결합됩니다. 글자는 더블 클릭으로 바로 수정하고, −/+ 버튼으로 카드·컬럼 개수를 조절합니다.`,
   },
   {
     num: '04',

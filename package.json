@@ -1,7 +1,7 @@
 {
   "name": "modu-studio",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "Modu — Effortless modular UI/UX design and multimodal AI spec studio",
   "scripts": {

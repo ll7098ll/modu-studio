@@ -171,12 +171,12 @@ export function LiveMiniStudioDemo() {
 
       {/* Main Split Stage: Real Modu Artboard + Live AI Spec / Code */}
       <div className="grid lg:grid-cols-[1.45fr_1fr]">
-        <div className="modu-canvas-grid relative border-b border-[var(--studio-border)] bg-[var(--studio-canvas)] bg-[length:20px_20px] p-4 sm:p-6 lg:border-r lg:border-b-0">
-          <div className="mb-2.5 flex items-center justify-between text-[11.5px] text-[var(--studio-text-muted)]">
-            <span className="font-medium text-[var(--studio-text-secondary)]">
+        <div className="modu-canvas-grid relative min-w-0 border-b border-[var(--studio-border)] bg-[var(--studio-canvas)] bg-[length:20px_20px] p-4 sm:p-6 lg:border-r lg:border-b-0">
+          <div className="mb-2.5 flex items-center justify-between gap-2 text-[11.5px] text-[var(--studio-text-muted)]">
+            <span className="truncate font-medium text-[var(--studio-text-secondary)]">
               {entryArtboard.name} · {activePreset.koName}
             </span>
-            <span className="font-mono">
+            <span className="shrink-0 font-mono">
               {entryArtboard.width}×{entryArtboard.height} · 블록 {compiledOutput.blockCount}개
             </span>
           </div>
@@ -193,7 +193,7 @@ export function LiveMiniStudioDemo() {
         </div>
 
         {/* Live Output Panel */}
-        <div className="flex min-h-[340px] flex-col bg-[var(--studio-surface)]">
+        <div className="flex min-h-[340px] min-w-0 flex-col bg-[var(--studio-surface)]">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--studio-border)] px-3.5 py-2.5">
             <div className={segmentGroup} role="tablist" aria-label="출력 형식">
               <button

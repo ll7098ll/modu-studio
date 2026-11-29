@@ -10,7 +10,6 @@ import {
   Mic,
   Paperclip,
   Send,
-  ShoppingBag,
   Sparkles,
   Terminal,
   Wrench,
@@ -18,6 +17,7 @@ import {
 import { type ReactNode, useState } from 'react';
 import type { SandboxNode } from '@/types/studio';
 import type { RendererContext } from './CoreFamilyRenderers';
+import { HeroVisualShowcase, ProductVisualThumb } from './VisualArtwork';
 
 const str = (node: SandboxNode, key: string, fb: string) =>
   typeof node.props[key] === 'string' ? (node.props[key] as string) : fb;
@@ -73,7 +73,8 @@ function ChartRenderer({ node, renderSlot }: RendererContext) {
         const [label, value, delta] = entry.split('|');
         return { label: label?.trim(), value: value?.trim(), delta: delta?.trim() };
       });
-      const colsCount = Math.max(1, Math.min(6, items.length));
+      const isNarrow = node.bounds.width <= 520;
+      const colsCount = isNarrow ? Math.min(2, items.length) : Math.max(1, Math.min(6, items.length));
       return (
         <div
           className="grid h-full w-full gap-2.5"
@@ -762,55 +763,63 @@ function AiRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
 
 function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
   const [annual, setAnnual] = useState(true);
+  const isNarrow = node.bounds.width <= 540;
 
   switch (node.componentType) {
     case 'mkt-hero-split': {
-      const isCentered = node.variant === 'centered';
+      const isCentered = node.variant === 'centered' || isNarrow;
+      const primaryLabel =
+        str(node, 'ctaPrimary', '') || str(node, 'primaryCta', '') || '무료로 시작하기';
+      const secondaryLabel =
+        str(node, 'ctaSecondary', '') || str(node, 'secondaryCta', '') || '자세히 보기';
+      const eyebrow = str(node, 'eyebrow', 'NEW RELEASE · 2026');
+      const visualKind = str(node, 'visualKind', 'dashboard');
       return (
         <div
-          className={`grid h-full w-full ${isCentered ? 'grid-cols-1 place-items-center text-center' : 'grid-cols-1 @md:grid-cols-12'} items-center gap-6 border p-6 @md:p-8`}
+          className={`grid h-full w-full ${isCentered ? 'grid-cols-1 place-items-center text-center' : 'grid-cols-12'} items-center gap-6 border p-6 @md:p-8`}
           style={cardStyle}
         >
-          <div className={`${isCentered ? 'max-w-xl' : '@md:col-span-7'} space-y-3`}>
+          <div className={`${isCentered ? 'max-w-xl' : 'col-span-7'} min-w-0 space-y-3`}>
             <span
               className="inline-block rounded-full border px-3 py-1 font-mono text-[10px] font-semibold"
               style={mutedStyle}
             >
-              {str(node, 'eyebrow', 'Visual Prompting Studio')}
+              {eyebrow}
             </span>
-            <h1 className="text-2xl @md:text-3xl font-extrabold leading-tight tracking-tight">
-              {str(node, 'headline', '시각적으로 설계하면 AI가 정확히 구현합니다')}
+            <h1 className="text-xl @md:text-3xl font-extrabold leading-tight tracking-tight">
+              {str(node, 'headline', '팀의 성장을 한눈에 설계하고 실행하세요')}
             </h1>
             <p
               className="text-xs @md:text-sm leading-relaxed"
               style={{ color: 'var(--bs-text-muted)' }}
             >
-              {str(node, 'subcopy', '')}
+              {str(
+                node,
+                'subcopy',
+                '복잡한 설정 없이 핵심 지표와 워크플로우를 하나의 공간에서 깔끔하게 관리합니다.',
+              )}
             </p>
             <div className={`flex flex-wrap gap-2.5 pt-2 ${isCentered ? 'justify-center' : ''}`}>
               <span className="rounded-md px-4 py-2 text-xs font-semibold" style={accentStyle}>
-                {str(node, 'primaryCta', '시작하기')}
+                {primaryLabel}
               </span>
               <span className="rounded-md border px-4 py-2 text-xs font-semibold" style={cardStyle}>
-                {str(node, 'secondaryCta', '데모 보기')}
+                {secondaryLabel}
               </span>
             </div>
           </div>
           {!isCentered && (
             <div
-              className="@md:col-span-5 h-full min-h-[160px] flex items-center justify-center rounded-xl border p-4"
+              className="col-span-5 h-full min-h-[180px] overflow-hidden rounded-xl border p-2.5"
               style={mutedStyle}
             >
               {renderSlot(
                 'visual',
-                <div className="w-full space-y-2">
-                  <div className="h-3 w-1/2 rounded" style={{ background: 'var(--bs-border)' }} />
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="h-20 rounded border" style={cardStyle} />
-                    <div className="h-20 rounded border" style={cardStyle} />
-                  </div>
-                  <div className="h-16 rounded border" style={cardStyle} />
-                </div>,
+                <HeroVisualShowcase
+                  kind={visualKind}
+                  eyebrow={eyebrow}
+                  metric={str(node, 'visualMetric', '+34.8%')}
+                />,
               )}
             </div>
           )}
@@ -818,66 +827,92 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
       );
     }
 
-    case 'mkt-logo-cloud':
+    case 'mkt-logo-cloud': {
+      const logos = str(node, 'logos', 'TOSS,KARROT,KRAFTON,NAVER CLOUD,MUSINSA')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
       return (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 px-4">
           <span className="text-[11px] font-medium" style={{ color: 'var(--bs-text-muted)' }}>
-            {str(node, 'caption', '신뢰하는 팀들')}
+            {str(node, 'caption', '신뢰하는 파트너와 고객사')}
           </span>
-          <div className="flex w-full flex-wrap items-center justify-around gap-4 font-mono text-sm font-bold opacity-55">
-            <span>VERCEL</span>
-            <span>LINEAR</span>
-            <span>STRIPE</span>
-            <span>FIGMA</span>
-            <span>NOTION</span>
+          <div className="flex w-full flex-wrap items-center justify-around gap-4 font-mono text-xs font-bold tracking-wider opacity-55">
+            {logos.map((logo) => (
+              <span key={logo}>{logo}</span>
+            ))}
           </div>
         </div>
       );
+    }
 
     case 'mkt-feature-bento': {
-      const cardCount = Math.max(2, Math.min(6, Math.round(Number(node.props.cardCount ?? 2))));
-      const bentoCards = [
+      const cardCount = Math.max(2, Math.min(6, Math.round(Number(node.props.cardCount ?? 3))));
+      const defaultCards = [
         [
-          '블록 위 블록 시맨틱 조합',
-          '드래그 시 호환 소켓이 자동 점등되며 필터·페이지네이션·오버레이를 한 번에 결합합니다.',
-        ],
-        ['Native SoM 캡처', '[B-01] 배지와 프롬프트 1:1 교차 참조로 AI 환각 차단.'],
-        [
-          '멀티 스크린 앱 플로우',
-          '피그마처럼 여러 화면을 연결하고 Play 모드에서 직접 눌러보며 검증합니다.',
+          '실시간 자동 동기화',
+          '웹과 모바일 어디서나 변경 사항이 즉시 반영되어 팀 전체가 같은 최신 정보를 봅니다.',
         ],
         [
-          '자동 디자인 검수',
-          'WCAG 명도 대비, 8px 그리드 정렬, 빈 상태 누락을 원클릭 자동 수정합니다.',
+          '맞춤형 워크플로우',
+          '반복 업무를 자동화 규칙으로 연결해 처리 속도를 3배 이상 끌어올립니다.',
         ],
         [
-          '실행 가능 React 코드',
-          'Tailwind v4 + shadcn/ui 기반의 깔끔한 TSX 스타터 코드를 즉시 추출합니다.',
+          '정교한 리포트 · 인사이트',
+          '핵심 성과 지표와 전환 추이를 별도 분석 도구 없이 한 화면에서 파악합니다.',
         ],
         [
-          '표준 DESIGN.md 연동',
-          '팀 전체의 컬러·타이포·모션 규칙을 단일 문서로 일관되게 동기화합니다.',
+          '엔터프라이즈 보안 표준',
+          '권한별 접근 제어와 감사 로그로 민감한 고객 데이터를 안전하게 보호합니다.',
+        ],
+        [
+          '원클릭 외부 연동',
+          '슬랙·캘린더·결제·CRM 등 자주 쓰는 도구를 1분 안에 연동할 수 있습니다.',
+        ],
+        [
+          '전담 고객 성공 지원',
+          '도입 컨설팅부터 팀 온보딩까지 전문 매니저가 빠르게 지원합니다.',
         ],
       ];
-      const visible = bentoCards.slice(0, cardCount);
-      const gridCols = cardCount <= 2 ? 3 : cardCount <= 4 ? 2 : 3;
+      const rawCards = str(node, 'cards', '');
+      const parsedCards = rawCards
+        ? rawCards
+            .split(';')
+            .map((entry) => {
+              const [t, d] = entry.split('|');
+              return [t?.trim() ?? '', d?.trim() ?? ''] as [string, string];
+            })
+            .filter(([t]) => Boolean(t))
+        : defaultCards;
+      const visible = (parsedCards.length >= 2 ? parsedCards : defaultCards).slice(0, cardCount);
+      const gridCols = isNarrow ? 1 : cardCount <= 2 ? 3 : cardCount <= 4 ? 2 : 3;
       return (
-        <div className="flex h-full w-full flex-col gap-4 border p-6" style={cardStyle}>
-          <h2 className="text-lg font-bold">{str(node, 'heading', '설계에서 구현까지 단 5분')}</h2>
+        <div className="flex h-full w-full flex-col gap-3.5 border p-5" style={cardStyle}>
+          <h2 className="text-base @md:text-lg font-bold">
+            {str(node, 'heading', '핵심 기능 한눈에 보기')}
+          </h2>
           <div
             className="grid flex-1 gap-3"
             style={{ gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))` }}
           >
             {visible.map(([title, desc], idx) => (
               <div
-                key={title}
-                className={`${cardCount === 2 && idx === 0 ? 'col-span-2' : ''} flex flex-col justify-between rounded-lg border p-4`}
+                key={`${title}-${idx}`}
+                className={`${!isNarrow && cardCount === 2 && idx === 0 ? 'col-span-2' : ''} flex flex-col justify-between rounded-lg border p-3.5`}
                 style={mutedStyle}
               >
-                <div className="text-sm font-bold" style={{ color: 'var(--bs-text)' }}>
-                  {title}
+                <div className="flex items-center gap-2">
+                  <span
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-[10px] font-bold"
+                    style={accentStyle}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <div className="truncate text-xs @md:text-sm font-bold" style={{ color: 'var(--bs-text)' }}>
+                    {title}
+                  </div>
                 </div>
-                <p className="text-xs">{desc}</p>
+                <p className="mt-2 line-clamp-3 text-[11.5px] leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -891,33 +926,55 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
         1,
         Math.min(4, Math.round(Number(node.props.tierCount ?? defaultTiers))),
       );
-      const tiers = [
+      const defaultTierPool: Array<[string, string, string[], boolean]> = [
         [
           'Starter',
-          annual ? '₩0' : '₩0',
-          ['260+ UI 컴포넌트', '로컬 IndexedDB 저장', '기본 PNG 캡처'],
+          '₩0',
+          ['기본 기능 무제한 이용', '월 1,000건 처리량 포함', '이메일 고객 지원'],
           false,
         ],
         [
-          'Pro Studio',
-          annual ? '₩24,000' : '₩29,000',
-          ['SoM + 스마트 슬라이싱', '멀티 스크린 앱 플로우', '실행 가능 TSX 코드 추출'],
+          'Pro',
+          annual ? '₩29,000' : '₩35,000',
+          ['팀 협업 · 무제한 프로젝트', '실시간 분석 리포트 제공', '우선 지원 및 자동화 연동'],
           true,
         ],
         [
           'Business',
-          annual ? '₩49,000' : '₩59,000',
-          ['팀 디자인 토큰 공유', '자동 품질 검수 리포트', '커스텀 Prefab 무제한'],
+          annual ? '₩69,000' : '₩84,000',
+          ['고급 권한 관리 · SSO', '전용 SLA 99.9% 보장', '전담 매니저 온보딩'],
           false,
         ],
         [
           'Enterprise',
-          annual ? '₩79,000' : '₩99,000',
-          ['로컬 MCP 직결 서버', '팀 DESIGN.md 동기화', '전용 보안 감사'],
+          '맞춤 견적',
+          ['전용 인프라 및 보안 감사', '커스텀 API · 사내 연동', '24/7 긴급 기술 지원'],
           false,
         ],
-      ] as const;
-      const shownTiers = tiers.slice(0, tierCount);
+      ];
+      const rawTiers = str(node, 'tiers', '');
+      const parsedTiers: Array<[string, string, string[], boolean]> = rawTiers
+        ? rawTiers
+            .split(';')
+            .map((entry, idx) => {
+              const [name, price, featStr] = entry.split('|');
+              const feats = (featStr ?? '')
+                .split(',')
+                .map((f) => f.trim())
+                .filter(Boolean);
+              return [
+                name?.trim() || `플랜 ${idx + 1}`,
+                price?.trim() || '₩29,000',
+                feats.length > 0 ? feats : ['핵심 서비스 전체 이용', '우선 예약 및 지원'],
+                idx === 1,
+              ] as [string, string, string[], boolean];
+            })
+            .filter(([name]) => Boolean(name))
+        : defaultTierPool;
+      const shownTiers = (parsedTiers.length > 0 ? parsedTiers : defaultTierPool).slice(
+        0,
+        tierCount,
+      );
       return (
         <div className="flex h-full w-full flex-col gap-3 border p-5" style={cardStyle}>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -933,7 +990,9 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
           </div>
           <div
             className="grid flex-1 gap-3"
-            style={{ gridTemplateColumns: `repeat(${shownTiers.length}, minmax(0, 1fr))` }}
+            style={{
+              gridTemplateColumns: `repeat(${isNarrow ? 1 : shownTiers.length}, minmax(0, 1fr))`,
+            }}
           >
             {shownTiers.map(([name, price, feats, featured]) => (
               <div
@@ -946,10 +1005,22 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
                 }}
               >
                 <div>
-                  <div className="text-xs font-bold">{name}</div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-bold">{name}</span>
+                    {featured && (
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[9px] font-bold"
+                        style={accentStyle}
+                      >
+                        인기
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-1 font-mono text-xl font-extrabold">
                     {price}
-                    <span className="text-[10px] font-normal"> /월</span>
+                    {price.startsWith('₩') && (
+                      <span className="text-[10px] font-normal"> /월</span>
+                    )}
                   </div>
                   <ul
                     className="mt-3 space-y-1.5 text-[11px]"
@@ -958,7 +1029,7 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
                     {feats.map((f) => (
                       <li key={f} className="flex items-center gap-1.5">
                         <Check className="h-3 w-3 shrink-0" style={{ color: 'var(--bs-accent)' }} />
-                        <span>{f}</span>
+                        <span className="truncate">{f}</span>
                       </li>
                     ))}
                   </ul>
@@ -979,24 +1050,24 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
     case 'mkt-comparison':
       return (
         <div className="flex h-full w-full flex-col overflow-hidden border p-4" style={cardStyle}>
-          <div className="mb-2 text-sm font-bold">{str(node, 'heading', '기능 비교 매트릭스')}</div>
+          <div className="mb-2 text-sm font-bold">{str(node, 'heading', '플랜별 상세 비교')}</div>
           <table className="w-full text-xs">
             <thead>
               <tr
                 className="border-b text-left"
                 style={{ borderColor: 'var(--bs-border)', color: 'var(--bs-text-muted)' }}
               >
-                <th className="py-1.5">기능</th>
+                <th className="py-1.5">제공 항목</th>
                 <th>Starter</th>
                 <th>Pro</th>
-                <th>Enterprise</th>
+                <th>Business</th>
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: 'var(--bs-border)' }}>
               {[
-                ['Set-of-Mark 캡처', 'O', 'O', 'O'],
-                ['스마트 슬라이싱', '-', 'O', 'O'],
-                ['Local MCP 연동', '-', '-', 'O'],
+                ['실시간 대시보드 · 리포트', '기본', '무제한', '무제한'],
+                ['팀 권한 · 워크플로우 자동화', '-', '포함', '고급 규칙'],
+                ['전담 기술 지원 · SLA', '-', '우선 응답', '99.9% 보장'],
               ].map(([f, a, b, c]) => (
                 <tr key={f}>
                   <td className="py-2 font-medium">{f}</td>
@@ -1014,28 +1085,43 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
 
     case 'mkt-testimonials': {
       const cardCount = Math.max(1, Math.min(4, Math.round(Number(node.props.cardCount ?? 3))));
-      const quotes = [
-        ['"AI에 말로 설명하던 2시간이 Modu 비주얼 조립 5분으로 줄었습니다."', '이민수 · CTO'],
+      const defaultQuotes = [
         [
-          '"SoM 번호 배지 덕분에 Claude가 레이아웃을 거의 100% 맞춥니다."',
-          '정유진 · Staff Designer',
+          '"도입 첫 달부터 팀의 반복 업무 시간이 절반 가까이 줄고 협업 속도가 눈에 띄게 빨라졌습니다."',
+          '이민수 · 프로덕트 총괄',
         ],
         [
-          '"DESIGN.md까지 동시에 뽑혀서 디자인 시스템 일관성이 유지됩니다."',
-          '한도윤 · Frontend Lead',
+          '"복잡한 교육 없이 첫날 바로 실무에 적용할 수 있을 만큼 직관적이고 안정적입니다."',
+          '정유진 · 운영 매니저',
         ],
         [
-          '"초보 기획자도 전문가 수준 화면 플로우와 코드를 바로 넘길 수 있어요."',
-          '박서연 · Product Manager',
+          '"실시간 지표와 고객 피드백을 한 화면에서 관리하면서 전환율이 28% 이상 개선됐습니다."',
+          '한도윤 · 그로스 리드',
+        ],
+        [
+          '"고객 지원 응답이 빠르고 업데이트가 꾸준해 믿고 장기 도입했습니다."',
+          '박서연 · 팀 리드',
         ],
       ];
-      const shown = quotes.slice(0, cardCount);
+      const rawQuotes = str(node, 'quotes', '');
+      const parsedQuotes = rawQuotes
+        ? rawQuotes
+            .split(';')
+            .map((entry) => {
+              const [q, who] = entry.split('|');
+              return [q?.trim() ?? '', who?.trim() ?? ''] as [string, string];
+            })
+            .filter(([q]) => Boolean(q))
+        : defaultQuotes;
+      const shown = (parsedQuotes.length > 0 ? parsedQuotes : defaultQuotes).slice(0, cardCount);
       return (
         <div className="flex h-full w-full flex-col gap-3 border p-5" style={cardStyle}>
-          <div className="text-sm font-bold">{str(node, 'heading', '고객 후기')}</div>
+          <div className="text-sm font-bold">{str(node, 'heading', '실제 고객 후기')}</div>
           <div
             className="grid flex-1 gap-3"
-            style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
+            style={{
+              gridTemplateColumns: `repeat(${isNarrow ? 1 : shown.length}, minmax(0, 1fr))`,
+            }}
           >
             {shown.map(([q, who]) => (
               <div
@@ -1043,8 +1129,10 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
                 className="flex flex-col justify-between rounded-lg border p-3.5 text-xs"
                 style={mutedStyle}
               >
-                <p style={{ color: 'var(--bs-text)' }}>{q}</p>
-                <span className="mt-2 font-semibold text-[11px]">{who}</span>
+                <p className="leading-relaxed" style={{ color: 'var(--bs-text)' }}>
+                  {q}
+                </p>
+                <span className="mt-2 text-[11px] font-semibold">{who}</span>
               </div>
             ))}
           </div>
@@ -1054,28 +1142,41 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
 
     case 'mkt-stats-banner': {
       const statCount = Math.max(2, Math.min(5, Math.round(Number(node.props.statCount ?? 3))));
-      const statsPool = [
-        ['262+', '조합 가능 컴포넌트'],
-        ['96%', '레이아웃 재현 정확도'],
-        ['5분', '평균 블루프린트 완성'],
-        ['12종', '큐레이션 디자인 시스템'],
-        ['WCAG AA', '자동 접근성 검수'],
+      const defaultStats = [
+        ['99.9%', '안정적 서비스 가동률'],
+        ['4.9 / 5', '실제 고객 만족도'],
+        ['3.2x', '평균 업무 처리 속도'],
+        ['12만+', '누적 활성 사용자'],
+        ['24시간', '실시간 고객 지원'],
       ];
-      const shown = statsPool.slice(0, statCount);
+      const rawStats = str(node, 'stats', '');
+      const parsedStats = rawStats
+        ? rawStats
+            .split(',')
+            .map((entry) => {
+              const [val, lbl] = entry.split('|');
+              return [val?.trim() ?? '', lbl?.trim() ?? ''] as [string, string];
+            })
+            .filter(([val]) => Boolean(val))
+        : defaultStats;
+      const shown = (parsedStats.length >= 2 ? parsedStats : defaultStats).slice(0, statCount);
       return (
         <div
           className="grid h-full w-full items-center divide-x border p-4 text-center"
-          style={{ ...cardStyle, gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
+          style={{
+            ...cardStyle,
+            gridTemplateColumns: `repeat(${isNarrow ? Math.min(2, shown.length) : shown.length}, minmax(0, 1fr))`,
+          }}
         >
           {shown.map(([val, lbl]) => (
             <div key={lbl} className="px-2">
               <div
-                className="font-mono text-2xl font-extrabold"
+                className="font-mono text-xl @md:text-2xl font-extrabold"
                 style={{ color: 'var(--bs-accent)' }}
               >
                 {val}
               </div>
-              <div className="text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
+              <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
                 {lbl}
               </div>
             </div>
@@ -1091,7 +1192,7 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
           style={node.variant === 'accent' ? accentStyle : cardStyle}
         >
           <h2 className="text-lg font-extrabold">{str(node, 'title', '지금 바로 시작해보세요')}</h2>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             {node.variant === 'waitlist' && (
               <span
                 className="rounded border px-3 py-1.5 text-xs"
@@ -1112,7 +1213,7 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
                   : accentStyle
               }
             >
-              {str(node, 'cta', '스튜디오 열기')}
+              {str(node, 'cta', '무료로 시작하기')}
             </span>
           </div>
         </div>
@@ -1126,15 +1227,15 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
         >
           <div className="grid grid-cols-2 @sm:grid-cols-4 gap-4">
             <div>
-              <div className="font-bold">{str(node, 'brand', 'Modu')}</div>
+              <div className="font-bold">{str(node, 'brand', 'Veloce')}</div>
               <p className="mt-1 text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
-                AI 시대의 정밀 UI/UX 설계 스튜디오
+                {str(node, 'tagline', '더 나은 일상을 만드는 디지털 서비스')}
               </p>
             </div>
             {[
-              ['제품', '기능,템플릿,요금제'],
-              ['리소스', '문서,DESIGN.md,블로그'],
-              ['회사', '소개,채용,문의'],
+              ['서비스', '소개,주요 기능,요금 안내'],
+              ['고객 지원', '도움말,자주 묻는 질문,공지사항'],
+              ['회사 정보', '브랜드 스토리,채용,제휴 문의'],
             ].map(([h, items]) => (
               <div key={h}>
                 <div className="font-semibold">{h}</div>
@@ -1153,7 +1254,7 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
             className="border-t pt-3 font-mono text-[10px]"
             style={{ borderColor: 'var(--bs-border)', color: 'var(--bs-text-muted)' }}
           >
-            {str(node, 'copyright', '© 2026 Modu Inc.')}
+            {str(node, 'copyright', '© 2026 All rights reserved.')}
           </div>
         </footer>
       );
@@ -1435,14 +1536,14 @@ function SaasRenderer({ node, renderSlot }: RendererContext) {
               className="flex items-center justify-between rounded border px-2.5 py-2"
               style={mutedStyle}
             >
-              <span>bs_live_••••••••8f2a</span>
+              <span>api_live_••••••••8f2a</span>
               <span>복사</span>
             </div>
             <div
               className="flex items-center justify-between rounded border px-2.5 py-2"
               style={mutedStyle}
             >
-              <span>bs_dev_••••••••1c9e</span>
+              <span>api_dev_••••••••1c9e</span>
               <span>복사</span>
             </div>
           </div>
@@ -1507,12 +1608,14 @@ function SaasRenderer({ node, renderSlot }: RendererContext) {
 }
 
 function CommerceRenderer({ node, renderSlot }: RendererContext) {
+  const isNarrow = node.bounds.width <= 480;
   switch (node.componentType) {
-    case 'commerce-product-card':
+    case 'commerce-product-card': {
+      const name = str(node, 'name', '아르크 데스크 램프');
       return (
         <div className="flex h-full w-full flex-col overflow-hidden border" style={cardStyle}>
-          <div className="relative flex flex-1 items-center justify-center" style={mutedStyle}>
-            <ShoppingBag className="h-8 w-8 opacity-35" />
+          <div className="relative flex flex-1 items-center justify-center overflow-hidden" style={mutedStyle}>
+            <ProductVisualThumb name={name} />
             {node.variant === 'discount' && (
               <span
                 className="absolute top-2 left-2 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold text-white"
@@ -1523,7 +1626,7 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
             )}
           </div>
           <div className="space-y-1 p-3">
-            <div className="truncate text-xs font-bold">{str(node, 'name', '상품명')}</div>
+            <div className="truncate text-xs font-bold">{name}</div>
             <div className="flex items-center justify-between">
               <span className="font-mono text-sm font-extrabold">
                 {str(node, 'price', '₩128,000')}
@@ -1535,19 +1638,20 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
           </div>
         </div>
       );
+    }
 
     case 'commerce-product-grid': {
       const itemCount = Math.max(2, Math.min(6, Math.round(Number(node.props.itemCount ?? 3))));
       const products = [
-        ['데스크 램프 Pro', '₩128,000'],
+        ['아르크 데스크 램프 Pro', '₩128,000'],
         ['기계식 키보드 75%', '₩189,000'],
-        ['모니터 라이트바', '₩79,000'],
+        ['스튜디오 무선 헤드폰', '₩249,000'],
+        ['시그니처 배리어 세럼', '₩54,000'],
+        ['모니터 라이트바 LED', '₩79,000'],
         ['알루미늄 노트북 스탠드', '₩64,000'],
-        ['노이즈캔슬링 헤드폰', '₩349,000'],
-        ['인체공학 버티컬 마우스', '₩92,000'],
       ];
       const shown = products.slice(0, itemCount);
-      const cols = itemCount <= 3 ? itemCount : itemCount === 4 ? 2 : 3;
+      const cols = isNarrow ? 2 : itemCount <= 3 ? itemCount : itemCount === 4 ? 2 : 3;
       return (
         <div className="flex h-full w-full flex-col gap-2.5 border p-3.5" style={cardStyle}>
           <div className="flex items-center justify-between">
@@ -1558,18 +1662,20 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
             className="grid flex-1 gap-2.5"
             style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
           >
-            {shown.map(([n, p]) => (
+            {shown.map(([n, p], idx) => (
               <div
                 key={n}
-                className="flex flex-col overflow-hidden rounded border"
+                className="flex flex-col overflow-hidden rounded-lg border"
                 style={{ borderColor: 'var(--bs-border)' }}
               >
-                <div className="flex flex-1 items-center justify-center" style={mutedStyle}>
-                  <ShoppingBag className="h-5 w-5 opacity-30" />
+                <div className="relative flex flex-1 items-center justify-center overflow-hidden" style={mutedStyle}>
+                  <ProductVisualThumb name={n} index={idx} />
                 </div>
                 <div className="p-2 text-xs">
                   <div className="truncate font-semibold">{n}</div>
-                  <div className="font-mono font-bold">{p}</div>
+                  <div className="font-mono font-bold" style={{ color: 'var(--bs-accent)' }}>
+                    {p}
+                  </div>
                 </div>
               </div>
             ))}
@@ -1744,7 +1850,7 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
           }}
         >
           <div className="flex items-center justify-between text-xs font-bold">
-            <span>MODU BLACK</span>
+            <span>{str(node, 'cardBrand', 'NOVA BLACK')}</span>
             <span className="h-5 w-7 rounded bg-amber-300/80" />
           </div>
           <div className="font-mono text-sm tracking-widest">

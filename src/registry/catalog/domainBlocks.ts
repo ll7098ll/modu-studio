@@ -745,7 +745,7 @@ export const DOMAIN_CATALOG_ITEMS: CatalogItem[] = [
       { id: 'waitlist', label: '이메일 입력형' },
     ],
     defaultVariant: 'accent',
-    defaultProps: { title: '지금 바로 첫 UI 블루프린트를 조립해보세요', cta: '스튜디오 열기' },
+    defaultProps: { title: '지금 바로 무료로 시작해 보세요', cta: '무료 시작' },
     inspectorFields: [{ key: 'title', label: 'CTA 문구', type: 'text' }],
     composability: { providesTags: ['ANY_CONTENT'], acceptsAttachments: true },
     rendererFamily: 'marketing',
@@ -766,7 +766,7 @@ export const DOMAIN_CATALOG_ITEMS: CatalogItem[] = [
       { id: 'minimal', label: '미니멀 단일 행' },
     ],
     defaultVariant: 'sitemap',
-    defaultProps: { brand: 'Modu Studio', copyright: '© 2026 Modu Inc.' },
+    defaultProps: { brand: 'Veloce', copyright: '© 2026 Veloce Inc. All rights reserved.' },
     composability: { providesTags: ['ANY_CONTENT'], acceptsAttachments: false },
     rendererFamily: 'marketing',
     semanticSummary: (n, l) =>
