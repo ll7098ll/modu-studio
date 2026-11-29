@@ -9,16 +9,13 @@ import {
   GUIDE_KINDS,
   type GuideKindId,
   type GuideStep,
+  guideCandidates,
+  guideStepIndexOf,
   inferGuideKind,
   loadGuideKind,
-  roleOfNode,
   saveGuideKind,
 } from '@/registry/easyLanguage';
-import {
-  SECTION_RECIPES,
-  type SectionCategoryId,
-  type SectionRecipe,
-} from '@/registry/sections/sectionRecipes';
+import type { SectionCategoryId, SectionRecipe } from '@/registry/sections/sectionRecipes';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 
@@ -52,12 +49,7 @@ export function GuidePanel({ onBrowseCategory }: GuidePanelProps) {
     const detected = artboard ? detectVisualSections(artboard) : [];
     const stepOfBand = detected.map((band) => {
       const nodes = band.nodeIds.map((id) => artboard?.nodes[id]).filter((n) => n !== undefined);
-      const primary = artboard?.nodes[band.primaryNodeId];
-      const role =
-        (primary ? roleOfNode(primary) : null) ??
-        nodes.map(roleOfNode).find((r) => r !== null) ??
-        null;
-      return role ? kind.steps.findIndex((s) => s.categories.includes(role)) : -1;
+      return guideStepIndexOf(kind, nodes, artboard?.nodes[band.primaryNodeId]);
     });
     return { bands: detected, bandStep: stepOfBand };
   }, [artboard, kind]);
@@ -71,11 +63,7 @@ export function GuidePanel({ onBrowseCategory }: GuidePanelProps) {
   const activeStepId = openStepId ?? (nextIdx >= 0 ? kind.steps[nextIdx].id : null);
 
   const candidatesFor = (step: GuideStep): SectionRecipe[] =>
-    SECTION_RECIPES.filter((r) => {
-      if (!step.categories.includes(r.category)) return false;
-      const dev = r.preferredDevice ?? 'both';
-      return dev === 'both' || dev === (isMobile ? 'mobile' : 'desktop');
-    }).slice(0, CANDIDATES_PER_STEP);
+    guideCandidates(step, isMobile ? 'mobile' : 'desktop', CANDIDATES_PER_STEP);
 
   /** Position that keeps the recommended order: right after the last earlier-or-same step. */
   const insertIndexFor = (stepIdx: number): number | undefined => {

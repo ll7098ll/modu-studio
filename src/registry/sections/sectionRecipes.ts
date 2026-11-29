@@ -5,6 +5,9 @@ import { EXPANSION_DOMAIN_APP_RECIPES } from './recipes/expansionDomainApps';
 import { EXPANSION_MARKETING_DATA_RECIPES } from './recipes/expansionMarketingData';
 import { EXPANSION_MOBILE_SYSTEM_RECIPES } from './recipes/expansionMobileSystem';
 import { EXPANSION_WEB_APP_RECIPES } from './recipes/expansionWebApps';
+import { LANDING_SECTION_RECIPES } from './recipes/landingSections';
+import { MOBILE_APP_SECTION_RECIPES } from './recipes/mobileAppSections';
+import { WORK_PATTERN_SECTION_RECIPES } from './recipes/workPatternSections';
 
 export type SectionCategoryId =
   | 'header'
@@ -2106,6 +2109,9 @@ export const SECTION_RECIPES: SectionRecipe[] = [
   ...EXPANSION_DOMAIN_APP_RECIPES,
   ...EXPANSION_MOBILE_SYSTEM_RECIPES,
   ...EXPANSION_WEB_APP_RECIPES,
+  ...LANDING_SECTION_RECIPES,
+  ...MOBILE_APP_SECTION_RECIPES,
+  ...WORK_PATTERN_SECTION_RECIPES,
 ];
 
 export function getSectionRecipe(id: string): SectionRecipe | undefined {

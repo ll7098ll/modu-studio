@@ -8,10 +8,13 @@ import { renderDomainFamily } from './DomainFamilyRenderers';
 import { EssentialFamilyRenderer } from './EssentialRenderers';
 import { renderExperienceFamily } from './ExperienceFamilyRenderers';
 import { IndustryFamilyRenderer } from './IndustryFamilyRenderers';
+import { LandingSectionRenderer } from './LandingSectionRenderers';
 import { LifestyleAndAgentRenderer } from './LifestyleAndAgentRenderers';
+import { MobileAppRenderer } from './MobileAppRenderers';
 import { ShadcnPrimitiveRenderer } from './ShadcnPrimitiveRenderers';
 import { ExpandedFamilyRenderer, renderTypographyFamily } from './TypographyAndExpandedRenderers';
 import { WebAppFamilyRenderer } from './WebAppFamilyRenderers';
+import { WorkPatternRenderer } from './WorkPatternRenderers';
 import { WorkplaceAndCommerceRenderer } from './WorkplaceAndCommerceRenderers';
 
 interface BlockRendererProps {
@@ -26,6 +29,15 @@ function InnerBlockSwitch(props: RendererContext) {
   const catalog = getCatalogItem(props.node.componentType);
   if (catalog?.rendererFamily === 'essential') {
     return <EssentialFamilyRenderer {...props} />;
+  }
+  if (catalog?.rendererFamily === 'work') {
+    return <WorkPatternRenderer {...props} />;
+  }
+  if (catalog?.rendererFamily === 'mobile') {
+    return <MobileAppRenderer {...props} />;
+  }
+  if (catalog?.rendererFamily === 'landing') {
+    return <LandingSectionRenderer {...props} />;
   }
   if (catalog?.rendererFamily === 'shadcn') {
     return <ShadcnPrimitiveRenderer {...props} />;

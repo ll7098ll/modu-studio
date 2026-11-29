@@ -261,7 +261,7 @@ export const ESSENTIAL_CATALOG_ITEMS: CatalogItem[] = [
   {
     type: 'btn-sticky-cta',
     name: 'Sticky Bottom CTA Bar',
-    koName: '하단 고정 버튼 (Sticky CTA)',
+    koName: '하단 고정 버튼 (Sticky Bar)',
     category: 'inputs',
     description: '화면을 내려도 맨 아래에 붙어 있는 구매·예약 버튼 줄 (휴대폰 화면에 잘 맞아요)',
     tags: ['sticky', 'bottom', 'cta', 'bar', 'buy', 'mobile', '하단고정', '구매', '예약', '버튼'],
