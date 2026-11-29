@@ -16,6 +16,7 @@ import { MULTI_SCREEN_FLOW_BLUEPRINTS } from '@/registry/templates/blueprints/mu
 import { WEB_APPS_CREATIVE_AND_AI_BLUEPRINTS } from '@/registry/templates/blueprints/webAppsCreativeAndAi';
 import { WEB_APPS_DEV_AND_UTILITY_BLUEPRINTS } from '@/registry/templates/blueprints/webAppsDevAndUtility';
 import { WEB_APPS_PRODUCTIVITY_BLUEPRINTS } from '@/registry/templates/blueprints/webAppsProductivity';
+import { getTemplateCopy, type TemplateCopy } from '@/registry/templates/copy';
 import { computeAutoCanvasPosition } from '@/registry/templates/multiScreenTemplates';
 import { createDefaultDesignSystem } from '@/registry/themes/presets';
 import type {
@@ -199,18 +200,71 @@ function snapNodeToGrid(node: SandboxNode, artboardWidth: number): void {
   node.bounds.height = Math.max(32, snap8(node.bounds.height));
 }
 
-function deriveTemplateBrandName(bp: DeclarativeTemplateBlueprint, fallbackBrand: string): string {
-  if (bp.brandName?.trim()) return bp.brandName.trim();
-  const koHead = bp.koName
-    .split(/[·(—-]/)[0]
-    .replace(
-      /(?:^|\s)(모바일|태블릿|키오스크|웹|랜딩|페이지|포털|대시보드|어드민|앱|플로우)(?=\s|$)/g,
-      ' ',
-    )
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (koHead.length >= 2 && koHead.length <= 14) return koHead;
-  return fallbackBrand;
+/** "1. 로그인" → "로그인" */
+function cleanScreenTitle(name: string): string {
+  return name.replace(/^\s*\d+\.\s*/, '').trim();
+}
+
+const HERO_TYPES = new Set(['mkt-hero-split', 'mkt-hero-centered']);
+
+/**
+ * Writes the template's own copy over the generic industry copy the brand kit applied:
+ * hero text on the entry screen, and a real page title per screen instead of the same
+ * "매출 및 성장 대시보드" on every page.
+ */
+function applyTemplateCopy(
+  boards: ArtboardDocument[],
+  screens: DeclarativeScreenSpec[],
+  brand: string,
+  copy: TemplateCopy | undefined,
+  includeHeroCopy: boolean,
+): void {
+  boards.forEach((ab, idx) => {
+    const spec = screens[idx];
+    const screenCopy = spec ? copy?.screens?.[spec.name] : undefined;
+    const title = screenCopy?.title?.trim() || cleanScreenTitle(spec?.name ?? ab.name);
+    const isEntry = idx === 0;
+    let heroDone = false;
+
+    for (const node of Object.values(ab.nodes)) {
+      const t = node.componentType;
+      if (t === 'nav-page-header') {
+        node.props.title = title;
+        node.props.breadcrumb = `${brand} / ${title}`;
+        if (screenCopy?.subtitle) node.props.subtitle = screenCopy.subtitle;
+        else if (!isEntry) node.props.subtitle = '';
+      } else if (t === 'nav-mobile-header') {
+        node.props.title = isEntry ? brand : title;
+      }
+
+      if (!includeHeroCopy || !copy) continue;
+      if (HERO_TYPES.has(t) && !heroDone && isEntry) {
+        heroDone = true;
+        node.props.headline = copy.headline;
+        node.props.subcopy = copy.subcopy;
+        node.props.subtitle = copy.subcopy;
+        if (copy.eyebrow) node.props.eyebrow = copy.eyebrow;
+        if (copy.ctaPrimary) {
+          node.props.primaryCta = copy.ctaPrimary;
+          node.props.ctaPrimary = copy.ctaPrimary;
+          node.props.cta = copy.ctaPrimary;
+        }
+        if (copy.ctaSecondary) {
+          node.props.secondaryCta = copy.ctaSecondary;
+          node.props.ctaSecondary = copy.ctaSecondary;
+        }
+      } else if (t === 'media-carousel' && isEntry) {
+        node.props.title = copy.headline;
+        node.props.subtitle = copy.subcopy;
+      } else if (t === 'mobile-onboarding-card') {
+        node.props.title = copy.headline;
+        node.props.subtitle = copy.subcopy;
+        if (copy.ctaPrimary) node.props.cta = copy.ctaPrimary;
+      } else if (t === 'nav-top-bar' && copy.ctaPrimary) {
+        node.props.cta = copy.ctaPrimary;
+      }
+    }
+  });
 }
 
 export function buildArtboardFromSections(
@@ -733,7 +787,16 @@ export function buildProjectFromBlueprint(
 ): StudioProject {
   const builtBoards: ArtboardDocument[] = [];
   bp.screens.forEach((screen, idx) => {
-    const ab = buildArtboardFromSections(screen, builtBoards, idx === 0);
+    // Desktop admin screens read as real back-offices with a workspace sidebar
+    const wantsSidebar =
+      bp.category === 'dashboard' &&
+      screen.preset === 'desktop' &&
+      !screen.layoutShell &&
+      screen.sectionIds.includes('sec-page-header-actions');
+    const resolvedScreen: DeclarativeScreenSpec = wantsSidebar
+      ? { ...screen, layoutShell: 'sidebar-left' }
+      : screen;
+    const ab = buildArtboardFromSections(resolvedScreen, builtBoards, idx === 0);
     builtBoards.push(ab);
   });
 
@@ -744,12 +807,18 @@ export function buildProjectFromBlueprint(
   const ds = createDefaultDesignSystem(bp.themePresetId);
   if (bp.surfaceArchetype) ds.surfaceArchetype = bp.surfaceArchetype;
 
-  const resolvedBrand = deriveTemplateBrandName(bp, pack.brandSample);
+  const copy = getTemplateCopy(bp.id);
+  const sameIndustry =
+    !brandKitOverride?.industryId || brandKitOverride.industryId === bp.industryId;
+  const resolvedBrand =
+    brandKitOverride?.brandName?.trim() || copy?.brand || bp.brandName?.trim() || pack.brandSample;
+  const resolvedTagline =
+    brandKitOverride?.tagline?.trim() || (sameIndustry ? copy?.tagline : undefined) || pack.tagline;
 
   const project: StudioProject = {
     schemaVersion: '2.0.0',
     id: `proj-${bp.id}-${nanoid(5)}`,
-    name: brandKitOverride?.brandName || bp.brandName || bp.koName,
+    name: brandKitOverride?.brandName || bp.koName,
     description: brandKitOverride?.tagline || bp.description,
     targetAudience: `${pack.label} 사용자`,
     techStack: 'react-tailwind-shadcn',
@@ -763,11 +832,13 @@ export function buildProjectFromBlueprint(
 
   const brandKit: BrandKitConfig = {
     ...createDefaultBrandKit(bp.industryId),
-    brandName: resolvedBrand,
-    tagline: bp.description,
-    accentColor: ds.palette.accent,
-    darkMode: ds.palette.background.startsWith('#0') || ds.palette.background.startsWith('#1'),
     ...brandKitOverride,
+    brandName: resolvedBrand,
+    tagline: resolvedTagline,
+    accentColor: brandKitOverride?.accentColor ?? ds.palette.accent,
+    darkMode:
+      brandKitOverride?.darkMode ??
+      (ds.palette.background.startsWith('#0') || ds.palette.background.startsWith('#1')),
   };
 
   applyBrandKitToProject(project, brandKit, {
@@ -776,33 +847,25 @@ export function buildProjectFromBlueprint(
     updateMeta: Boolean(brandKitOverride?.brandName),
   });
 
-  // Differentiate each blueprint's hero headline & visual kind when not overridden by custom Brand Kit
-  if (!brandKitOverride?.brandName) {
-    const entryAb = builtBoards[0];
-    if (entryAb) {
-      const wantsMobileHero =
-        bp.id.includes('mobile-app') || bp.id.includes('app-launch') || bp.id.includes('app-qr');
-      const wantsEditorialHero =
-        bp.themePresetId === 'editorial-paper' ||
-        bp.themePresetId === 'swiss-grid' ||
-        bp.themePresetId === 'noir-editorial' ||
-        bp.themePresetId === 'wedding-ivory' ||
-        bp.id.includes('editorial') ||
-        bp.id.includes('brand-story');
-      for (const node of Object.values(entryAb.nodes)) {
-        if (node.componentType === 'mkt-hero-split' || node.componentType === 'mkt-hero-centered') {
-          if (bp.koName && !bp.koName.startsWith('SaaS 벤토')) {
-            const cleanHeadline = bp.koName.replace(/\s*\([^)]*\)/g, '').trim();
-            if (cleanHeadline.length >= 6) {
-              node.props.headline = cleanHeadline;
-            }
-          }
-          if (node.componentType === 'mkt-hero-split') {
-            if (wantsMobileHero) node.props.visualKind = 'mobile-app';
-            else if (wantsEditorialHero) node.props.visualKind = 'editorial';
-          }
-          break;
-        }
+  applyTemplateCopy(builtBoards, bp.screens, resolvedBrand, copy, sameIndustry);
+
+  // Pick a hero illustration that matches the template's mood
+  const entryAb = builtBoards[0];
+  if (entryAb) {
+    const wantsMobileHero =
+      bp.id.includes('mobile-app') || bp.id.includes('app-launch') || bp.id.includes('app-qr');
+    const wantsEditorialHero =
+      bp.themePresetId === 'editorial-paper' ||
+      bp.themePresetId === 'swiss-grid' ||
+      bp.themePresetId === 'noir-editorial' ||
+      bp.themePresetId === 'wedding-ivory' ||
+      bp.id.includes('editorial') ||
+      bp.id.includes('brand-story');
+    for (const node of Object.values(entryAb.nodes)) {
+      if (node.componentType === 'mkt-hero-split') {
+        if (wantsMobileHero) node.props.visualKind = 'mobile-app';
+        else if (wantsEditorialHero) node.props.visualKind = 'editorial';
+        break;
       }
     }
   }

@@ -2,6 +2,11 @@ import { wcagContrast } from 'culori';
 import { describe, expect, it } from 'vitest';
 import { computeDesignAuditReport } from '@/engines/ux-lint/autoFixer';
 import { SECTION_RECIPES } from '@/registry/sections/sectionRecipes';
+import {
+  buildProjectFromBlueprint,
+  DECLARATIVE_TEMPLATE_BLUEPRINTS,
+} from '@/registry/templates/composeTemplate';
+import { getTemplateCopy } from '@/registry/templates/copy';
 import { STARTER_TEMPLATES } from '@/registry/templates/starterTemplates';
 import { THEME_PRESETS } from '@/registry/themes/presets';
 import type { SandboxNode } from '@/types/studio';
@@ -178,6 +183,47 @@ describe('Template & Theme Quality Gate (All 216 Templates, 160 Recipes, 36 Them
       }
     }
     expect(leaks).toEqual([]);
+  });
+
+  it('ensures every declarative template ships its own brand + copy and never renders catalogue metadata', () => {
+    const missingCopy = DECLARATIVE_TEMPLATE_BLUEPRINTS.filter((bp) => !getTemplateCopy(bp.id)).map(
+      (bp) => bp.id,
+    );
+    expect(missingCopy).toEqual([]);
+
+    const brands = DECLARATIVE_TEMPLATE_BLUEPRINTS.map((bp) => getTemplateCopy(bp.id)?.brand);
+    const dupBrands = brands.filter((b, i) => b && brands.indexOf(b) !== i);
+    expect(dupBrands).toEqual([]);
+
+    const leaks: string[] = [];
+    for (const bp of DECLARATIVE_TEMPLATE_BLUEPRINTS) {
+      const proj = buildProjectFromBlueprint(bp);
+      for (const ab of Object.values(proj.artboards)) {
+        for (const node of Object.values(ab.nodes)) {
+          for (const [key, value] of Object.entries(node.props)) {
+            if (typeof value !== 'string') continue;
+            if (value === bp.koName || value.includes(bp.description)) {
+              leaks.push(`${bp.id}/${ab.name}/${node.componentType}.${key}`);
+            }
+          }
+        }
+      }
+    }
+    expect(leaks).toEqual([]);
+  });
+
+  it('keeps copy that a section recipe wrote on purpose when the brand kit is applied', () => {
+    const bp = DECLARATIVE_TEMPLATE_BLUEPRINTS.find((b) =>
+      b.screens.some((s) => s.sectionIds.includes('sec-contact-form')),
+    );
+    expect(bp).toBeDefined();
+    if (!bp) return;
+    const proj = buildProjectFromBlueprint(bp);
+    const labels = Object.values(proj.artboards)
+      .flatMap((ab) => Object.values(ab.nodes))
+      .filter((n) => n.componentType === 'btn-primary')
+      .map((n) => n.props.label);
+    expect(labels).toContain('문의 내용 보내기');
   });
 
   it('ensures all 160 section recipes produce zero overlaps and zero overflows across desktop, multi-col, and mobile widths', () => {

@@ -34,7 +34,8 @@ import {
 import { type ReactNode, useState } from 'react';
 import type { SandboxNode } from '@/types/studio';
 import type { RendererContext } from './CoreFamilyRenderers';
-import { FoodVisualThumb, StayVisualThumb } from './VisualArtwork';
+import { isPartHidden } from '../parts';
+import { EditorialMediaArt, FoodVisualThumb, StayVisualThumb } from './VisualArtwork';
 
 const str = (node: SandboxNode, key: string, fb: string) =>
   typeof node.props[key] === 'string' ? (node.props[key] as string) : fb;
@@ -488,7 +489,10 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
         >
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
             <div className="flex items-center gap-1.5">
-              <span className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold" style={accentStyle}>
+              <span
+                className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold"
+                style={accentStyle}
+              >
                 {node.variant === 'spicy' ? '매콤' : '인기'}
               </span>
               <span className="truncate text-xs font-bold">{menuName}</span>
@@ -524,11 +528,17 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
               <div className="truncate text-base font-extrabold">
                 {str(node, 'storeName', '소월 로스터리')}
               </div>
-              <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
+              <div
+                className="mt-0.5 truncate text-[11px]"
+                style={{ color: 'var(--bs-text-muted)' }}
+              >
                 {str(node, 'meta', '★ 4.9 (1,240) · 픽업 10분 · 오늘 21:00까지 영업')}
               </div>
             </div>
-            <span className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold" style={accentStyle}>
+            <span
+              className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold"
+              style={accentStyle}
+            >
               영업중
             </span>
           </div>
@@ -923,19 +933,24 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
     case 'edu-progress-banner':
       return (
         <div
-          className="flex h-full w-full items-center justify-between gap-4 border p-3.5"
+          className={`flex h-full w-full justify-between gap-3 border p-3.5 ${
+            node.bounds.width <= 480 ? 'flex-col items-start' : 'items-center gap-4'
+          }`}
           style={cardStyle}
         >
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-1.5 text-sm font-extrabold">
-              <Flame className="h-4 w-4" style={{ color: 'var(--bs-warning)' }} />
-              <span>{str(node, 'streak', '14일 연속 학습 중!')}</span>
+              <Flame className="h-4 w-4 shrink-0" style={{ color: 'var(--bs-warning)' }} />
+              <span className="whitespace-nowrap">{str(node, 'streak', '14일 연속 학습 중!')}</span>
             </div>
-            <div className="font-mono text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
+            <div
+              className="whitespace-nowrap font-mono text-[11px]"
+              style={{ color: 'var(--bs-text-muted)' }}
+            >
               {str(node, 'xp', '2,450 XP · Lv.12')}
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             {['월', '화', '수', '목', '금', '토', '일'].map((d, i) => (
               <div
                 key={d}
@@ -1575,26 +1590,33 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
           className="flex h-full w-full flex-col items-center justify-center gap-3 border px-8 py-6 text-center"
           style={cardStyle}
         >
-          <span
-            className="rounded-full border px-3 py-1 font-mono text-[10px] font-bold"
-            style={{ ...mutedStyle, color: 'var(--bs-accent)' }}
-          >
-            {str(node, 'eyebrow', 'NEW RELEASE · 2026')}
-          </span>
+          {!isPartHidden(node, 'eyebrow') && (
+            <span
+              className="rounded-full border px-3 py-1 font-mono text-[10px] font-bold"
+              style={{ ...mutedStyle, color: 'var(--bs-accent)' }}
+            >
+              {str(node, 'eyebrow', 'NEW RELEASE · 2026')}
+            </span>
+          )}
           <h1 className="max-w-2xl text-2xl @[640px]:text-3xl font-extrabold leading-tight tracking-tight">
             {str(node, 'headline', '복잡한 과정 없이 핵심 경험을 하나로 완성하세요')}
           </h1>
-          <p className="max-w-xl text-xs leading-relaxed" style={{ color: 'var(--bs-text-muted)' }}>
-            {str(
-              node,
-              'subtitle',
-              str(
+          {!isPartHidden(node, 'subcopy') && (
+            <p
+              className="max-w-xl text-xs leading-relaxed"
+              style={{ color: 'var(--bs-text-muted)' }}
+            >
+              {str(
                 node,
-                'subcopy',
-                '직관적인 인터페이스와 실시간 자동화로 더 나은 디지털 경험을 제공합니다.',
-              ),
-            )}
-          </p>
+                'subtitle',
+                str(
+                  node,
+                  'subcopy',
+                  '직관적인 인터페이스와 실시간 자동화로 더 나은 디지털 경험을 제공합니다.',
+                ),
+              )}
+            </p>
+          )}
           <div className="mt-1 flex items-center gap-2.5">
             <span
               className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold"
@@ -1603,28 +1625,51 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
               {str(node, 'primaryCta', str(node, 'ctaPrimary', '무료로 시작하기'))}{' '}
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
-            <span
-              className="rounded border px-4 py-2 text-xs font-semibold"
-              style={{ borderColor: 'var(--bs-border)' }}
-            >
-              {str(node, 'secondaryCta', str(node, 'ctaSecondary', '라이브 데모 보기'))}
-            </span>
+            {!isPartHidden(node, 'ctaSecondary') && (
+              <span
+                className="rounded border px-4 py-2 text-xs font-semibold"
+                style={{ borderColor: 'var(--bs-border)' }}
+              >
+                {str(node, 'secondaryCta', str(node, 'ctaSecondary', '라이브 데모 보기'))}
+              </span>
+            )}
           </div>
         </div>
       );
 
     case 'mkt-bento-editorial': {
       const cardCount = Math.max(1, Math.min(4, Math.round(Number(node.props.cardCount ?? 3))));
-      const posts = [
-        { tag: 'BRAND STORY', title: '브랜드 아이덴티티를 완성하는 공간과 디테일', read: '5분 읽기' },
-        { tag: 'INSIGHT', title: '고객 경험을 바꾸는 2026 디지털 트렌드 리포트', read: '7분 읽기' },
-        { tag: 'CASE STUDY', title: '데이터로 증명한 서비스 전환율 34% 개선기', read: '4분 읽기' },
-        {
-          tag: 'CULTURE',
-          title: '최고의 프로덕트 팀이 협업하고 의사결정하는 법',
-          read: '6분 읽기',
-        },
-      ].slice(0, cardCount);
+      const customPosts = str(node, 'posts', '')
+        .split(';')
+        .map((entry) => entry.split('|').map((s) => s.trim()))
+        .filter((p) => p.length >= 2 && p[1])
+        .map(([tag, title, read]) => ({ tag, title, read: read ?? '' }));
+      const posts = (
+        customPosts.length > 0
+          ? customPosts
+          : [
+              {
+                tag: 'BRAND STORY',
+                title: '브랜드 아이덴티티를 완성하는 공간과 디테일',
+                read: '5분 읽기',
+              },
+              {
+                tag: 'INSIGHT',
+                title: '고객 경험을 바꾸는 2026 디지털 트렌드 리포트',
+                read: '7분 읽기',
+              },
+              {
+                tag: 'CASE STUDY',
+                title: '데이터로 증명한 서비스 전환율 34% 개선기',
+                read: '4분 읽기',
+              },
+              {
+                tag: 'CULTURE',
+                title: '최고의 프로덕트 팀이 협업하고 의사결정하는 법',
+                read: '6분 읽기',
+              },
+            ]
+      ).slice(0, cardCount);
       return (
         <div className="flex h-full w-full flex-col justify-between border p-4" style={cardStyle}>
           <div className="flex items-center justify-between">
@@ -1639,13 +1684,15 @@ export function IndustryFamilyRenderer({ node, isPlayMode }: RendererContext): R
             className="mt-3 grid flex-1 gap-3"
             style={{ gridTemplateColumns: `repeat(${posts.length}, minmax(0, 1fr))` }}
           >
-            {posts.map((p) => (
+            {posts.map((p, idx) => (
               <div
                 key={p.title}
-                className="flex flex-col justify-between rounded-lg border p-2.5"
+                className="flex flex-col justify-between overflow-hidden rounded-lg border p-2.5"
                 style={{ borderColor: 'var(--bs-border)' }}
               >
-                <div className="h-16 rounded" style={mutedStyle} />
+                <div className="min-h-16 flex-1 overflow-hidden rounded" style={mutedStyle}>
+                  <EditorialMediaArt seed={idx} />
+                </div>
                 <div className="mt-2 space-y-1">
                   <div
                     className="font-mono text-[9px] font-bold"

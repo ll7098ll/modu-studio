@@ -115,7 +115,10 @@ export function HeroVisualShowcase({
               >
                 SIGNATURE
               </span>
-              <span className="font-mono text-[9.5px] font-bold" style={{ color: 'var(--bs-warning)' }}>
+              <span
+                className="font-mono text-[9.5px] font-bold"
+                style={{ color: 'var(--bs-warning)' }}
+              >
                 ★ 4.94
               </span>
             </div>
@@ -127,11 +130,51 @@ export function HeroVisualShowcase({
                 </linearGradient>
               </defs>
               <circle cx="90" cy="58" r="44" fill="url(#modu-store-glow)" />
-              <rect x="64" y="28" width="52" height="62" rx="14" fill="var(--bs-accent)" opacity="0.88" />
-              <rect x="74" y="16" width="32" height="14" rx="4" fill="var(--bs-text)" opacity="0.8" />
-              <rect x="73" y="46" width="34" height="22" rx="4" fill="var(--bs-surface)" opacity="0.95" />
-              <line x1="80" y1="54" x2="100" y2="54" stroke="var(--bs-text)" strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="83" y1="61" x2="97" y2="61" stroke="var(--bs-text-muted)" strokeWidth="2" strokeLinecap="round" />
+              <rect
+                x="64"
+                y="28"
+                width="52"
+                height="62"
+                rx="14"
+                fill="var(--bs-accent)"
+                opacity="0.88"
+              />
+              <rect
+                x="74"
+                y="16"
+                width="32"
+                height="14"
+                rx="4"
+                fill="var(--bs-text)"
+                opacity="0.8"
+              />
+              <rect
+                x="73"
+                y="46"
+                width="34"
+                height="22"
+                rx="4"
+                fill="var(--bs-surface)"
+                opacity="0.95"
+              />
+              <line
+                x1="80"
+                y1="54"
+                x2="100"
+                y2="54"
+                stroke="var(--bs-text)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <line
+                x1="83"
+                y1="61"
+                x2="97"
+                y2="61"
+                stroke="var(--bs-text-muted)"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </svg>
             <div className="flex items-center justify-between text-[10px]">
               <span className="font-bold" style={{ color: 'var(--bs-text)' }}>
@@ -153,8 +196,14 @@ export function HeroVisualShowcase({
               <div className="font-mono text-lg font-black" style={{ color: 'var(--bs-accent)' }}>
                 92.4%
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--bs-surface-muted)' }}>
-                <div className="h-full w-[92%] rounded-full" style={{ background: 'var(--bs-accent)' }} />
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full"
+                style={{ background: 'var(--bs-surface-muted)' }}
+              >
+                <div
+                  className="h-full w-[92%] rounded-full"
+                  style={{ background: 'var(--bs-accent)' }}
+                />
               </div>
             </div>
             <div
@@ -167,7 +216,10 @@ export function HeroVisualShowcase({
               <div className="text-[11px] font-bold" style={{ color: 'var(--bs-text)' }}>
                 오후 4시 전 당일 발송
               </div>
-              <span className="font-mono text-[9.5px] font-bold" style={{ color: 'var(--bs-success)' }}>
+              <span
+                className="font-mono text-[9.5px] font-bold"
+                style={{ color: 'var(--bs-success)' }}
+              >
                 ● 무료배송 진행 중
               </span>
             </div>
@@ -204,16 +256,68 @@ export function HeroVisualShowcase({
           <svg viewBox="0 0 280 96" className="my-2 h-24 w-full rounded-lg" aria-hidden="true">
             <rect width="280" height="96" rx="10" fill="var(--bs-surface-muted)" />
             <circle cx="222" cy="28" r="26" fill="var(--bs-accent)" opacity="0.18" />
-            <path d="M0,74 Q70,48 140,66 T280,58 L280,96 L0,96 Z" fill="var(--bs-accent)" opacity="0.16" />
-            <rect x="20" y="22" width="110" height="54" rx="8" fill="var(--bs-surface)" stroke="var(--bs-border)" />
-            <rect x="30" y="34" width="62" height="7" rx="3.5" fill="var(--bs-text)" opacity="0.78" />
-            <rect x="30" y="47" width="84" height="5" rx="2.5" fill="var(--bs-text-muted)" opacity="0.45" />
+            <path
+              d="M0,74 Q70,48 140,66 T280,58 L280,96 L0,96 Z"
+              fill="var(--bs-accent)"
+              opacity="0.16"
+            />
+            <rect
+              x="20"
+              y="22"
+              width="110"
+              height="54"
+              rx="8"
+              fill="var(--bs-surface)"
+              stroke="var(--bs-border)"
+            />
+            <rect
+              x="30"
+              y="34"
+              width="62"
+              height="7"
+              rx="3.5"
+              fill="var(--bs-text)"
+              opacity="0.78"
+            />
+            <rect
+              x="30"
+              y="47"
+              width="84"
+              height="5"
+              rx="2.5"
+              fill="var(--bs-text-muted)"
+              opacity="0.45"
+            />
             <rect x="30" y="58" width="46" height="10" rx="5" fill="var(--bs-accent)" />
-            <rect x="148" y="34" width="112" height="42" rx="8" fill="var(--bs-surface)" stroke="var(--bs-border)" />
+            <rect
+              x="148"
+              y="34"
+              width="112"
+              height="42"
+              rx="8"
+              fill="var(--bs-surface)"
+              stroke="var(--bs-border)"
+            />
             <circle cx="168" cy="55" r="11" fill="var(--bs-accent)" opacity="0.22" />
             <circle cx="168" cy="55" r="5" fill="var(--bs-accent)" />
-            <rect x="186" y="46" width="60" height="6" rx="3" fill="var(--bs-text)" opacity="0.72" />
-            <rect x="186" y="57" width="44" height="5" rx="2.5" fill="var(--bs-text-muted)" opacity="0.45" />
+            <rect
+              x="186"
+              y="46"
+              width="60"
+              height="6"
+              rx="3"
+              fill="var(--bs-text)"
+              opacity="0.72"
+            />
+            <rect
+              x="186"
+              y="57"
+              width="44"
+              height="5"
+              rx="2.5"
+              fill="var(--bs-text-muted)"
+              opacity="0.45"
+            />
           </svg>
           <div className="grid grid-cols-4 gap-1.5 font-mono text-[10px] font-bold">
             {['11:00', '13:30', '15:00', '17:30'].map((slot, i) => (
@@ -222,8 +326,16 @@ export function HeroVisualShowcase({
                 className="rounded-md border py-1.5 text-center"
                 style={
                   i === 1
-                    ? { background: 'var(--bs-accent)', color: 'var(--bs-accent-fg)', borderColor: 'var(--bs-accent)' }
-                    : { background: 'var(--bs-surface-muted)', color: 'var(--bs-text)', borderColor: 'var(--bs-border)' }
+                    ? {
+                        background: 'var(--bs-accent)',
+                        color: 'var(--bs-accent-fg)',
+                        borderColor: 'var(--bs-accent)',
+                      }
+                    : {
+                        background: 'var(--bs-surface-muted)',
+                        color: 'var(--bs-text)',
+                        borderColor: 'var(--bs-border)',
+                      }
                 }
               >
                 {slot}
@@ -241,17 +353,38 @@ export function HeroVisualShowcase({
         className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border p-4"
         style={{ background: 'var(--bs-surface)', borderColor: 'var(--bs-border)' }}
       >
-        <div className="flex items-center justify-between font-mono text-[9.5px]" style={{ color: 'var(--bs-text-muted)' }}>
+        <div
+          className="flex items-center justify-between font-mono text-[9.5px]"
+          style={{ color: 'var(--bs-text-muted)' }}
+        >
           <span>ISSUE 04 · 2026</span>
           <span style={{ color: 'var(--bs-accent)' }}>SELECTED WORK</span>
         </div>
         <svg viewBox="0 0 260 130" className="my-1.5 h-32 w-full" aria-hidden="true">
           <rect x="0" y="0" width="260" height="130" rx="8" fill="var(--bs-surface-muted)" />
-          <path d="M22,120 L22,58 A54,54 0 0,1 130,58 L130,120 Z" fill="var(--bs-accent)" opacity="0.88" />
-          <circle cx="195" cy="52" r="34" fill="var(--bs-surface)" stroke="var(--bs-border)" strokeWidth="1.5" />
+          <path
+            d="M22,120 L22,58 A54,54 0 0,1 130,58 L130,120 Z"
+            fill="var(--bs-accent)"
+            opacity="0.88"
+          />
+          <circle
+            cx="195"
+            cy="52"
+            r="34"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+            strokeWidth="1.5"
+          />
           <circle cx="195" cy="52" r="14" fill="var(--bs-accent)" opacity="0.3" />
           <line x1="150" y1="104" x2="240" y2="104" stroke="var(--bs-text)" strokeWidth="2.5" />
-          <line x1="150" y1="114" x2="212" y2="114" stroke="var(--bs-text-muted)" strokeWidth="1.5" />
+          <line
+            x1="150"
+            y1="114"
+            x2="212"
+            y2="114"
+            stroke="var(--bs-text-muted)"
+            strokeWidth="1.5"
+          />
         </svg>
         <div className="flex items-center justify-between text-[10.5px]">
           <span className="font-bold" style={{ color: 'var(--bs-text)' }}>
@@ -287,9 +420,34 @@ export function HeroVisualShowcase({
             strokeWidth="2"
             strokeDasharray="4 3"
           />
-          <rect x="8" y="38" width="52" height="34" rx="8" fill="var(--bs-surface-muted)" stroke="var(--bs-border)" />
-          <rect x="132" y="12" width="64" height="32" rx="8" fill="var(--bs-accent)" opacity="0.16" stroke="var(--bs-accent)" />
-          <rect x="132" y="66" width="64" height="32" rx="8" fill="var(--bs-surface-muted)" stroke="var(--bs-border)" />
+          <rect
+            x="8"
+            y="38"
+            width="52"
+            height="34"
+            rx="8"
+            fill="var(--bs-surface-muted)"
+            stroke="var(--bs-border)"
+          />
+          <rect
+            x="132"
+            y="12"
+            width="64"
+            height="32"
+            rx="8"
+            fill="var(--bs-accent)"
+            opacity="0.16"
+            stroke="var(--bs-accent)"
+          />
+          <rect
+            x="132"
+            y="66"
+            width="64"
+            height="32"
+            rx="8"
+            fill="var(--bs-surface-muted)"
+            stroke="var(--bs-border)"
+          />
           <rect x="232" y="38" width="42" height="34" rx="8" fill="var(--bs-accent)" />
           <circle cx="253" cy="55" r="7" fill="var(--bs-accent-fg)" opacity="0.9" />
         </svg>
@@ -316,7 +474,10 @@ export function HeroVisualShowcase({
           <span className="text-[10.5px] font-bold" style={{ color: 'var(--bs-text)' }}>
             실시간 건강 모니터링
           </span>
-          <span className="rounded-full px-2 py-0.5 font-mono text-[9.5px] font-bold" style={{ background: 'var(--bs-surface-muted)', color: 'var(--bs-success)' }}>
+          <span
+            className="rounded-full px-2 py-0.5 font-mono text-[9.5px] font-bold"
+            style={{ background: 'var(--bs-surface-muted)', color: 'var(--bs-success)' }}
+          >
             정상 98점
           </span>
         </div>
@@ -366,7 +527,10 @@ export function HeroVisualShowcase({
           <span className="h-2 w-2 rounded-full bg-rose-400/80" />
           <span className="h-2 w-2 rounded-full bg-amber-400/80" />
           <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
-          <span className="ml-1 truncate font-mono text-[9.5px]" style={{ color: 'var(--bs-text-muted)' }}>
+          <span
+            className="ml-1 truncate font-mono text-[9.5px]"
+            style={{ color: 'var(--bs-text-muted)' }}
+          >
             {eyebrow.slice(0, 22)}
           </span>
         </div>
@@ -404,7 +568,12 @@ export function HeroVisualShowcase({
         className="flex-1 overflow-hidden rounded-lg border p-2"
         style={{ background: 'var(--bs-surface-muted)', borderColor: 'var(--bs-border)' }}
       >
-        <svg viewBox="0 0 280 78" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
+        <svg
+          viewBox="0 0 280 78"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+          aria-hidden="true"
+        >
           <line x1="0" y1="24" x2="280" y2="24" stroke="var(--bs-border)" strokeDasharray="3 3" />
           <line x1="0" y1="52" x2="280" y2="52" stroke="var(--bs-border)" strokeDasharray="3 3" />
           <path
@@ -437,16 +606,34 @@ export function ProductVisualThumb({
   index?: number;
 }): ReactNode {
   const n = name.toLowerCase();
-  const variant =
-    n.includes('램프') || n.includes('조명') || n.includes('라이트')
-      ? 'lamp'
-      : n.includes('키보드') || n.includes('스탠드') || n.includes('노트북')
-        ? 'desk'
-        : n.includes('헤드폰') || n.includes('오디오') || n.includes('이어')
-          ? 'audio'
-          : n.includes('세럼') || n.includes('크림') || n.includes('뷰티') || n.includes('앰플') || n.includes('립')
-            ? 'beauty'
-            : (['lamp', 'beauty', 'audio', 'desk'] as const)[(hashIndex(name) + index) % 4];
+  const has = (...words: string[]) => words.some((w) => n.includes(w));
+  const variant = has('램프', '조명', '라이트')
+    ? 'lamp'
+    : has('키보드', '스탠드', '노트북')
+      ? 'desk'
+      : has('헤드폰', '오디오', '이어')
+        ? 'audio'
+        : has('세럼', '크림', '뷰티', '앰플', '립', '틴트', '클렌징', '미스트', '선세럼', '향수')
+          ? 'beauty'
+          : has('코트', '니트', '셔츠', '자켓', '재킷', '원피스', '티셔츠', '후디', '팬츠')
+            ? 'apparel'
+            : has('백', '가방', '토트', '파우치', '지갑')
+              ? 'bag'
+              : has('부츠', '스니커', '로퍼', '슈즈', '구두')
+                ? 'shoe'
+                : has('원두', '드립', '커피', '머그', '라떼', '티 ')
+                  ? 'coffee'
+                  : has('디퓨저', '캔들', '와인', '오일', '보틀')
+                    ? 'bottle'
+                    : has('카드', '통장', '계좌')
+                      ? 'card'
+                      : has('티켓', '패스', '좌석', '석 ', 'r석', 's석')
+                        ? 'ticket'
+                        : has('전자책', '템플릿', '플래너', '노트', '가이드', '리포트', '책')
+                          ? 'book'
+                          : (['lamp', 'beauty', 'audio', 'desk', 'bag', 'bottle'] as const)[
+                              (hashIndex(name) + index) % 6
+                            ];
 
   return (
     <svg viewBox="0 0 180 120" className="h-full w-full" aria-hidden="true">
@@ -457,36 +644,357 @@ export function ProductVisualThumb({
       {variant === 'lamp' && (
         <g>
           <path d="M58,52 Q90,20 122,52 Z" fill="var(--bs-accent)" opacity="0.9" />
-          <line x1="90" y1="52" x2="90" y2="90" stroke="var(--bs-text)" strokeWidth="4" strokeLinecap="round" />
+          <line
+            x1="90"
+            y1="52"
+            x2="90"
+            y2="90"
+            stroke="var(--bs-text)"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
           <rect x="68" y="88" width="44" height="8" rx="4" fill="var(--bs-text)" opacity="0.82" />
           <polygon points="62,52 118,52 132,88 48,88" fill="var(--bs-accent)" opacity="0.12" />
         </g>
       )}
       {variant === 'beauty' && (
         <g>
-          <rect x="66" y="34" width="48" height="60" rx="12" fill="var(--bs-accent)" opacity="0.88" />
+          <rect
+            x="66"
+            y="34"
+            width="48"
+            height="60"
+            rx="12"
+            fill="var(--bs-accent)"
+            opacity="0.88"
+          />
           <rect x="78" y="20" width="24" height="16" rx="4" fill="var(--bs-text)" opacity="0.8" />
-          <rect x="75" y="50" width="30" height="24" rx="4" fill="var(--bs-surface)" opacity="0.95" />
-          <line x1="81" y1="59" x2="99" y2="59" stroke="var(--bs-text)" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="84" y1="66" x2="96" y2="66" stroke="var(--bs-text-muted)" strokeWidth="2" strokeLinecap="round" />
+          <rect
+            x="75"
+            y="50"
+            width="30"
+            height="24"
+            rx="4"
+            fill="var(--bs-surface)"
+            opacity="0.95"
+          />
+          <line
+            x1="81"
+            y1="59"
+            x2="99"
+            y2="59"
+            stroke="var(--bs-text)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <line
+            x1="84"
+            y1="66"
+            x2="96"
+            y2="66"
+            stroke="var(--bs-text-muted)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
         </g>
       )}
       {variant === 'audio' && (
         <g>
-          <path d="M54,66 A36,36 0 0,1 126,66" fill="none" stroke="var(--bs-text)" strokeWidth="6" strokeLinecap="round" opacity="0.85" />
+          <path
+            d="M54,66 A36,36 0 0,1 126,66"
+            fill="none"
+            stroke="var(--bs-text)"
+            strokeWidth="6"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
           <rect x="44" y="58" width="18" height="32" rx="8" fill="var(--bs-accent)" />
           <rect x="118" y="58" width="18" height="32" rx="8" fill="var(--bs-accent)" />
         </g>
       )}
       {variant === 'desk' && (
         <g>
-          <rect x="34" y="42" width="112" height="44" rx="8" fill="var(--bs-surface)" stroke="var(--bs-border)" strokeWidth="2" />
+          <rect
+            x="34"
+            y="42"
+            width="112"
+            height="44"
+            rx="8"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+            strokeWidth="2"
+          />
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <rect key={i} x={44 + i * 15} y={52} width="11" height="9" rx="2" fill="var(--bs-text)" opacity="0.28" />
+            <rect
+              key={i}
+              x={44 + i * 15}
+              y={52}
+              width="11"
+              height="9"
+              rx="2"
+              fill="var(--bs-text)"
+              opacity="0.28"
+            />
           ))}
           {[0, 1, 2, 3, 4].map((i) => (
-            <rect key={i} x={48 + i * 16} y={66} width="12" height="9" rx="2" fill={i === 4 ? 'var(--bs-accent)' : 'var(--bs-text)'} opacity={i === 4 ? 0.95 : 0.25} />
+            <rect
+              key={i}
+              x={48 + i * 16}
+              y={66}
+              width="12"
+              height="9"
+              rx="2"
+              fill={i === 4 ? 'var(--bs-accent)' : 'var(--bs-text)'}
+              opacity={i === 4 ? 0.95 : 0.25}
+            />
           ))}
+        </g>
+      )}
+      {variant === 'apparel' && (
+        <g>
+          <path
+            d="M70,22 L58,28 L36,44 L46,62 L58,56 L58,98 L122,98 L122,56 L134,62 L144,44 L122,28 L110,22 Q90,38 70,22 Z"
+            fill="var(--bs-accent)"
+            opacity="0.88"
+          />
+          <path
+            d="M70,22 Q90,38 110,22"
+            fill="none"
+            stroke="var(--bs-surface)"
+            strokeWidth="3"
+            opacity="0.8"
+          />
+          <line
+            x1="90"
+            y1="40"
+            x2="90"
+            y2="98"
+            stroke="var(--bs-surface)"
+            strokeWidth="2"
+            opacity="0.35"
+          />
+        </g>
+      )}
+      {variant === 'bag' && (
+        <g>
+          <path
+            d="M70,46 Q70,24 90,24 Q110,24 110,46"
+            fill="none"
+            stroke="var(--bs-text)"
+            strokeWidth="5"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+          <path d="M52,46 L128,46 L136,96 L44,96 Z" fill="var(--bs-accent)" opacity="0.88" />
+          <rect
+            x="82"
+            y="58"
+            width="16"
+            height="10"
+            rx="3"
+            fill="var(--bs-surface)"
+            opacity="0.9"
+          />
+        </g>
+      )}
+      {variant === 'shoe' && (
+        <g>
+          <path
+            d="M52,40 L78,40 L80,66 Q104,68 130,78 Q140,84 138,94 L50,94 Z"
+            fill="var(--bs-accent)"
+            opacity="0.88"
+          />
+          <rect x="48" y="92" width="92" height="7" rx="3.5" fill="var(--bs-text)" opacity="0.8" />
+          <line
+            x1="56"
+            y1="52"
+            x2="76"
+            y2="52"
+            stroke="var(--bs-surface)"
+            strokeWidth="2.5"
+            opacity="0.6"
+          />
+        </g>
+      )}
+      {variant === 'coffee' && (
+        <g>
+          <path d="M60,44 L120,44 L114,96 L66,96 Z" fill="var(--bs-accent)" opacity="0.88" />
+          <rect
+            x="70"
+            y="58"
+            width="40"
+            height="22"
+            rx="4"
+            fill="var(--bs-surface)"
+            opacity="0.92"
+          />
+          <line
+            x1="78"
+            y1="66"
+            x2="102"
+            y2="66"
+            stroke="var(--bs-text)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <line
+            x1="82"
+            y1="73"
+            x2="98"
+            y2="73"
+            stroke="var(--bs-text-muted)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path d="M58,44 L122,44 L118,34 L62,34 Z" fill="var(--bs-text)" opacity="0.75" />
+        </g>
+      )}
+      {variant === 'bottle' && (
+        <g>
+          <rect x="82" y="18" width="16" height="18" rx="3" fill="var(--bs-text)" opacity="0.8" />
+          <path
+            d="M80,36 L100,36 L112,54 L112,96 L68,96 L68,54 Z"
+            fill="var(--bs-accent)"
+            opacity="0.85"
+          />
+          <rect
+            x="74"
+            y="62"
+            width="32"
+            height="20"
+            rx="3"
+            fill="var(--bs-surface)"
+            opacity="0.92"
+          />
+          <line
+            x1="128"
+            y1="96"
+            x2="128"
+            y2="56"
+            stroke="var(--bs-text)"
+            strokeWidth="2"
+            opacity="0.4"
+          />
+          <line
+            x1="136"
+            y1="96"
+            x2="140"
+            y2="52"
+            stroke="var(--bs-text)"
+            strokeWidth="2"
+            opacity="0.4"
+          />
+        </g>
+      )}
+      {variant === 'card' && (
+        <g>
+          <rect
+            x="40"
+            y="34"
+            width="100"
+            height="62"
+            rx="9"
+            fill="var(--bs-text)"
+            opacity="0.86"
+            transform="rotate(-6 90 65)"
+          />
+          <rect
+            x="46"
+            y="30"
+            width="100"
+            height="62"
+            rx="9"
+            fill="var(--bs-accent)"
+            opacity="0.92"
+          />
+          <rect
+            x="58"
+            y="46"
+            width="18"
+            height="13"
+            rx="3"
+            fill="var(--bs-surface)"
+            opacity="0.8"
+          />
+          <line
+            x1="58"
+            y1="78"
+            x2="112"
+            y2="78"
+            stroke="var(--bs-surface)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+        </g>
+      )}
+      {variant === 'ticket' && (
+        <g>
+          <path
+            d="M36,36 L144,36 L144,56 A9,9 0 0,0 144,74 L144,94 L36,94 L36,74 A9,9 0 0,0 36,56 Z"
+            fill="var(--bs-accent)"
+            opacity="0.88"
+          />
+          <line
+            x1="110"
+            y1="42"
+            x2="110"
+            y2="88"
+            stroke="var(--bs-surface)"
+            strokeWidth="2"
+            strokeDasharray="4 4"
+            opacity="0.8"
+          />
+          <rect
+            x="50"
+            y="52"
+            width="46"
+            height="7"
+            rx="3.5"
+            fill="var(--bs-surface)"
+            opacity="0.9"
+          />
+          <rect
+            x="50"
+            y="66"
+            width="30"
+            height="5"
+            rx="2.5"
+            fill="var(--bs-surface)"
+            opacity="0.6"
+          />
+        </g>
+      )}
+      {variant === 'book' && (
+        <g>
+          <rect
+            x="56"
+            y="22"
+            width="68"
+            height="78"
+            rx="6"
+            fill="var(--bs-accent)"
+            opacity="0.88"
+          />
+          <rect x="56" y="22" width="10" height="78" rx="3" fill="var(--bs-text)" opacity="0.35" />
+          <rect
+            x="76"
+            y="38"
+            width="38"
+            height="7"
+            rx="3.5"
+            fill="var(--bs-surface)"
+            opacity="0.92"
+          />
+          <rect
+            x="76"
+            y="51"
+            width="26"
+            height="5"
+            rx="2.5"
+            fill="var(--bs-surface)"
+            opacity="0.6"
+          />
         </g>
       )}
     </svg>
@@ -507,7 +1015,11 @@ export function FoodVisualThumb({ name }: { name: string }): ReactNode {
     n.includes('음료') ||
     n.includes('원두');
   const isBakery =
-    n.includes('크루아상') || n.includes('빵') || n.includes('케이크') || n.includes('스콘') || n.includes('쿠키');
+    n.includes('크루아상') ||
+    n.includes('빵') ||
+    n.includes('케이크') ||
+    n.includes('스콘') ||
+    n.includes('쿠키');
 
   return (
     <svg viewBox="0 0 80 80" className="h-full w-full" aria-hidden="true">
@@ -516,21 +1028,56 @@ export function FoodVisualThumb({ name }: { name: string }): ReactNode {
       {isDrink ? (
         <g>
           <path d="M24,28 L54,28 L49,64 L29,64 Z" fill="var(--bs-accent)" opacity="0.88" />
-          <rect x="22" y="24" width="34" height="6" rx="3" fill="var(--bs-surface)" stroke="var(--bs-border)" />
+          <rect
+            x="22"
+            y="24"
+            width="34"
+            height="6"
+            rx="3"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+          />
           <rect x="37" y="12" width="4" height="14" rx="2" fill="var(--bs-text)" opacity="0.65" />
           <circle cx="39" cy="46" r="6" fill="var(--bs-surface)" opacity="0.85" />
         </g>
       ) : isBakery ? (
         <g>
           <ellipse cx="40" cy="46" rx="24" ry="14" fill="var(--bs-accent)" opacity="0.88" />
-          <path d="M24,44 Q40,28 56,44" fill="none" stroke="var(--bs-surface)" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
-          <path d="M32,46 Q40,36 48,46" fill="none" stroke="var(--bs-surface)" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
+          <path
+            d="M24,44 Q40,28 56,44"
+            fill="none"
+            stroke="var(--bs-surface)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          <path
+            d="M32,46 Q40,36 48,46"
+            fill="none"
+            stroke="var(--bs-surface)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
         </g>
       ) : (
         <g>
-          <circle cx="40" cy="42" r="22" fill="var(--bs-surface)" stroke="var(--bs-border)" strokeWidth="2" />
+          <circle
+            cx="40"
+            cy="42"
+            r="22"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+            strokeWidth="2"
+          />
           <circle cx="40" cy="42" r="15" fill="var(--bs-accent)" opacity="0.22" />
-          <path d="M28,44 Q36,30 44,42 T52,38" fill="none" stroke="var(--bs-accent)" strokeWidth="3.5" strokeLinecap="round" />
+          <path
+            d="M28,44 Q36,30 44,42 T52,38"
+            fill="none"
+            stroke="var(--bs-accent)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
           <circle cx="36" cy="39" r="3" fill="var(--bs-success)" opacity="0.85" />
           <circle cx="45" cy="44" r="2.5" fill="var(--bs-warning)" opacity="0.9" />
         </g>
@@ -542,13 +1089,34 @@ export function FoodVisualThumb({ name }: { name: string }): ReactNode {
 /**
  * Architectural stay & hospitality vector scenes for travel cards.
  */
-export function StayVisualThumb({ title, location }: { title: string; location: string }): ReactNode {
+export function StayVisualThumb({
+  title,
+  location,
+}: {
+  title: string;
+  location: string;
+}): ReactNode {
   const txt = `${title} ${location}`.toLowerCase();
-  const isOcean = txt.includes('오션') || txt.includes('제주') || txt.includes('해변') || txt.includes('서귀포') || txt.includes('애월');
-  const isCity = txt.includes('도쿄') || txt.includes('서울') || txt.includes('아오야마') || txt.includes('호텔') || txt.includes('시티');
+  const isOcean =
+    txt.includes('오션') ||
+    txt.includes('제주') ||
+    txt.includes('해변') ||
+    txt.includes('서귀포') ||
+    txt.includes('애월');
+  const isCity =
+    txt.includes('도쿄') ||
+    txt.includes('서울') ||
+    txt.includes('아오야마') ||
+    txt.includes('호텔') ||
+    txt.includes('시티');
 
   return (
-    <svg viewBox="0 0 280 130" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+    <svg
+      viewBox="0 0 280 130"
+      preserveAspectRatio="xMidYMid slice"
+      className="h-full w-full"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id="modu-sky-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--bs-accent)" stopOpacity="0.22" />
@@ -560,29 +1128,112 @@ export function StayVisualThumb({ title, location }: { title: string; location: 
         <g>
           <circle cx="215" cy="38" r="22" fill="var(--bs-accent)" opacity="0.32" />
           <rect x="0" y="84" width="280" height="46" fill="var(--bs-accent)" opacity="0.2" />
-          <path d="M0,96 Q70,88 140,96 T280,94" fill="none" stroke="var(--bs-surface)" strokeWidth="2" opacity="0.7" />
+          <path
+            d="M0,96 Q70,88 140,96 T280,94"
+            fill="none"
+            stroke="var(--bs-surface)"
+            strokeWidth="2"
+            opacity="0.7"
+          />
           {/* Modern coastal villa */}
-          <rect x="34" y="48" width="116" height="44" rx="4" fill="var(--bs-surface)" stroke="var(--bs-border)" />
-          <rect x="44" y="58" width="44" height="24" rx="2" fill="var(--bs-accent)" opacity="0.28" />
-          <rect x="96" y="58" width="44" height="24" rx="2" fill="var(--bs-accent)" opacity="0.18" />
+          <rect
+            x="34"
+            y="48"
+            width="116"
+            height="44"
+            rx="4"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+          />
+          <rect
+            x="44"
+            y="58"
+            width="44"
+            height="24"
+            rx="2"
+            fill="var(--bs-accent)"
+            opacity="0.28"
+          />
+          <rect
+            x="96"
+            y="58"
+            width="44"
+            height="24"
+            rx="2"
+            fill="var(--bs-accent)"
+            opacity="0.18"
+          />
           <rect x="26" y="44" width="132" height="6" rx="2" fill="var(--bs-text)" opacity="0.82" />
         </g>
       ) : isCity ? (
         <g>
-          <rect x="26" y="42" width="44" height="88" rx="3" fill="var(--bs-surface)" stroke="var(--bs-border)" />
-          <rect x="80" y="24" width="60" height="106" rx="3" fill="var(--bs-surface)" stroke="var(--bs-border)" />
-          <rect x="150" y="50" width="52" height="80" rx="3" fill="var(--bs-surface)" stroke="var(--bs-border)" />
-          <rect x="212" y="34" width="46" height="96" rx="3" fill="var(--bs-accent)" opacity="0.22" />
+          <rect
+            x="26"
+            y="42"
+            width="44"
+            height="88"
+            rx="3"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+          />
+          <rect
+            x="80"
+            y="24"
+            width="60"
+            height="106"
+            rx="3"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+          />
+          <rect
+            x="150"
+            y="50"
+            width="52"
+            height="80"
+            rx="3"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+          />
+          <rect
+            x="212"
+            y="34"
+            width="46"
+            height="96"
+            rx="3"
+            fill="var(--bs-accent)"
+            opacity="0.22"
+          />
           {[0, 1, 2, 3].map((r) => (
             <g key={r}>
-              <rect x="92" y={36 + r * 18} width="14" height="9" rx="1.5" fill="var(--bs-accent)" opacity={r === 1 ? 0.85 : 0.25} />
-              <rect x="114" y={36 + r * 18} width="14" height="9" rx="1.5" fill="var(--bs-accent)" opacity={r === 2 ? 0.8 : 0.2} />
+              <rect
+                x="92"
+                y={36 + r * 18}
+                width="14"
+                height="9"
+                rx="1.5"
+                fill="var(--bs-accent)"
+                opacity={r === 1 ? 0.85 : 0.25}
+              />
+              <rect
+                x="114"
+                y={36 + r * 18}
+                width="14"
+                height="9"
+                rx="1.5"
+                fill="var(--bs-accent)"
+                opacity={r === 2 ? 0.8 : 0.2}
+              />
             </g>
           ))}
         </g>
       ) : (
         <g>
-          <polygon points="75,92 128,34 181,92" fill="var(--bs-surface)" stroke="var(--bs-border)" strokeWidth="2" />
+          <polygon
+            points="75,92 128,34 181,92"
+            fill="var(--bs-surface)"
+            stroke="var(--bs-border)"
+            strokeWidth="2"
+          />
           <polygon points="108,92 128,58 148,92" fill="var(--bs-accent)" opacity="0.35" />
           <circle cx="48" cy="78" r="20" fill="var(--bs-success)" opacity="0.22" />
           <circle cx="222" cy="76" r="24" fill="var(--bs-success)" opacity="0.2" />
@@ -606,34 +1257,120 @@ export function EditorialMediaArt({
   const idx = Math.abs(seed) % 3;
   return (
     <div className="relative h-full w-full overflow-hidden">
-      <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
+      <svg
+        viewBox="0 0 320 180"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full"
+        aria-hidden="true"
+      >
         <rect width="320" height="180" fill="var(--bs-surface-muted)" />
         {idx === 0 && (
           <g>
             <circle cx="248" cy="48" r="76" fill="var(--bs-accent)" opacity="0.16" />
-            <path d="M0,148 Q95,88 184,128 T320,94 L320,180 L0,180 Z" fill="var(--bs-accent)" opacity="0.22" />
-            <rect x="28" y="34" width="128" height="86" rx="12" fill="var(--bs-surface)" stroke="var(--bs-border)" />
+            <path
+              d="M0,148 Q95,88 184,128 T320,94 L320,180 L0,180 Z"
+              fill="var(--bs-accent)"
+              opacity="0.22"
+            />
+            <rect
+              x="28"
+              y="34"
+              width="128"
+              height="86"
+              rx="12"
+              fill="var(--bs-surface)"
+              stroke="var(--bs-border)"
+            />
             <circle cx="64" cy="68" r="16" fill="var(--bs-accent)" opacity="0.85" />
             <rect x="92" y="56" width="48" height="8" rx="4" fill="var(--bs-text)" opacity="0.7" />
-            <rect x="92" y="70" width="34" height="6" rx="3" fill="var(--bs-text-muted)" opacity="0.45" />
+            <rect
+              x="92"
+              y="70"
+              width="34"
+              height="6"
+              rx="3"
+              fill="var(--bs-text-muted)"
+              opacity="0.45"
+            />
             <rect x="44" y="96" width="96" height="10" rx="5" fill="var(--bs-surface-muted)" />
           </g>
         )}
         {idx === 1 && (
           <g>
-            <rect x="24" y="24" width="110" height="132" rx="14" fill="var(--bs-accent)" opacity="0.82" />
+            <rect
+              x="24"
+              y="24"
+              width="110"
+              height="132"
+              rx="14"
+              fill="var(--bs-accent)"
+              opacity="0.82"
+            />
             <circle cx="79" cy="90" r="30" fill="var(--bs-surface)" opacity="0.9" />
-            <rect x="154" y="24" width="142" height="58" rx="12" fill="var(--bs-surface)" stroke="var(--bs-border)" />
-            <rect x="154" y="96" width="142" height="60" rx="12" fill="var(--bs-surface)" stroke="var(--bs-border)" />
-            <line x1="170" y1="48" x2="256" y2="48" stroke="var(--bs-text)" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
-            <line x1="170" y1="62" x2="226" y2="62" stroke="var(--bs-text-muted)" strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
-            <rect x="170" y="114" width="108" height="24" rx="6" fill="var(--bs-accent)" opacity="0.18" />
+            <rect
+              x="154"
+              y="24"
+              width="142"
+              height="58"
+              rx="12"
+              fill="var(--bs-surface)"
+              stroke="var(--bs-border)"
+            />
+            <rect
+              x="154"
+              y="96"
+              width="142"
+              height="60"
+              rx="12"
+              fill="var(--bs-surface)"
+              stroke="var(--bs-border)"
+            />
+            <line
+              x1="170"
+              y1="48"
+              x2="256"
+              y2="48"
+              stroke="var(--bs-text)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              opacity="0.7"
+            />
+            <line
+              x1="170"
+              y1="62"
+              x2="226"
+              y2="62"
+              stroke="var(--bs-text-muted)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              opacity="0.5"
+            />
+            <rect
+              x="170"
+              y="114"
+              width="108"
+              height="24"
+              rx="6"
+              fill="var(--bs-accent)"
+              opacity="0.18"
+            />
           </g>
         )}
         {idx === 2 && (
           <g>
-            <path d="M40,180 L40,78 A68,68 0 0,1 176,78 L176,180 Z" fill="var(--bs-accent)" opacity="0.25" />
-            <circle cx="230" cy="76" r="46" fill="var(--bs-surface)" stroke="var(--bs-border)" strokeWidth="2" />
+            <path
+              d="M40,180 L40,78 A68,68 0 0,1 176,78 L176,180 Z"
+              fill="var(--bs-accent)"
+              opacity="0.25"
+            />
+            <circle
+              cx="230"
+              cy="76"
+              r="46"
+              fill="var(--bs-surface)"
+              stroke="var(--bs-border)"
+              strokeWidth="2"
+            />
             <circle cx="230" cy="76" r="22" fill="var(--bs-accent)" opacity="0.85" />
           </g>
         )}
