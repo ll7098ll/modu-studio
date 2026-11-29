@@ -40,12 +40,12 @@
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/canvas.svg" width="32" align="left" hspace="10" />
       <strong>안내형 조립 · 길 안내 · 끼워 맞추기</strong><br/><br/>
-      <strong>길 안내</strong>가 화면에 이미 있는 부분을 읽어 다음에 넣을 것을 추천하고, 고른 모양을 권장 순서에 맞는 자리에 넣습니다. <strong>216종 템플릿</strong> · <strong>160종 레고 섹션</strong> · <strong>24종 글자 묶음</strong>은 겹침 없이 쌓이고, 요소는 표시한 자리나 고른 블록 바로 아래에 정렬되어 들어갑니다. 섹션 안의 보조 버튼 · 머리말 · 그림은 스위치로 켜고 끕니다.
+      <strong>길 안내</strong>가 화면에 이미 있는 부분을 읽어 다음에 넣을 것을 추천하고, 고른 모양을 권장 순서에 맞는 자리에 넣습니다. <strong>216종 템플릿</strong> · <strong>179종 레고 섹션</strong> · <strong>24종 글자 묶음</strong>은 겹침 없이 쌓이고, 요소는 표시한 자리나 고른 블록 바로 아래에 정렬되어 들어갑니다. 섹션 안의 보조 버튼 · 머리말 · 그림은 스위치로 켜고 끕니다.
     </td>
     <td width="50%" valign="top">
       <img src="./docs/assets/icons/catalog.svg" width="32" align="left" hspace="10" />
-      <strong>이름을 몰라도 고르는 356종 카탈로그</strong><br/><br/>
-      섹션은 <strong>맨 위 · 첫인상 · 내용 · 믿음 · 행동 유도 · 맨 아래</strong>처럼 페이지에서의 위치로, 요소는 <strong>누르는 것 · 입력받는 것 · 상자</strong>처럼 쓰임새로 묶었습니다. 자주 쓰는 12개가 먼저 나오고 카드마다 "언제 쓰는지" 한 줄이 붙습니다. 한 줄 입력 <strong>4안 자동 조합</strong>, <code>es-hangul</code> 초성 검색, <strong>13종 앱 레이아웃 쉘</strong> · <strong>28종 업종 콘텐츠 팩</strong> · 템플릿별 고유 문구와 업종별 예시 데이터를 제공합니다.
+      <strong>이름을 몰라도 고르는 416종 카탈로그</strong><br/><br/>
+      섹션은 <strong>맨 위 · 첫인상 · 내용 · 믿음 · 행동 유도 · 맨 아래</strong>처럼 페이지에서의 위치로, 요소는 <strong>누르는 것 · 입력받는 것 · 상자 · 휴대폰 전용</strong>처럼 쓰임새로 묶었습니다. 자주 쓰는 12개가 먼저 나오고 카드마다 "언제 쓰는지" 한 줄이 붙습니다. 한 줄 입력 <strong>4안 자동 조합</strong>, <code>es-hangul</code> 초성 검색, <strong>13종 앱 레이아웃 쉘</strong> · <strong>28종 업종 콘텐츠 팩</strong> · 템플릿별 고유 문구와 업종별 예시 데이터를 제공합니다.
     </td>
   </tr>
   <tr>
@@ -91,7 +91,7 @@
 
 ```mermaid
 flowchart LR
-  A["1. 고르기<br/>시작 화면 · 자동 시안 4개 · 템플릿 216종"] --> B["2. 조립하기<br/>길 안내 · 섹션 160종 · 요소 356종"]
+  A["1. 고르기<br/>시작 화면 · 자동 시안 4개 · 템플릿 216종"] --> B["2. 조립하기<br/>길 안내 · 섹션 179종 · 요소 416종"]
   B --> C["3. 다듬기<br/>분위기 36종 · 쉬운 세부 조정 · 정밀 조정"]
   C --> D["4. 내보내기"]
   D --> E1["AI 프롬프트 / DESIGN.md"]
@@ -164,7 +164,7 @@ modu-studio/
 │   │   ├── preview/            # 정적 아트보드 및 LRU 캐시 템플릿 프리뷰
 │   │   └── layout/             # SiteShell, Header, Footer, Dialog
 │   ├── engines/                # 순수 TypeScript 엔진 (Auto-Apply, 업종별 예시 데이터, XY-Cut, Prompt Compiler, UX Lint, Codegen 등)
-│   ├── registry/               # 356종 블록 카탈로그, 160종 섹션 레시피, 24종 글자 묶음, 36종 테마, 13종 쉘 · 216종 템플릿
+│   ├── registry/               # 416종 블록 카탈로그, 179종 섹션 레시피, 24종 글자 묶음, 36종 테마, 13종 쉘 · 216종 템플릿
 │   │   ├── easyLanguage.ts     # 쉬운 말 사전, 위치별 섹션 묶음, 쓰임새별 요소 묶음, 길 안내 순서, 시작 화면 종류
 │   │   ├── parts.ts            # 섹션 부품 켜고 끄기 정의 ("들어 있는 것")
 │   │   └── templates/copy/     # 템플릿별 고유 브랜드명 · 문구
@@ -203,7 +203,7 @@ modu-studio/
 | :--- | :--- |
 | [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | 페이지 라우팅, 상태 스토어, Immer Undo/Redo, Dexie IndexedDB 영속화 구조 |
 | [ENGINES.md](./docs/ENGINES.md) | `src/engines/` 하위 11개 핵심 엔진(7대 Auto-Apply, XY-Cut, UX Lint, Prompt Compiler, Codegen 등) 상세 명세 |
-| [CATALOG_AND_THEMES.md](./docs/CATALOG_AND_THEMES.md) | 356종 블록 카탈로그, 13종 앱 쉘, 36종 WCAG AA 테마, 160종 섹션, 216종 템플릿 확장 가이드 |
+| [CATALOG_AND_THEMES.md](./docs/CATALOG_AND_THEMES.md) | 416종 블록 카탈로그와 블록 완성 기준, 13종 앱 쉘, 36종 WCAG AA 테마, 179종 섹션, 216종 템플릿 확장 가이드 |
 | [SHORTCUTS_AND_UX.md](./docs/SHORTCUTS_AND_UX.md) | 전체 키보드 단축키, 스마트 가이드, 프로토타입 플레이어 사용법 |
 | [DEPLOYMENT.md](./docs/DEPLOYMENT.md) | 정적 빌드 및 Vercel / Netlify / GitHub Pages 배포 가이드 |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | 개발 환경 세팅, 코딩 컨벤션(Biome), PR 가이드 |
