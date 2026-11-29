@@ -27,10 +27,8 @@ import {
   getTemplatePreviewProject,
 } from '@/components/preview/templatePreview';
 import { ALL_CATALOG_ITEMS, SHADCN_PRIMITIVE_CATALOG } from '@/registry/catalog';
-import { SECTION_RECIPES } from '@/registry/sections/sectionRecipes';
 import { STARTER_TEMPLATES } from '@/registry/templates/starterTemplates';
 import { THEME_PRESETS } from '@/registry/themes/presets';
-import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 
 const FEATURED_TEMPLATE_IDS = [
@@ -86,7 +84,6 @@ export function IntroPage() {
   }, []);
 
   const latestProject = savedProjects[0];
-  const setInstantDesignModalOpen = useCanvasSessionStore((s) => s.setInstantDesignModalOpen);
 
   const featuredTemplates = useMemo(
     () =>
@@ -140,29 +137,24 @@ export function IntroPage() {
             </h1>
 
             <p className="mt-5 max-w-[58ch] text-[16px] leading-[1.68] text-[var(--studio-text-secondary)]">
-              복잡한 피그마 지식 없이 {STARTER_TEMPLATES.length}종 템플릿과 {SECTION_RECIPES.length}
-              종 레고 섹션을 조합하세요. 브랜드·업종 카피 자동 채우기, 이미지 1장 색상 추출, 모바일
-              자동 변환, React 코드·AI 스펙 추출까지 브라우저 안에서 바로 끝납니다.
+              디자인 용어를 몰라도 괜찮아요. 무엇을 만들지만 고르면 화면이 준비되고, 다음에 넣을
+              것을 차례로 알려 드려요. 완성한 화면은 개발용 설명과 코드로 바로 꺼낼 수 있어요.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setInstantDesignModalOpen(true)}
-                className={`${btnPrimary} h-11 px-5 text-[14.5px]`}
-              >
+              <Link to="/start" className={`${btnPrimary} h-11 px-5 text-[14.5px]`}>
                 <Sparkles className="h-4 w-4" />
-                <span>한 줄로 시안 4안 자동 조합</span>
-              </button>
+                <span>만들기 시작</span>
+              </Link>
               <Link to="/studio" className={`${btnSecondary} h-11 px-5 text-[14.5px]`}>
                 <Wand2 className="h-4 w-4 text-[var(--studio-accent)]" />
-                <span>간편 스튜디오 열기</span>
+                <span>하던 작업 이어서 하기</span>
               </Link>
               <Link
                 to="/templates"
                 className="inline-flex h-11 items-center gap-1.5 px-3 text-[14px] font-medium text-[var(--studio-text-secondary)] transition-colors hover:text-[var(--studio-text)]"
               >
-                <span>템플릿 {STARTER_TEMPLATES.length}종 보기</span>
+                <span>템플릿 둘러보기</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

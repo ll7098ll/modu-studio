@@ -72,6 +72,9 @@ const MAX_HISTORY = 100;
 interface StudioStoreState {
   project: StudioProject;
   savedProjects: StoredProjectRecord[];
+  /** True on a brand-new browser profile: nothing was saved yet, so we show the start screen. */
+  isFirstRun: boolean;
+  clearFirstRun: () => void;
   customPrefabs: CustomPrefab[];
   undoStack: HistoryEntry[];
   redoStack: HistoryEntry[];
@@ -206,6 +209,8 @@ interface StudioStoreState {
   ) => boolean;
   addTemplateAsNewPage: (templateId: string) => string | null;
   insertSectionRecipe: (recipeId: string, insertIndex?: number) => string | null;
+  /** Adds a single element as its own row in the page flow (aligned, nothing overlaps). */
+  insertElementInFlow: (componentType: string, insertIndex?: number) => string | null;
   insertTextPairing: (pairingId: string) => string | null;
   moveSection: (sectionIndex: number, direction: 'up' | 'down') => boolean;
   deleteSectionWithReflow: (nodeIds: string[]) => void;
@@ -498,6 +503,8 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
   return {
     project: initialProject,
     savedProjects: [],
+    isFirstRun: false,
+    clearFirstRun: () => set({ isFirstRun: false }),
     customPrefabs: [],
     undoStack: [],
     redoStack: [],
@@ -520,7 +527,12 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
         } else {
           await saveProjectToDb(get().project);
           const refreshed = await listProjectsFromDb();
-          set({ savedProjects: refreshed, customPrefabs: prefabs, isHydrated: true });
+          set({
+            savedProjects: refreshed,
+            customPrefabs: prefabs,
+            isHydrated: true,
+            isFirstRun: true,
+          });
         }
       } catch {
         set({ isHydrated: true });
@@ -1824,6 +1836,37 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
         primaryId = insertedIds[0] ?? '';
       });
       return primaryId || null;
+    },
+
+    insertElementInFlow: (componentType, insertIndex) => {
+      const item = getCatalogItem(componentType);
+      if (!item) return null;
+      let newId = '';
+      mutateProject(`요소 추가 (${item.koName})`, (draft) => {
+        const ab = getActiveArtboard(draft);
+        if (!ab) return;
+        const isNarrow = ab.preset === 'mobile' || ab.width <= 520;
+        const fallbackPad = isNarrow ? 16 : Math.min(80, Math.round(ab.width * 0.0625));
+        // Line the new element up with the left edge the page content already uses
+        const leftEdges = ab.rootNodeIds
+          .map((id) => ab.nodes[id]?.bounds.x ?? 0)
+          .filter((x) => x > 0 && x < ab.width / 3);
+        const tally = new Map<number, number>();
+        for (const x of leftEdges) tally.set(x, (tally.get(x) ?? 0) + 1);
+        const pad =
+          [...tally.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? fallbackPad;
+        const width = Math.max(
+          item.minSize.width,
+          Math.min(item.defaultSize.width, ab.width - pad * 2),
+        );
+        const node = createNodeFromCatalog(componentType, {
+          id: nanoid(10),
+          bounds: { x: pad, y: 0, width, height: item.defaultSize.height },
+        });
+        const insertedIds = insertNodesAsSection(ab, [node], { insertIndex });
+        newId = insertedIds[0] ?? '';
+      });
+      return newId || null;
     },
 
     insertTextPairing: (pairingId) => {

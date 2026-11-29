@@ -15,6 +15,7 @@ export type ActiveTool = 'select' | 'frame' | 'box' | 'text' | 'pan' | 'connect'
 export type StudioTheme = 'dark' | 'light';
 export type EditorMode = 'easy' | 'pro';
 export type LeftSidebarTab =
+  | 'guide'
   | 'templates'
   | 'sections'
   | 'elements'
@@ -32,21 +33,32 @@ export interface CanvasCamera {
   zoom: number;
 }
 
-function getInitialStudioTheme(): StudioTheme {
-  if (typeof window === 'undefined') return 'dark';
+/** The user's explicit light/dark choice, if they ever toggled it. */
+function readSavedStudioTheme(): StudioTheme | null {
+  if (typeof window === 'undefined') return null;
   try {
     const saved =
       window.localStorage.getItem('modu-studio-theme') ??
       window.localStorage.getItem('forma-studio-theme');
-    if (saved === 'light' || saved === 'dark') {
-      document.documentElement.dataset.studioTheme = saved;
-      return saved;
-    }
+    if (saved === 'light' || saved === 'dark') return saved;
   } catch {
     // ignore storage errors
   }
-  document.documentElement.dataset.studioTheme = 'dark';
-  return 'dark';
+  return null;
+}
+
+/**
+ * Easy mode is bright and roomy by default; Pro mode keeps the dark, dense workbench.
+ * An explicit choice (the theme toggle) always wins over this default.
+ */
+function defaultThemeForMode(mode: EditorMode): StudioTheme {
+  return mode === 'pro' ? 'dark' : 'light';
+}
+
+function resolveThemeForMode(mode: EditorMode): StudioTheme {
+  const theme = readSavedStudioTheme() ?? defaultThemeForMode(mode);
+  if (typeof document !== 'undefined') document.documentElement.dataset.studioTheme = theme;
+  return theme;
 }
 
 function getInitialEditorMode(): EditorMode {
@@ -174,13 +186,14 @@ export interface CanvasSessionState {
 }
 
 const initialEditorMode = getInitialEditorMode();
+const initialStudioTheme = resolveThemeForMode(initialEditorMode);
 
 export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
-  studioTheme: getInitialStudioTheme(),
+  studioTheme: initialStudioTheme,
   editorMode: initialEditorMode,
   leftPanelOpen: true,
   rightPanelOpen: initialEditorMode === 'pro',
-  leftTab: initialEditorMode === 'easy' ? 'templates' : 'assets',
+  leftTab: initialEditorMode === 'easy' ? 'guide' : 'assets',
   rightTab: 'design',
   showRulers: initialEditorMode === 'pro',
   fitViewportTrigger: 0,
@@ -257,6 +270,7 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
     }
     set((s) => ({
       editorMode,
+      studioTheme: resolveThemeForMode(editorMode),
       rightPanelOpen: editorMode === 'pro',
       showRulers: editorMode === 'pro',
       showGrid: editorMode === 'pro',
@@ -265,7 +279,7 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
       leftTab:
         editorMode === 'easy'
           ? s.leftTab === 'assets' || s.leftTab === 'layers'
-            ? 'templates'
+            ? 'guide'
             : s.leftTab
           : s.leftTab === 'assets' || s.leftTab === 'layers'
             ? s.leftTab
@@ -283,12 +297,13 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
       }
       return {
         editorMode: next,
+        studioTheme: resolveThemeForMode(next),
         rightPanelOpen: next === 'pro',
         showRulers: next === 'pro',
         showGrid: next === 'pro',
         showStageBar: next === 'pro',
         leftPanelOpen: true,
-        leftTab: next === 'easy' ? 'templates' : 'assets',
+        leftTab: next === 'easy' ? 'guide' : 'assets',
         fitViewportTrigger: s.fitViewportTrigger + 1,
       };
     }),

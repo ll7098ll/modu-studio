@@ -5,14 +5,12 @@ import {
   Download,
   FolderOpen,
   Grid2X2,
-  LayoutTemplate,
   List,
   Pencil,
   Plus,
   Search,
   Trash2,
   Upload,
-  Wand2,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -38,7 +36,6 @@ import { countBlocks, getEntryArtboard } from '@/components/preview/templatePrev
 import { exportProjectJsonFile, parseImportedProjectJson } from '@/engines/handoff/exportHandoff';
 import type { StoredProjectRecord } from '@/engines/persistence/db';
 import { STARTER_TEMPLATES } from '@/registry/templates/starterTemplates';
-import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 
 export function ProjectsHubPage() {
@@ -55,7 +52,6 @@ export function ProjectsHubPage() {
   const renameSavedProject = useStudioStore((s) => s.renameSavedProject);
   const deleteSavedProject = useStudioStore((s) => s.deleteSavedProject);
   const deletePrefab = useStudioStore((s) => s.deletePrefab);
-  const setKickoffWizardOpen = useCanvasSessionStore((s) => s.setKickoffWizardOpen);
 
   const [tab, setTab] = useState<'projects' | 'prefabs'>('projects');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -86,12 +82,6 @@ export function ProjectsHubPage() {
         : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
     );
   }, [savedProjects, query, sortBy]);
-
-  const handleCreateBlank = async () => {
-    const id = await createNewProject({ templateId: 'blank-sandbox', name: '새 UI 프로젝트' });
-    toast.success('새 빈 캔버스 프로젝트를 만들었습니다.');
-    navigate(`/studio/${id}`);
-  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -155,30 +145,18 @@ export function ProjectsHubPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => void handleCreateBlank()} className={btnPrimary}>
+            <Link to="/start" className={btnPrimary}>
               <Plus className="h-4 w-4" />
-              <span>빈 캔버스</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setKickoffWizardOpen(true)}
-              className={btnSecondary}
-            >
-              <Wand2 className="h-4 w-4 text-[var(--studio-component)]" />
-              <span>60초 마법사</span>
-            </button>
+              <span>새로 만들기</span>
+            </Link>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className={btnSecondary}
             >
               <Upload className="h-4 w-4" />
-              <span>.modu.json 가져오기</span>
+              <span>저장한 파일 불러오기</span>
             </button>
-            <Link to="/templates" className={btnSecondary}>
-              <LayoutTemplate className="h-4 w-4" />
-              <span>템플릿에서 시작</span>
-            </Link>
             <input
               ref={fileInputRef}
               type="file"
