@@ -77,35 +77,35 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
     otherArtboards.find((a) => a.id === targetScreenId)?.id ?? otherArtboards[0]?.id ?? '';
 
   return (
-    <div className="flex-1 overflow-y-auto text-[11.5px]">
+    <div className="flex-1 overflow-y-auto text-ui-sm">
       {/* Multi-Screen App Flow Connector Section */}
-      <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
+      <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
         <div className="flex items-center justify-between gap-1.5">
-          <h3 className="flex min-w-0 items-center gap-1 text-[11px] font-semibold text-[var(--studio-text)]">
-            <GitBranch className="h-3 w-3 shrink-0 text-[var(--studio-accent)]" />
+          <h3 className="flex min-w-0 items-center gap-1 text-ui-sm font-semibold text-[var(--studio-text)]">
+            <GitBranch className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
             <span className="truncate">화면 이동 ({relevantScreenFlows.length})</span>
           </h3>
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => setCanvasViewMode('flow-map')}
-              className="shrink-0 whitespace-nowrap rounded-[4px] bg-[var(--studio-elevated)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
+              className="shrink-0 whitespace-nowrap rounded-[6px] bg-[var(--studio-elevated)] px-1.5 py-0.5 text-ui-xs font-medium text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
             >
               플로우 맵
             </button>
             <button
               type="button"
               onClick={() => setMode('play')}
-              className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[4px] bg-[var(--studio-socket)] px-1.5 py-0.5 text-[10px] font-semibold text-white hover:brightness-110"
+              className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[6px] bg-[var(--studio-socket)] px-1.5 py-0.5 text-ui-xs font-semibold text-white hover:brightness-110"
             >
-              <Play className="h-2.5 w-2.5 shrink-0" /> Play
+              <Play className="h-3 w-3 shrink-0" /> Play
             </button>
           </div>
         </div>
 
         {otherArtboards.length === 0 ? (
-          <div className="space-y-1.5 rounded-[6px] border border-dashed border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2">
-            <p className="text-[10.5px] leading-relaxed text-[var(--studio-text-muted)]">
+          <div className="space-y-1.5 rounded-[8px] border border-dashed border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2">
+            <p className="text-ui-xs leading-relaxed text-[var(--studio-text-muted)]">
               현재 화면이 1개입니다. 두 번째 화면을 추가하면 버튼 클릭 시 화면이 이동하는 앱
               플로우를 연결할 수 있습니다.
             </p>
@@ -116,14 +116,14 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                 setTargetScreenId(newId);
                 toast.success('상세 화면을 추가했습니다. 이제 플로우를 연결하세요.');
               }}
-              className="flex h-6 w-full items-center justify-center gap-1 rounded-[4px] bg-[var(--studio-accent)] text-[10.5px] font-semibold text-white"
+              className="flex h-7 w-full items-center justify-center gap-1 rounded-[6px] bg-[var(--studio-accent)] text-ui-xs font-semibold text-white"
             >
-              <Plus className="h-3 w-3" /> 상세 화면 추가하기
+              <Plus className="h-3.5 w-3.5" /> 상세 화면 추가하기
             </button>
           </div>
         ) : (
-          <div className="space-y-1.5 rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2">
-            <div className="text-[10px] text-[var(--studio-text-muted)]">
+          <div className="space-y-1.5 rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2">
+            <div className="text-ui-xs text-[var(--studio-text-muted)]">
               {singleNode
                 ? `선택한 [${singleNode.markId}] ${singleNode.name} 클릭 시 이동:`
                 : `현재 화면(${artboard.name}) 기본 이동 연결:`}
@@ -133,7 +133,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                 aria-label="이동할 대상 화면"
                 value={effectiveTargetId}
                 onChange={(e) => setTargetScreenId(e.target.value)}
-                className="h-6 rounded-[4px] bg-[var(--studio-elevated)] px-1.5 text-[10.5px] text-[var(--studio-text)] focus:outline-none"
+                className="h-7 rounded-[6px] bg-[var(--studio-elevated)] px-1.5 text-ui-xs text-[var(--studio-text)] focus:outline-none"
               >
                 {otherArtboards.map((ab) => (
                   <option key={ab.id} value={ab.id}>
@@ -145,7 +145,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                 aria-label="화면 전환 효과"
                 value={flowTransition}
                 onChange={(e) => setFlowTransition(e.target.value as ScreenFlowTransition)}
-                className="h-6 rounded-[4px] bg-[var(--studio-elevated)] px-1.5 font-mono text-[10px] text-[var(--studio-text)] focus:outline-none"
+                className="h-7 rounded-[6px] bg-[var(--studio-elevated)] px-1.5 font-mono text-ui-xs text-[var(--studio-text)] focus:outline-none"
               >
                 <option value="slide-left">slide-left</option>
                 <option value="slide-right">slide-right</option>
@@ -160,7 +160,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                 aria-label="트리거"
                 value={flowTrigger}
                 onChange={(e) => setFlowTrigger(e.target.value as ScreenFlowTrigger)}
-                className="h-6 rounded-[4px] bg-[var(--studio-elevated)] px-1 font-mono text-[10px] text-[var(--studio-text)] focus:outline-none"
+                className="h-7 rounded-[6px] bg-[var(--studio-elevated)] px-1 font-mono text-ui-xs text-[var(--studio-text)] focus:outline-none"
               >
                 <option value="click">click</option>
                 <option value="submit">submit</option>
@@ -171,7 +171,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                 value={flowCondition}
                 onChange={(e) => setFlowCondition(e.target.value)}
                 placeholder="조건 (예: 로그인 성공 시)"
-                className="col-span-2 h-6 rounded-[4px] bg-[var(--studio-elevated)] px-1.5 text-[10px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:outline-none"
+                className="col-span-2 h-7 rounded-[6px] bg-[var(--studio-elevated)] px-1.5 text-ui-xs text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:outline-none"
               />
             </div>
             <button
@@ -191,9 +191,9 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                 setFlowCondition('');
                 toast.success(`화면 이동 플로우를 연결했습니다 → ${targetAb?.name}`);
               }}
-              className="flex h-6 w-full items-center justify-center gap-1 rounded-[4px] bg-[var(--studio-accent)] text-[10.5px] font-semibold text-white hover:bg-[var(--studio-accent-hover)]"
+              className="flex h-7 w-full items-center justify-center gap-1 rounded-[6px] bg-[var(--studio-accent)] text-ui-xs font-semibold text-white hover:bg-[var(--studio-accent-hover)]"
             >
-              <Plus className="h-3 w-3" /> 화면 플로우 연결 추가
+              <Plus className="h-3.5 w-3.5" /> 화면 플로우 연결 추가
             </button>
           </div>
         )}
@@ -207,23 +207,23 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
               return (
                 <div
                   key={flow.id}
-                  className="space-y-1 rounded-[5px] border border-[var(--studio-accent)]/35 bg-[var(--studio-accent-soft)] p-2"
+                  className="space-y-1 rounded-[8px] border border-[var(--studio-accent)]/35 bg-[var(--studio-accent-soft)] p-2"
                 >
-                  <div className="flex items-center justify-between gap-1 text-[10.5px]">
+                  <div className="flex items-center justify-between gap-1 text-ui-xs">
                     <div className="flex min-w-0 items-center gap-1 font-semibold text-[var(--studio-text)]">
-                      <span className="truncate font-mono text-[10px] text-[var(--studio-accent)]">
+                      <span className="truncate font-mono text-ui-xs text-[var(--studio-accent)]">
                         {sourceNode ? sourceNode.markId : '화면'}
                       </span>
-                      <ArrowRight className="h-3 w-3 shrink-0 text-[var(--studio-accent)]" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
                       <span className="truncate">{targetAb?.name ?? flow.toArtboardId}</span>
                     </div>
                     <button
                       type="button"
                       aria-label="화면 플로우 삭제"
                       onClick={() => removeScreenFlow(flow.id)}
-                      className="rounded p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-danger)]"
+                      className="rounded-[6px] p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-danger)]"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -234,7 +234,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                           transition: e.target.value as ScreenFlowTransition,
                         })
                       }
-                      className="h-5 rounded bg-[var(--studio-surface)] px-1 font-mono text-[9.5px] text-[var(--studio-text)] focus:outline-none"
+                      className="h-6 rounded-[6px] bg-[var(--studio-surface)] px-1 font-mono text-ui-xs text-[var(--studio-text)] focus:outline-none"
                     >
                       <option value="slide-left">slide-left</option>
                       <option value="slide-right">slide-right</option>
@@ -243,7 +243,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                       <option value="modal-overlay">modal-overlay</option>
                       <option value="instant">instant</option>
                     </select>
-                    <span className="truncate text-[10px] text-[var(--studio-text-muted)]">
+                    <span className="truncate text-ui-xs text-[var(--studio-text-muted)]">
                       {flow.condition ?? flow.trigger}
                     </span>
                   </div>
@@ -255,22 +255,22 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
       </section>
 
       {/* Prototype Flow Connectors Section (Intra-Screen) */}
-      <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
+      <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+          <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
             인터랙션 플로우 ({artboard.connectors.length})
           </h3>
           <button
             type="button"
             onClick={() => setActiveTool('connect')}
-            className="flex h-6 items-center gap-1 rounded-[4px] bg-[var(--studio-accent-soft)] px-2 text-[10.5px] font-medium text-[var(--studio-accent)] hover:brightness-110"
+            className="flex h-7 items-center gap-1 rounded-[6px] bg-[var(--studio-accent-soft)] px-2 text-ui-xs font-medium text-[var(--studio-accent-text)] hover:brightness-110"
           >
-            <Spline className="h-3 w-3" /> 연결 (A)
+            <Spline className="h-3.5 w-3.5" /> 연결 (A)
           </button>
         </div>
 
         {artboard.connectors.length === 0 ? (
-          <p className="text-[10.5px] leading-relaxed text-[var(--studio-text-muted)]">
+          <p className="text-ui-xs leading-relaxed text-[var(--studio-text-muted)]">
             연결 도구(<span className="font-mono">A</span>)를 선택해 캔버스의 두 레이어를 클릭하면
             프로토타입 흐름 화살표가 생성됩니다.
           </p>
@@ -283,9 +283,9 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
               return (
                 <div
                   key={c.id}
-                  className="space-y-1.5 rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2"
+                  className="space-y-1.5 rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2"
                 >
-                  <div className="flex items-center justify-between gap-1 text-[10.5px]">
+                  <div className="flex items-center justify-between gap-1 text-ui-xs">
                     <div className="flex min-w-0 items-center gap-1 font-medium text-[var(--studio-text)]">
                       <button
                         type="button"
@@ -294,7 +294,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                       >
                         {from.markId}
                       </button>
-                      <ArrowRight className="h-3 w-3 shrink-0 text-[var(--studio-accent)]" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
                       <button
                         type="button"
                         onClick={() => selectOnly(to.id)}
@@ -307,9 +307,9 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                       type="button"
                       aria-label="플로우 삭제"
                       onClick={() => useStudioStore.getState().removeConnector(c.id)}
-                      className="rounded p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-danger)]"
+                      className="rounded-[6px] p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-danger)]"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-1">
@@ -320,7 +320,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                           trigger: e.target.value as TriggerEventType,
                         })
                       }
-                      className="h-6 rounded-[4px] bg-[var(--studio-elevated)] px-1 font-mono text-[10px] text-[var(--studio-text)] focus:outline-none"
+                      className="h-7 rounded-[6px] bg-[var(--studio-elevated)] px-1 font-mono text-ui-xs text-[var(--studio-text)] focus:outline-none"
                     >
                       <option value="click">click</option>
                       <option value="hover">hover</option>
@@ -331,7 +331,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                       onChange={(e) =>
                         useStudioStore.getState().updateConnector(c.id, { label: e.target.value })
                       }
-                      className="col-span-2 h-6 rounded-[4px] bg-[var(--studio-elevated)] px-1.5 text-[10.5px] text-[var(--studio-text)] focus:outline-none"
+                      className="col-span-2 h-7 rounded-[6px] bg-[var(--studio-elevated)] px-1.5 text-ui-xs text-[var(--studio-text)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -343,15 +343,15 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
 
       {/* Selected Layer UX Specification */}
       {!singleNode ? (
-        <div className="px-3 py-8 text-center text-[11px] text-[var(--studio-text-muted)]">
+        <div className="px-3 py-8 text-center text-ui-sm text-[var(--studio-text-muted)]">
           캔버스에서 단일 레이어를 선택하면 UX 의도, 상태, 모션, 반응형 규칙을 명세할 수 있습니다.
         </div>
       ) : (
         <>
-          <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
+          <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">UX 의도 명세</h3>
-              <span className="font-mono text-[10px] text-[var(--studio-accent)]">
+              <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">UX 의도 명세</h3>
+              <span className="font-mono text-ui-xs text-[var(--studio-accent)]">
                 {singleNode.markId}
               </span>
             </div>
@@ -364,12 +364,12 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                   n.ux.intentNote = e.target.value;
                 })
               }
-              className="w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] p-2 text-[11px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+              className="w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] p-2 text-ui-sm text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
             />
           </section>
 
-          <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-            <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">필수 UI 상태</h3>
+          <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+            <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">필수 UI 상태</h3>
             <div className="flex flex-wrap gap-1">
               {UX_STATES.map(([key, label]) => {
                 const active = singleNode.ux.states.includes(key);
@@ -378,7 +378,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                     key={key}
                     type="button"
                     onClick={() => useStudioStore.getState().toggleNodeUxState(singleNode.id, key)}
-                    className={`rounded-[4px] px-2 py-1 text-[10.5px] font-medium transition ${
+                    className={`rounded-[6px] px-2 py-1 text-ui-xs font-medium transition ${
                       active
                         ? 'bg-[var(--studio-accent)] text-white'
                         : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
@@ -391,8 +391,8 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
             </div>
           </section>
 
-          <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-            <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">제스처 패턴</h3>
+          <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+            <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">제스처 패턴</h3>
             <div className="flex flex-wrap gap-1">
               {UX_GESTURES.map(([key, label]) => {
                 const active = singleNode.ux.gestures.includes(key);
@@ -401,7 +401,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                     key={key}
                     type="button"
                     onClick={() => useStudioStore.getState().toggleNodeGesture(singleNode.id, key)}
-                    className={`rounded-[4px] px-2 py-1 text-[10.5px] font-medium transition ${
+                    className={`rounded-[6px] px-2 py-1 text-ui-xs font-medium transition ${
                       active
                         ? 'bg-[var(--studio-component)] text-white'
                         : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
@@ -414,11 +414,11 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
             </div>
           </section>
 
-          <section className="space-y-2 px-3 py-2.5">
-            <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">모션 · 반응형</h3>
+          <section className="space-y-2 px-4 py-3.5">
+            <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">모션 · 반응형</h3>
             <div className="grid grid-cols-2 gap-1.5">
               <label className="space-y-1">
-                <span className="text-[10px] text-[var(--studio-text-muted)]">트랜지션</span>
+                <span className="text-ui-xs text-[var(--studio-text-muted)]">트랜지션</span>
                 <select
                   value={singleNode.ux.motion}
                   onChange={(e) =>
@@ -426,7 +426,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                       .getState()
                       .setNodeMotion(singleNode.id, e.target.value as UxMotionTag)
                   }
-                  className="h-7 w-full rounded-[5px] bg-[var(--studio-elevated)] px-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none"
+                  className="h-8 w-full rounded-[8px] bg-[var(--studio-elevated)] px-1.5 text-ui-sm text-[var(--studio-text)] focus:outline-none"
                 >
                   {UX_MOTIONS.map(([k, l]) => (
                     <option key={k} value={k}>
@@ -437,7 +437,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
               </label>
 
               <label className="space-y-1">
-                <span className="text-[10px] text-[var(--studio-text-muted)]">모바일 동작</span>
+                <span className="text-ui-xs text-[var(--studio-text-muted)]">모바일 동작</span>
                 <select
                   value={singleNode.ux.responsive.mobileBehavior}
                   onChange={(e) =>
@@ -446,7 +446,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                         .value as typeof n.ux.responsive.mobileBehavior;
                     })
                   }
-                  className="h-7 w-full rounded-[5px] bg-[var(--studio-elevated)] px-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none"
+                  className="h-8 w-full rounded-[8px] bg-[var(--studio-elevated)] px-1.5 text-ui-sm text-[var(--studio-text)] focus:outline-none"
                 >
                   <option value="auto-adapt">자동 적응</option>
                   <option value="stack">1열 스택</option>
@@ -458,7 +458,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
             </div>
 
             <div className="space-y-1">
-              <span className="block text-[10px] text-[var(--studio-text-muted)]">
+              <span className="block text-ui-xs text-[var(--studio-text-muted)]">
                 스크롤 고정 (Sticky)
               </span>
               <div className="grid grid-cols-3 gap-1">
@@ -477,7 +477,7 @@ export function PrototypeTabContent({ artboard, singleNode }: PrototypeTabConten
                         n.ux.responsive.sticky = val;
                       })
                     }
-                    className={`h-6 rounded-[4px] text-[10.5px] font-medium transition ${
+                    className={`h-7 rounded-[6px] text-ui-xs font-medium transition ${
                       (singleNode.ux.responsive.sticky ?? 'none') === val
                         ? 'bg-[var(--studio-accent)] text-white'
                         : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]'

@@ -1,3 +1,5 @@
+import { getDomainSamples } from '@/engines/auto-apply/domainSamples';
+import { getCatalogItem } from '@/registry/catalog';
 import { generatePaletteFromAccent } from '@/registry/themes/presets';
 import type { ArtboardDocument, BrandKitConfig, SandboxNode, StudioProject } from '@/types/studio';
 
@@ -140,8 +142,8 @@ export const INDUSTRY_CONTENT_PACKS: IndustryContentPack[] = [
       '오늘 주문하면 언제 배송되나요?,사이즈 무료 교환이 가능한가요?,선물 포장 서비스를 제공하나요?',
     ctaTitle: '첫 구매 시 15% 웰컴 쿠폰을 바로 드립니다',
     authTitle: '3초 간편 회원가입 · 로그인',
-    productName: '아르크 미니멀 테이블 램프',
-    productPrice: '₩128,000',
+    productName: '오버핏 울 블렌드 코트',
+    productPrice: '₩189,000',
     storeMeta: '★ 4.9 (3,420) · 오늘 출발 무료배송',
     recommendedThemeId: 'warm-commerce',
     recommendedAccent: '#ea580c',
@@ -1224,6 +1226,65 @@ function setPropIfAllowed(
   return true;
 }
 
+let genericPool: Map<string, Set<string>> | null = null;
+
+/** Every value the brand kit itself could have written for a prop, across all industries. */
+function getGenericPool(): Map<string, Set<string>> {
+  if (genericPool) return genericPool;
+  const pool = new Map<string, Set<string>>();
+  const add = (key: string, value: string | undefined) => {
+    if (!value) return;
+    if (!pool.has(key)) pool.set(key, new Set());
+    pool.get(key)?.add(value);
+  };
+  for (const p of INDUSTRY_CONTENT_PACKS) {
+    const s = getDomainSamples(p.id);
+    add('btn-primary.label', p.ctaPrimary);
+    add('btn-secondary.label', p.ctaSecondary);
+    add('typo-h1.text', p.headline);
+    add('typo-eyebrow.text', p.eyebrow);
+    add('typo-paragraph.text', p.tagline);
+    add('nav-tabs.tabs', s.tabs);
+    add('nav-filter-bar.filters', s.filters);
+    add('inputs-mobile-search.recent', s.searchChips);
+    add('commerce-facet-sidebar.categories', s.facets);
+    add('commerce-product-grid.products', s.products);
+    add('mkt-bento-editorial.posts', s.posts);
+    for (const c of s.cards.split(';')) {
+      const [tag, title, meta] = c.split('|');
+      add('data-media-card.tag', tag);
+      add('data-media-card.title', title);
+      add('data-media-card.meta', meta);
+    }
+  }
+  genericPool = pool;
+  return pool;
+}
+
+/**
+ * True when a prop still holds placeholder content (catalog default or something the brand kit
+ * wrote earlier), so it is safe to replace. Copy a section recipe wrote on purpose — a contact
+ * form's "문의 내용 보내기" button, a checkout's "결제하기" — is kept.
+ */
+function isGenericValue(node: SandboxNode, key: string): boolean {
+  const current = node.props[key];
+  if (current === undefined || current === null || current === '') return true;
+  const def = getCatalogItem(node.componentType)?.defaultProps?.[key];
+  if (def !== undefined && current === def) return true;
+  return getGenericPool().get(`${node.componentType}.${key}`)?.has(String(current)) ?? false;
+}
+
+function setGenericProp(
+  node: SandboxNode,
+  key: string,
+  value: unknown,
+  overwriteManual: boolean,
+): boolean {
+  if ((node.userEditedProps ?? []).includes(key) && !overwriteManual) return false;
+  if (!isGenericValue(node, key)) return false;
+  return setPropIfAllowed(node, key, value, overwriteManual);
+}
+
 function inferHeroVisualKind(industryId: string): string {
   switch (industryId) {
     case 'commerce':
@@ -1341,9 +1402,12 @@ export function applyBrandKitToArtboard(
   const bentoCards = getDomainBentoCards(pack.id);
   const pricingTiers = getDomainPricingTiers(pack.id);
   const domainQuotes = getDomainTestimonials(pack.id);
+  const samples = getDomainSamples(pack.id);
+  const sampleCards = samples.cards.split(';').map((c) => c.split('|'));
   let updatedCount = 0;
   let productCardSeen = 0;
   let menuCardSeen = 0;
+  let mediaCardSeen = 0;
 
   for (const node of Object.values(artboard.nodes)) {
     const t = node.componentType;
@@ -1394,7 +1458,7 @@ export function applyBrandKitToArtboard(
       if (t === 'mkt-hero-split') {
         touched = setPropIfAllowed(node, 'visualKind', visualKind, overwriteManual) || touched;
       }
-    } else if (t === 'mkt-feature-bento' || t === 'mkt-bento-editorial') {
+    } else if (t === 'mkt-feature-bento') {
       touched = setPropIfAllowed(node, 'heading', pack.featureHeading, overwriteManual) || touched;
       touched = setPropIfAllowed(node, 'title', pack.featureHeading, overwriteManual) || touched;
       if (t === 'mkt-feature-bento') {
@@ -1449,16 +1513,36 @@ export function applyBrandKitToArtboard(
     } else if (t === 'data-table') {
       touched = setPropIfAllowed(node, 'title', pack.tableTitle, overwriteManual) || touched;
       touched = setPropIfAllowed(node, 'columns', pack.tableCols, overwriteManual) || touched;
+      touched = setPropIfAllowed(node, 'rows', samples.tableRows, overwriteManual) || touched;
+    } else if (t === 'nav-tabs') {
+      touched = setGenericProp(node, 'tabs', samples.tabs, overwriteManual) || touched;
+    } else if (t === 'nav-filter-bar') {
+      touched = setGenericProp(node, 'filters', samples.filters, overwriteManual) || touched;
+    } else if (t === 'inputs-mobile-search') {
+      touched = setGenericProp(node, 'recent', samples.searchChips, overwriteManual) || touched;
+    } else if (t === 'commerce-facet-sidebar') {
+      touched = setGenericProp(node, 'categories', samples.facets, overwriteManual) || touched;
+    } else if (t === 'mkt-bento-editorial') {
+      touched = setGenericProp(node, 'posts', samples.posts, overwriteManual) || touched;
+      touched = setPropIfAllowed(node, 'title', pack.featureHeading, overwriteManual) || touched;
+    } else if (t === 'data-media-card') {
+      const card = sampleCards[mediaCardSeen % sampleCards.length];
+      if (card) {
+        touched = setGenericProp(node, 'tag', card[0], overwriteManual) || touched;
+        touched = setGenericProp(node, 'title', card[1], overwriteManual) || touched;
+        touched = setGenericProp(node, 'meta', card[2], overwriteManual) || touched;
+      }
+      mediaCardSeen += 1;
     } else if (t === 'data-accordion') {
       touched = setPropIfAllowed(node, 'items', pack.faqItems, overwriteManual) || touched;
     } else if (t === 'typo-brand-logo') {
       touched = setPropIfAllowed(node, 'text', brand, overwriteManual) || touched;
     } else if (t === 'typo-h1') {
-      touched = setPropIfAllowed(node, 'text', pack.headline, overwriteManual) || touched;
+      touched = setGenericProp(node, 'text', pack.headline, overwriteManual) || touched;
     } else if (t === 'typo-eyebrow') {
-      touched = setPropIfAllowed(node, 'text', pack.eyebrow, overwriteManual) || touched;
+      touched = setGenericProp(node, 'text', pack.eyebrow, overwriteManual) || touched;
     } else if (t === 'typo-paragraph') {
-      touched = setPropIfAllowed(node, 'text', tagline, overwriteManual) || touched;
+      touched = setGenericProp(node, 'text', tagline, overwriteManual) || touched;
     } else if (t === 'commerce-product-card') {
       if (productCardSeen === 0) {
         touched = setPropIfAllowed(node, 'name', pack.productName, overwriteManual) || touched;
@@ -1467,6 +1551,7 @@ export function applyBrandKitToArtboard(
       productCardSeen += 1;
     } else if (t === 'commerce-product-grid') {
       touched = setPropIfAllowed(node, 'title', `${brand} 인기 추천`, overwriteManual) || touched;
+      touched = setGenericProp(node, 'products', samples.products, overwriteManual) || touched;
     } else if (t === 'food-store-header') {
       touched = setPropIfAllowed(node, 'storeName', brand, overwriteManual) || touched;
       touched = setPropIfAllowed(node, 'meta', pack.storeMeta, overwriteManual) || touched;
@@ -1477,9 +1562,9 @@ export function applyBrandKitToArtboard(
       }
       menuCardSeen += 1;
     } else if (t === 'btn-primary') {
-      touched = setPropIfAllowed(node, 'label', pack.ctaPrimary, overwriteManual) || touched;
+      touched = setGenericProp(node, 'label', pack.ctaPrimary, overwriteManual) || touched;
     } else if (t === 'btn-secondary') {
-      touched = setPropIfAllowed(node, 'label', pack.ctaSecondary, overwriteManual) || touched;
+      touched = setGenericProp(node, 'label', pack.ctaSecondary, overwriteManual) || touched;
     } else if (t === 'mkt-pricing-calculator') {
       touched =
         setPropIfAllowed(node, 'title', `${brand} 예상 요금 계산기`, overwriteManual) || touched;

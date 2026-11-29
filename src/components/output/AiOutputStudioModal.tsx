@@ -11,12 +11,20 @@ import {
   Loader2,
   RefreshCw,
   Scissors,
+  Share,
   Upload,
-  X,
 } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ModuLogoMark } from '@/components/brand/ModuLogo';
+import {
+  Badge,
+  Button,
+  Chip,
+  IconButton,
+  MODAL_BACKDROP_CLASS,
+  MODAL_CARD_CLASS,
+  ModalHeader,
+} from '@/components/ui';
 import {
   buildCompositeSpecSheetPng,
   type CaptureResultBundle,
@@ -274,61 +282,42 @@ export function AiOutputStudioModal({
   };
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[2px]"
-    >
+    <div onClick={onClose} className={`${MODAL_BACKDROP_CLASS} z-50 items-center`}>
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Modu AI 스펙 & 멀티 뷰 캡처 스튜디오"
+        aria-label="내보내기 — AI 스펙 · 캡처 · 코드"
         onClick={(e) => e.stopPropagation()}
-        style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-        className="flex h-[90vh] w-full max-w-[1380px] flex-col overflow-hidden rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)]"
+        className={`${MODAL_CARD_CLASS} flex h-[90vh] w-full max-w-[1380px] flex-col`}
       >
-        {/* Modal Header */}
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-4">
-          <div className="flex items-center gap-2.5">
-            <ModuLogoMark size={20} />
-            <h2 className="text-[13px] font-semibold text-[var(--studio-text)]">
-              Modu AI 스펙 · 블루프린트 내보내기
-            </h2>
-            <span className="rounded-[4px] bg-[var(--studio-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--studio-accent)]">
-              {compiled.blockCount} layers · ~{compiled.estimatedTokens.toLocaleString()} tokens
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => exportProjectJsonFile(project)}
-              className="flex h-7 items-center gap-1.5 rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2.5 text-[11px] font-medium text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
-            >
-              <FileJson className="h-3.5 w-3.5" /> .modu.json 저장
-            </button>
-            <button
-              type="button"
-              onClick={handleImportJson}
-              className="flex h-7 items-center gap-1.5 rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2.5 text-[11px] font-medium text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
-            >
-              <Upload className="h-3.5 w-3.5" /> 열기
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="닫기"
-              className="flex h-7 w-7 items-center justify-center rounded-[5px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+        <ModalHeader
+          icon={<Share className="h-[18px] w-[18px]" />}
+          title="내보내기"
+          description="AI에게 줄 설명서, 화면 캡처, 바로 실행되는 코드를 꺼냅니다."
+          badge={
+            <Badge tone="neutral">
+              레이어 {compiled.blockCount}개 · 약 {compiled.estimatedTokens.toLocaleString()} 토큰
+            </Badge>
+          }
+          actions={
+            <>
+              <Button size="sm" onClick={() => exportProjectJsonFile(project)}>
+                <FileJson className="h-4 w-4" /> 파일로 저장
+              </Button>
+              <Button size="sm" onClick={handleImportJson}>
+                <Upload className="h-4 w-4" /> 불러오기
+              </Button>
+            </>
+          }
+          onClose={onClose}
+        />
 
         {/* Main 2-Column Body */}
         <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
           {/* LEFT: Visual Capture Preview & Smart Slices */}
           <div className="flex min-h-0 flex-col border-b lg:border-b-0 lg:border-r border-[var(--studio-border)] lg:col-span-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] px-3 py-2 text-[11px]">
-              <div className="flex gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] px-4 py-2.5 text-ui-sm">
+              <div className="flex gap-1.5">
                 {(
                   [
                     ['som', 'SoM 블루프린트'],
@@ -336,56 +325,45 @@ export function AiOutputStudioModal({
                     ['spec', 'Spec 시트'],
                   ] as const
                 ).map(([id, lbl]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setPreviewTab(id)}
-                    className={`h-6 rounded-[4px] px-2 text-[11px] font-medium transition ${
-                      previewTab === id
-                        ? 'bg-[var(--studio-accent)] text-white'
-                        : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
-                    }`}
-                  >
+                  <Chip key={id} selected={previewTab === id} onClick={() => setPreviewTab(id)}>
                     {lbl}
-                  </button>
+                  </Chip>
                 ))}
               </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
+              <div className="flex items-center gap-1.5">
+                <Button
+                  size="sm"
+                  className="px-2.5 tabular-nums"
                   onClick={() => setCaptureScale((s) => (s === 1 ? 2 : 1))}
-                  className="h-6 rounded-[4px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2 font-mono text-[10px] text-[var(--studio-text)]"
-                  title="AI-Optimal 1x는 VLM 토큰을 절약하며 Retina 2x는 고해상도 발표용입니다."
+                  title="1x는 AI 토큰을 아끼고, 2x는 발표용 고해상도입니다."
                 >
-                  {captureScale === 1 ? '1x AI' : '2x Retina'}
-                </button>
-                <button
-                  type="button"
+                  {captureScale === 1 ? '1x AI용' : '2x 고해상도'}
+                </Button>
+                <Button
+                  size="sm"
+                  className="px-2.5"
+                  active={enableSlicing}
+                  aria-pressed={enableSlicing}
                   onClick={() => setEnableSlicing((v) => !v)}
-                  className={`flex h-6 items-center gap-1 rounded-[4px] border px-2 text-[10px] font-medium ${
-                    enableSlicing
-                      ? 'border-[var(--studio-socket)]/40 bg-[var(--studio-socket-soft)] text-[var(--studio-socket)]'
-                      : 'border-[var(--studio-border)] text-[var(--studio-text-muted)]'
-                  }`}
                 >
-                  <Scissors className="h-3 w-3" /> 슬라이싱
-                </button>
-                <button
-                  type="button"
+                  <Scissors className="h-4 w-4" /> 슬라이싱
+                </Button>
+                <IconButton
+                  size="sm"
+                  variant="outline"
+                  label="다시 캡처"
                   onClick={() => void runFullCapture()}
                   disabled={capturing}
-                  className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[var(--studio-border)] hover:bg-[var(--studio-hover)]"
-                  title="다시 캡처"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${capturing ? 'animate-spin' : ''}`} />
-                </button>
+                  <RefreshCw className={`h-4 w-4 ${capturing ? 'animate-spin' : ''}`} />
+                </IconButton>
               </div>
             </div>
 
             <div className="relative flex-1 overflow-auto bg-[var(--studio-canvas)] p-4">
               {capturing ? (
-                <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-[var(--studio-text-secondary)]">
-                  <Loader2 className="h-5 w-5 animate-spin text-[var(--studio-accent)]" />
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-ui-sm text-[var(--studio-text-secondary)]">
+                  <Loader2 className="h-7 w-7 animate-spin text-[var(--studio-accent)]" />
                   <span>Clean · SoM · Spec 시트를 합성하는 중...</span>
                 </div>
               ) : activePreviewUrl ? (
@@ -393,11 +371,11 @@ export function AiOutputStudioModal({
                   <img
                     src={activePreviewUrl}
                     alt="Captured UI Blueprint"
-                    className="w-full rounded-[4px] border border-[var(--studio-border)] shadow-lg"
+                    className="w-full rounded-[6px] border border-[var(--studio-border)] shadow-lg"
                   />
                   {somCapture && somCapture.slices.length > 1 && previewTab === 'som' && (
-                    <div className="space-y-1.5 rounded-[6px] border border-[var(--studio-accent)]/35 bg-[var(--studio-accent-soft)] p-2.5">
-                      <div className="text-[11px] font-semibold text-[var(--studio-accent)]">
+                    <div className="space-y-1.5 rounded-[8px] border border-[var(--studio-accent)]/35 bg-[var(--studio-accent-soft)] p-2.5">
+                      <div className="text-ui-sm font-semibold text-[var(--studio-accent)]">
                         장문 페이지 자동 슬라이싱 ({somCapture.slices.length}장)
                       </div>
                       <div className="grid grid-cols-3 gap-2">
@@ -406,9 +384,9 @@ export function AiOutputStudioModal({
                             <img
                               src={s.dataUrl}
                               alt={s.manifest.filename}
-                              className="rounded border border-[var(--studio-border)]"
+                              className="rounded-[6px] border border-[var(--studio-border)]"
                             />
-                            <div className="truncate font-mono text-[9px] text-[var(--studio-text-secondary)]">
+                            <div className="truncate font-mono text-ui-xs text-[var(--studio-text-secondary)]">
                               {s.manifest.filename}
                             </div>
                           </div>
@@ -418,15 +396,15 @@ export function AiOutputStudioModal({
                   )}
                 </div>
               ) : (
-                <div className="flex h-full items-center justify-center text-xs text-[var(--studio-text-muted)]">
+                <div className="flex h-full items-center justify-center text-ui-sm text-[var(--studio-text-muted)]">
                   캡처 미리보기가 여기에 표시됩니다.
                 </div>
               )}
             </div>
 
             {activeBlob && (
-              <div className="flex items-center justify-between border-t border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-3 py-2 text-[11px]">
-                <span className="font-mono text-[10px] text-[var(--studio-text-muted)]">
+              <div className="flex items-center justify-between border-t border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-4 py-3 text-ui-sm">
+                <span className="font-mono text-ui-xs text-[var(--studio-text-muted)]">
                   {somCapture ? `${somCapture.width} × ${somCapture.height}px` : ''}
                 </span>
                 <button
@@ -434,7 +412,7 @@ export function AiOutputStudioModal({
                   onClick={() => triggerFileDownload(activeBlob, `modu-${previewTab}.png`)}
                   className="flex items-center gap-1 font-medium text-[var(--studio-accent)] hover:underline"
                 >
-                  <Download className="h-3.5 w-3.5" /> PNG 단독 저장
+                  <Download className="h-4 w-4" /> PNG 단독 저장
                 </button>
               </div>
             )}
@@ -442,47 +420,38 @@ export function AiOutputStudioModal({
 
           {/* RIGHT: 5-Target Prompt Compiler & Live Runnable Code Preview */}
           <div className="flex min-h-0 flex-col lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] px-3 py-2">
-              <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--studio-border)] px-4 py-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {TARGET_TABS.map((t) => (
-                  <button
+                  <Chip
                     key={t.id}
-                    type="button"
+                    selected={rightViewMode === 'prompt' && promptTarget === t.id}
                     onClick={() => {
                       setRightViewMode('prompt');
                       setPromptTarget(t.id);
                     }}
                     title={t.desc}
-                    className={`h-6 rounded-[4px] px-2 text-[11px] font-medium transition ${
-                      rightViewMode === 'prompt' && promptTarget === t.id
-                        ? 'bg-[var(--studio-accent)] text-white'
-                        : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
-                    }`}
                   >
                     {t.label}
-                  </button>
+                  </Chip>
                 ))}
-                <button
-                  type="button"
+                <Chip
                   data-output-code-tab="true"
+                  selected={rightViewMode === 'code'}
                   onClick={() => setRightViewMode('code')}
                   title="React 19 + Tailwind v4 스타터 코드 및 Agent Skill 파일 미리보기"
-                  className={`flex h-6 items-center gap-1 rounded-[4px] px-2.5 text-[11px] font-bold transition ${
-                    rightViewMode === 'code'
-                      ? 'bg-[var(--studio-socket)] text-white'
-                      : 'border border-[var(--studio-socket)]/45 bg-[var(--studio-socket-soft)] text-[var(--studio-socket)] hover:bg-[var(--studio-socket)] hover:text-white'
-                  }`}
+                  className="flex items-center gap-1.5"
                 >
-                  <Code2 className="h-3 w-3" />
-                  <span>실행 코드 · 스킬 ({generatedFiles.length})</span>
-                </button>
+                  <Code2 className="h-4 w-4" />
+                  실행 코드 · 스킬 {generatedFiles.length}
+                </Chip>
               </div>
               {rightViewMode === 'prompt' && (
-                <div className="flex items-center gap-1.5 text-[11px]">
+                <div className="flex items-center gap-1.5 text-ui-sm">
                   <select
                     value={promptLanguage}
                     onChange={(e) => setPromptLanguage(e.target.value as PromptLanguage)}
-                    className="h-6 rounded-[4px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)]"
+                    className="h-8 rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
                   >
                     <option value="ko">한국어 스펙</option>
                     <option value="en">English Spec</option>
@@ -490,7 +459,7 @@ export function AiOutputStudioModal({
                   <select
                     value={promptVerbosity}
                     onChange={(e) => setPromptVerbosity(e.target.value as PromptVerbosity)}
-                    className="h-6 rounded-[4px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)]"
+                    className="h-8 rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
                   >
                     <option value="concise">간결 (Concise)</option>
                     <option value="standard">표준 (Standard)</option>
@@ -503,8 +472,8 @@ export function AiOutputStudioModal({
             {rightViewMode === 'code' ? (
               <div className="grid min-h-0 flex-1 grid-cols-12 overflow-hidden">
                 {/* File Tree Sidebar */}
-                <div className="col-span-4 flex flex-col overflow-y-auto border-r border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2 text-[11px]">
-                  <div className="mb-1.5 px-1.5 text-[10px] font-semibold text-[var(--studio-text-muted)]">
+                <div className="col-span-4 flex flex-col overflow-y-auto border-r border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2 text-ui-sm">
+                  <div className="mb-1.5 px-1.5 text-ui-xs font-semibold text-[var(--studio-text-muted)]">
                     패키지 포함 파일 ({generatedFiles.length})
                   </div>
                   <div className="space-y-0.5">
@@ -516,13 +485,13 @@ export function AiOutputStudioModal({
                           key={file.path}
                           type="button"
                           onClick={() => setSelectedCodePath(file.path)}
-                          className={`flex w-full items-center gap-1.5 rounded-[5px] px-2 py-1.5 text-left font-mono text-[10.5px] transition ${
+                          className={`flex w-full items-center gap-1.5 rounded-[8px] px-2 py-1.5 text-left font-mono text-ui-xs transition ${
                             active
-                              ? 'bg-[var(--studio-accent-soft)] font-semibold text-[var(--studio-accent)]'
+                              ? 'bg-[var(--studio-accent-soft)] font-semibold text-[var(--studio-accent-text)]'
                               : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
                           }`}
                         >
-                          <FileCode className="h-3 w-3 shrink-0 opacity-75" />
+                          <FileCode className="h-3.5 w-3.5 shrink-0 opacity-75" />
                           <span className="truncate">{shortName}</span>
                         </button>
                       );
@@ -531,7 +500,7 @@ export function AiOutputStudioModal({
                 </div>
                 {/* Code Content Pane */}
                 <div className="col-span-8 flex min-h-0 flex-col bg-[var(--studio-canvas)]">
-                  <div className="flex items-center justify-between border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-3 py-1.5 text-[11px]">
+                  <div className="flex items-center justify-between border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-3 py-1.5 text-ui-sm">
                     <span className="truncate font-mono font-semibold text-[var(--studio-text)]">
                       {activeCodeFile?.path}
                     </span>
@@ -542,19 +511,19 @@ export function AiOutputStudioModal({
                         await copyPromptText(activeCodeFile.content);
                         toast.success(`"${activeCodeFile.path}" 코드를 복사했습니다.`);
                       }}
-                      className="flex shrink-0 items-center gap-1 rounded bg-[var(--studio-elevated)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
+                      className="flex shrink-0 items-center gap-1 rounded-[6px] bg-[var(--studio-elevated)] px-2 py-0.5 text-ui-xs font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
                     >
-                      <Copy className="h-3 w-3" /> 파일 복사
+                      <Copy className="h-3.5 w-3.5" /> 파일 복사
                     </button>
                   </div>
-                  <div className="flex-1 overflow-auto p-3.5 font-mono text-[11px] leading-relaxed text-[var(--studio-text)]">
+                  <div className="flex-1 overflow-auto p-3.5 font-mono text-ui-sm leading-relaxed text-[var(--studio-text)]">
                     <pre className="whitespace-pre-wrap break-words">{activeCodeFile?.content}</pre>
                   </div>
                 </div>
               </div>
             ) : (
               <>
-                <div className="border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-3 py-1 text-[10.5px] text-[var(--studio-text-muted)]">
+                <div className="border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-3 py-1 text-ui-xs text-[var(--studio-text-muted)]">
                   스펙 본문의{' '}
                   <span className="font-mono font-semibold text-[var(--studio-accent)]">
                     [B-01]
@@ -562,7 +531,7 @@ export function AiOutputStudioModal({
                   마커를 클릭하면 캔버스의 해당 레이어로 즉시 이동합니다.
                 </div>
 
-                <div className="flex-1 overflow-auto bg-[var(--studio-canvas)] p-4 font-mono text-[11.5px] leading-relaxed text-[var(--studio-text)]">
+                <div className="flex-1 overflow-auto bg-[var(--studio-canvas)] p-4 font-mono text-ui-sm leading-relaxed text-[var(--studio-text)]">
                   <pre className="whitespace-pre-wrap break-words">
                     {compiled.content.split(/(```text[\s\S]*?```)/g).map((chunk, cIdx) => {
                       if (chunk.startsWith('```text')) {
@@ -585,7 +554,7 @@ export function AiOutputStudioModal({
                                     focusNodeByMarkId(project, cleanMark);
                                     onClose();
                                   }}
-                                  className="mx-0.5 inline-block rounded-[3px] bg-[var(--studio-accent-soft)] px-1 font-bold text-[var(--studio-accent)] hover:bg-[var(--studio-accent)] hover:text-white"
+                                  className="mx-0.5 inline-block rounded-[5px] bg-[var(--studio-accent-soft)] px-1 font-bold text-[var(--studio-accent-text)] hover:bg-[var(--studio-accent)] hover:text-white"
                                 >
                                   {part}
                                 </button>
@@ -604,54 +573,42 @@ export function AiOutputStudioModal({
         </div>
 
         {/* Bottom Zero-Friction AI Handoff Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-4 py-2.5">
-          <div className="flex items-center gap-2 text-[11px] text-[var(--studio-text-secondary)]">
-            <Camera className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-4 py-3">
+          <div className="flex items-center gap-2 text-ui-sm text-[var(--studio-text-secondary)]">
+            <Camera className="h-4 w-4 text-[var(--studio-accent)]" />
             <span>
-              빠른 핸드오프: <strong className="text-[var(--studio-text)]">① 스펙 복사</strong> → AI
-              붙여넣기 → <strong className="text-[var(--studio-text)]">② 이미지 복사</strong> →
+              AI에 넘기는 순서: <strong className="text-[var(--studio-text)]">① 스펙 복사</strong> →
+              AI 붙여넣기 → <strong className="text-[var(--studio-text)]">② 이미지 복사</strong> →
               붙여넣기
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleCopyPrompt}
-              className="flex h-8 items-center gap-1.5 rounded-[6px] bg-[var(--studio-accent)] px-3 text-[11.5px] font-semibold text-white hover:bg-[var(--studio-accent-hover)]"
-            >
-              {copiedPrompt ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}①
-              스펙 복사
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleCopyImage()}
-              disabled={capturing || !activeBlob}
-              className="flex h-8 items-center gap-1.5 rounded-[6px] bg-[var(--studio-socket)] px-3 text-[11.5px] font-semibold text-white hover:brightness-110 disabled:opacity-40"
-            >
-              {copiedImg ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <ImageIcon className="h-3.5 w-3.5" />
-              )}
-              ② 이미지 복사
-            </button>
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
               onClick={() => void handleDownloadZip()}
               disabled={capturing}
-              className="flex h-8 items-center gap-1.5 rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-3 text-[11.5px] font-medium text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
+              title="코드와 스킬 파일까지 한 번에 받기"
             >
-              <Download className="h-3.5 w-3.5" /> 풀 패키지 ZIP (코드+스킬)
-            </button>
-            <button
-              type="button"
+              <Download className="h-4 w-4" /> 전체 ZIP
+            </Button>
+            <Button
               onClick={() => void handleSaveLocalFolder()}
               disabled={capturing}
               title="Chrome/Edge에서 로컬 프로젝트 폴더(docs/ui-spec 등)에 직접 저장"
-              className="flex h-8 items-center gap-1.5 rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-3 text-[11.5px] font-medium text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
             >
-              <FolderOutput className="h-3.5 w-3.5" /> 로컬 폴더 저장
-            </button>
+              <FolderOutput className="h-4 w-4" /> 폴더에 저장
+            </Button>
+            <Button
+              variant="soft"
+              onClick={() => void handleCopyImage()}
+              disabled={capturing || !activeBlob}
+            >
+              {copiedImg ? <Check className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}②
+              이미지 복사
+            </Button>
+            <Button variant="primary" onClick={handleCopyPrompt}>
+              {copiedPrompt ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}① 스펙
+              복사
+            </Button>
           </div>
         </div>
       </div>

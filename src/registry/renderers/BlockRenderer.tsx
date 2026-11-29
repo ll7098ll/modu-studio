@@ -5,6 +5,7 @@ import type { SandboxNode } from '@/types/studio';
 import { ConversionAndDataRenderer } from './ConversionAndDataRenderers';
 import { type RendererContext, renderCoreFamily } from './CoreFamilyRenderers';
 import { renderDomainFamily } from './DomainFamilyRenderers';
+import { EssentialFamilyRenderer } from './EssentialRenderers';
 import { renderExperienceFamily } from './ExperienceFamilyRenderers';
 import { IndustryFamilyRenderer } from './IndustryFamilyRenderers';
 import { LifestyleAndAgentRenderer } from './LifestyleAndAgentRenderers';
@@ -23,6 +24,9 @@ interface BlockRendererProps {
 
 function InnerBlockSwitch(props: RendererContext) {
   const catalog = getCatalogItem(props.node.componentType);
+  if (catalog?.rendererFamily === 'essential') {
+    return <EssentialFamilyRenderer {...props} />;
+  }
   if (catalog?.rendererFamily === 'shadcn') {
     return <ShadcnPrimitiveRenderer {...props} />;
   }

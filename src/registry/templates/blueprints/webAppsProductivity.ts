@@ -325,7 +325,7 @@ export const WEB_APPS_PRODUCTIVITY_BLUEPRINTS: DeclarativeTemplateBlueprint[] = 
     industryId: 'collab-chat',
     themePresetId: 'linear-dark',
     surfaceArchetype: 'clean-hairline',
-    brandName: 'LinearFlow',
+    brandName: 'Triagely',
     tags: ['리니어', '트리아지', '이슈', '인박스', '생산성웹앱'],
     screens: [
       {

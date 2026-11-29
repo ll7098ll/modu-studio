@@ -4,6 +4,7 @@ import { extractCustomTextEdits } from '@/engines/sandbox/directTextEdit';
 import { summarizeItemCounts } from '@/engines/sandbox/itemCount';
 import { runOfflineUxLint } from '@/engines/ux-lint/analyzer';
 import { getCatalogItem } from '@/registry/catalog';
+import { getPartDefs, isPartHidden } from '@/registry/parts';
 import { getThemePreset } from '@/registry/themes/presets';
 import { exportProjectJsonSchema } from '@/types/schema';
 import type {
@@ -217,7 +218,17 @@ function describeNodeBlock(
   depth = 0,
 ): string {
   const item = getCatalogItem(node.componentType);
-  const summary = item ? item.semanticSummary(node, lang) : `${node.name} (${node.componentType})`;
+  const baseSummary = item
+    ? item.semanticSummary(node, lang)
+    : `${node.name} (${node.componentType})`;
+  // Pieces the user switched off in Easy mode must not be built by the coding agent
+  const hiddenLabels = getPartDefs(node)
+    .filter((part) => isPartHidden(node, part.id))
+    .map((part) => part.label);
+  const summary =
+    hiddenLabels.length > 0
+      ? `${baseSummary} — ${lang === 'en' ? 'omit' : '제외'}: ${hiddenLabels.join(', ')}`
+      : baseSummary;
   const indent = '  '.repeat(depth);
   const wPct = Math.min(100, Math.round((node.bounds.width / Math.max(1, ab.width)) * 100));
 

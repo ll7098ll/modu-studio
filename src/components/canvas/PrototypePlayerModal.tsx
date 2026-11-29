@@ -176,11 +176,11 @@ export function PrototypePlayerModal() {
           <div
             data-play-hotspot="true"
             title={`클릭해 이동: ${matchedFlow.label}`}
-            className={`pointer-events-none absolute inset-0 rounded-md ring-2 ring-[#ff5436] transition ${
+            className={`pointer-events-none absolute inset-0 rounded-[8px] ring-2 ring-[#ff5436] transition ${
               flashHotspots ? 'bg-[#ff5436]/20 ring-4' : 'bg-[#ff5436]/6'
             }`}
           >
-            <span className="absolute -top-2.5 right-1 rounded-full bg-[#ff5436] px-1.5 py-0.5 text-[9px] font-bold text-white shadow">
+            <span className="absolute -top-2.5 right-1 rounded-full bg-[#ff5436] px-1.5 py-0.5 text-ui-xs font-bold text-white shadow">
               → {project.artboards[matchedFlow.toArtboardId]?.name}
             </span>
           </div>
@@ -210,13 +210,13 @@ export function PrototypePlayerModal() {
       className="fixed inset-0 z-50 flex flex-col bg-[#0e1015]/95 text-white backdrop-blur-md"
     >
       {/* Top Prototype Bar */}
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#151821] px-4 text-xs">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#151821] px-4 text-ui-sm">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 rounded-md bg-[#0fa958]/20 px-2 py-1 font-bold text-[#34d399]">
+          <span className="flex items-center gap-1.5 rounded-[8px] bg-[#0fa958]/20 px-2 py-1 font-bold text-[#34d399]">
             <Sparkles className="h-3.5 w-3.5" /> 인터랙티브 프로토타입 Play
           </span>
           <span className="font-semibold text-white">{project.name}</span>
-          <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10.5px] text-slate-300">
+          <span className="rounded-[6px] bg-white/10 px-2 py-0.5 font-mono text-ui-xs text-slate-300">
             {currentAb.name} ({currentAb.route})
           </span>
         </div>
@@ -225,7 +225,7 @@ export function PrototypePlayerModal() {
           <button
             type="button"
             onClick={() => setShowHotspots((v) => !v)}
-            className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
+            className={`rounded-[8px] border px-2.5 py-1 text-ui-sm font-medium transition ${
               showHotspots
                 ? 'border-[#ff5436] bg-[#ff5436]/20 text-[#ff856f]'
                 : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
@@ -244,7 +244,7 @@ export function PrototypePlayerModal() {
                   screenLevelFlow.label,
                 )
               }
-              className="rounded-md bg-[#ff5436] px-2.5 py-1 text-[11px] font-bold text-white hover:brightness-110"
+              className="rounded-[8px] bg-[#ff5436] px-2.5 py-1 text-ui-sm font-bold text-white hover:brightness-110"
             >
               다음 화면 ({project.artboards[screenLevelFlow.toArtboardId]?.name}) →
             </button>
@@ -253,7 +253,7 @@ export function PrototypePlayerModal() {
           <button
             type="button"
             onClick={() => setMode('edit')}
-            className="flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/20"
+            className="flex items-center gap-1 rounded-[8px] border border-white/15 bg-white/10 px-3 py-1 text-ui-sm font-semibold text-white hover:bg-white/20"
           >
             <X className="h-3.5 w-3.5" /> 편집 복귀 (Esc)
           </button>
@@ -287,7 +287,7 @@ export function PrototypePlayerModal() {
             className={`relative overflow-hidden shadow-2xl ${
               isMobile
                 ? 'rounded-[40px] border-[10px] border-[#262a35] ring-1 ring-white/15'
-                : 'rounded-xl border border-white/15'
+                : 'rounded-card border border-white/15'
             }`}
           >
             {currentAb.rootNodeIds.map((nid) => {
@@ -316,14 +316,14 @@ export function PrototypePlayerModal() {
       </main>
 
       {/* Bottom Floating Navigation HUD */}
-      <footer className="flex h-13 shrink-0 items-center justify-center gap-3 border-t border-white/10 bg-[#151821] px-4 text-xs">
-        <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-black/30 p-1">
+      <footer className="flex h-13 shrink-0 items-center justify-center gap-3 border-t border-white/10 bg-[#151821] px-4 text-ui-sm">
+        <div className="flex items-center gap-1 rounded-ui border border-white/10 bg-black/30 p-1">
           <button
             type="button"
             disabled={historyIdx <= 0}
             onClick={goBack}
             title="이전 화면"
-            className="rounded p-1.5 text-slate-200 hover:bg-white/10 disabled:opacity-30"
+            className="rounded-[6px] p-1.5 text-slate-200 hover:bg-white/10 disabled:opacity-30"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
           </button>
@@ -332,7 +332,7 @@ export function PrototypePlayerModal() {
             disabled={historyIdx >= history.length - 1}
             onClick={goForward}
             title="다음 화면"
-            className="rounded p-1.5 text-slate-200 hover:bg-white/10 disabled:opacity-30"
+            className="rounded-[6px] p-1.5 text-slate-200 hover:bg-white/10 disabled:opacity-30"
           >
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -340,7 +340,7 @@ export function PrototypePlayerModal() {
             type="button"
             onClick={restartEntry}
             title="시작 화면으로 재시작"
-            className="rounded p-1.5 text-slate-200 hover:bg-white/10"
+            className="rounded-[6px] p-1.5 text-slate-200 hover:bg-white/10"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -355,7 +355,7 @@ export function PrototypePlayerModal() {
                 key={ab.id}
                 type="button"
                 onClick={() => navigateTo(ab.id, 'fade')}
-                className={`flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`flex shrink-0 items-center gap-1 rounded-[8px] px-2.5 py-1 text-ui-sm font-semibold transition ${
                   active
                     ? 'bg-[#ff5436] text-white'
                     : 'bg-white/8 text-slate-300 hover:bg-white/15 hover:text-white'
@@ -372,7 +372,7 @@ export function PrototypePlayerModal() {
           })}
         </div>
 
-        <span className="hidden font-mono text-[10.5px] text-slate-400 md:inline">
+        <span className="hidden font-mono text-ui-xs text-slate-400 md:inline">
           연결된 핫스팟 {linkedNodeIds.size}개
         </span>
       </footer>

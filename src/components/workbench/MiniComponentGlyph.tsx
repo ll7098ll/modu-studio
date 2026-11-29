@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { CatalogCategory } from '@/types/studio';
+import { renderEssentialGlyph } from './EssentialGlyphs';
 
 interface MiniComponentGlyphProps {
   category: CatalogCategory;
@@ -25,6 +26,9 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
   const ok = 'var(--studio-socket)';
 
   const svgCls = 'h-9 w-14 shrink-0';
+
+  const essential = renderEssentialGlyph(type, { fg, sub, muted, line, surf, acc, svgCls });
+  if (essential) return essential;
 
   // --- Specific Per-Component Icons (All 67 shadcn/ui Primitives + Major Blocks) ---
   switch (type) {
@@ -1050,7 +1054,16 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'chart-live-ticker':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="4" y="13" width="56" height="14" rx="4" stroke={sub} strokeWidth="1.2" fill={surf} />
+          <rect
+            x="4"
+            y="13"
+            width="56"
+            height="14"
+            rx="4"
+            stroke={sub}
+            strokeWidth="1.2"
+            fill={surf}
+          />
           <rect x="8" y="18" width="12" height="4" rx="1.5" fill={acc} />
           <rect x="24" y="18" width="14" height="4" rx="1.5" fill={sub} />
           <rect x="42" y="18" width="14" height="4" rx="1.5" fill={muted} />
@@ -1060,7 +1073,16 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'estate-mortgage-calc':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="7" y="5" width="50" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <rect
+            x="7"
+            y="5"
+            width="50"
+            height="30"
+            rx="4"
+            stroke={sub}
+            strokeWidth="1.3"
+            fill={surf}
+          />
           <path d="M13 15 H51" stroke={line} strokeWidth="2.4" strokeLinecap="round" />
           <path d="M13 15 H36" stroke={acc} strokeWidth="2.4" strokeLinecap="round" />
           <circle cx="36" cy="15" r="3" fill={acc} />
@@ -1075,7 +1097,16 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
           {[8, 25, 42].map((x) => (
             <g key={x}>
-              <rect x={x} y="7" width="14" height="26" rx="3" stroke={sub} strokeWidth="1.2" fill={surf} />
+              <rect
+                x={x}
+                y="7"
+                width="14"
+                height="26"
+                rx="3"
+                stroke={sub}
+                strokeWidth="1.2"
+                fill={surf}
+              />
               <circle cx={x + 7} cy="15" r="3.5" fill={acc} fillOpacity="0.8" />
               <rect x={x + 2.5} y="22" width="9" height="2.4" rx="1" fill={sub} />
               <rect x={x + 3.5} y="26.5" width="7" height="2" rx="1" fill={muted} />
@@ -1089,11 +1120,30 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'mkt-newsletter-hero':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="6" y="7" width="52" height="26" rx="4" stroke={acc} strokeWidth="1.3" fill={surf} />
+          <rect
+            x="6"
+            y="7"
+            width="52"
+            height="26"
+            rx="4"
+            stroke={acc}
+            strokeWidth="1.3"
+            fill={surf}
+          />
           <rect x="11" y="12" width="24" height="3.5" rx="1.2" fill={fg} />
           <rect x="11" y="18" width="18" height="2.5" rx="1" fill={muted} />
           <rect x="11" y="24" width="14" height="5" rx="2" fill={acc} />
-          <rect x="42" y="12" width="11" height="16" rx="2" stroke={sub} strokeWidth="1.2" fill={line} fillOpacity="0.35" />
+          <rect
+            x="42"
+            y="12"
+            width="11"
+            height="16"
+            rx="2"
+            stroke={sub}
+            strokeWidth="1.2"
+            fill={line}
+            fillOpacity="0.35"
+          />
         </svg>
       );
     case 'mkt-brand-timeline':
@@ -1173,8 +1223,19 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'chart-progress-rings':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <polygon points="32,6 47,16 42,33 22,33 17,16" stroke={line} strokeWidth="1.2" fill="none" />
-          <polygon points="32,10 42,17 38,29 25,27 22,18" fill={acc} fillOpacity="0.28" stroke={acc} strokeWidth="1.5" />
+          <polygon
+            points="32,6 47,16 42,33 22,33 17,16"
+            stroke={line}
+            strokeWidth="1.2"
+            fill="none"
+          />
+          <polygon
+            points="32,10 42,17 38,29 25,27 22,18"
+            fill={acc}
+            fillOpacity="0.28"
+            stroke={acc}
+            strokeWidth="1.5"
+          />
         </svg>
       );
     case 'input-social-auth-stack':
@@ -1184,7 +1245,16 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'input-2fa-setup':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="10" y="5" width="44" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <rect
+            x="10"
+            y="5"
+            width="44"
+            height="30"
+            rx="4"
+            stroke={sub}
+            strokeWidth="1.3"
+            fill={surf}
+          />
           <rect x="15" y="10" width="34" height="5" rx="2" fill={acc} />
           <rect x="15" y="18" width="34" height="5" rx="2" fill={line} />
           <rect x="15" y="26" width="34" height="5" rx="2" stroke={sub} strokeWidth="1" />
@@ -1194,9 +1264,31 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'saas-invoice-preview':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="15" y="4" width="34" height="32" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
-          <circle cx="32" cy="13" r="4.5" fill={ok} fillOpacity="0.22" stroke={ok} strokeWidth="1.5" />
-          <path d="M29.5 13L31.2 14.8L34.8 11.2" stroke={ok} strokeWidth="1.5" strokeLinecap="round" />
+          <rect
+            x="15"
+            y="4"
+            width="34"
+            height="32"
+            rx="4"
+            stroke={sub}
+            strokeWidth="1.3"
+            fill={surf}
+          />
+          <circle
+            cx="32"
+            cy="13"
+            r="4.5"
+            fill={ok}
+            fillOpacity="0.22"
+            stroke={ok}
+            strokeWidth="1.5"
+          />
+          <path
+            d="M29.5 13L31.2 14.8L34.8 11.2"
+            stroke={ok}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
           <rect x="21" y="22" width="22" height="2.4" rx="1" fill={sub} />
           <rect x="24" y="27" width="16" height="2.4" rx="1" fill={muted} />
         </svg>
@@ -1212,7 +1304,16 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'mobile-habit-grid':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="7" y="5" width="50" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <rect
+            x="7"
+            y="5"
+            width="50"
+            height="30"
+            rx="4"
+            stroke={sub}
+            strokeWidth="1.3"
+            fill={surf}
+          />
           <circle cx="14" cy="13" r="2.6" fill={ok} />
           <rect x="20" y="11.5" width="30" height="3" rx="1" fill={fg} />
           <circle cx="14" cy="21" r="2.6" fill={acc} />
@@ -1264,7 +1365,16 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'estate-property-card':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="7" y="5" width="50" height="30" rx="4" stroke={sub} strokeWidth="1.3" fill={surf} />
+          <rect
+            x="7"
+            y="5"
+            width="50"
+            height="30"
+            rx="4"
+            stroke={sub}
+            strokeWidth="1.3"
+            fill={surf}
+          />
           <rect x="11" y="9" width="16" height="16" rx="3" fill={line} fillOpacity="0.65" />
           <rect x="31" y="10" width="21" height="3.2" rx="1.2" fill={fg} />
           <rect x="31" y="16" width="14" height="2.6" rx="1" fill={muted} />
@@ -1281,8 +1391,27 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'iot-thermostat-dial':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="18" y="4" width="28" height="32" rx="5" stroke={sub} strokeWidth="1.4" fill={surf} />
-          <rect x="22" y="8" width="20" height="13" rx="2.5" fill={acc} fillOpacity="0.24" stroke={acc} strokeWidth="1.2" />
+          <rect
+            x="18"
+            y="4"
+            width="28"
+            height="32"
+            rx="5"
+            stroke={sub}
+            strokeWidth="1.4"
+            fill={surf}
+          />
+          <rect
+            x="22"
+            y="8"
+            width="20"
+            height="13"
+            rx="2.5"
+            fill={acc}
+            fillOpacity="0.24"
+            stroke={acc}
+            strokeWidth="1.2"
+          />
           <rect x="22" y="24" width="16" height="2.6" rx="1" fill={fg} />
           <rect x="22" y="29" width="20" height="4" rx="1.5" fill={acc} />
         </svg>
@@ -1293,10 +1422,46 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'logistics-fleet-monitor':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="5" y="13" width="14" height="14" rx="3" stroke={sub} strokeWidth="1.2" fill={surf} />
-          <rect x="25" y="7" width="14" height="11" rx="3" stroke={acc} strokeWidth="1.4" fill={surf} />
-          <rect x="25" y="22" width="14" height="11" rx="3" stroke={sub} strokeWidth="1.2" fill={surf} />
-          <rect x="45" y="13" width="14" height="14" rx="3" stroke={ok} strokeWidth="1.3" fill={surf} />
+          <rect
+            x="5"
+            y="13"
+            width="14"
+            height="14"
+            rx="3"
+            stroke={sub}
+            strokeWidth="1.2"
+            fill={surf}
+          />
+          <rect
+            x="25"
+            y="7"
+            width="14"
+            height="11"
+            rx="3"
+            stroke={acc}
+            strokeWidth="1.4"
+            fill={surf}
+          />
+          <rect
+            x="25"
+            y="22"
+            width="14"
+            height="11"
+            rx="3"
+            stroke={sub}
+            strokeWidth="1.2"
+            fill={surf}
+          />
+          <rect
+            x="45"
+            y="13"
+            width="14"
+            height="14"
+            rx="3"
+            stroke={ok}
+            strokeWidth="1.3"
+            fill={surf}
+          />
           <path d="M19 20 H25 M39 12 L45 18 M39 27 L45 22" stroke={acc} strokeWidth="1.2" />
         </svg>
       );
@@ -1316,7 +1481,16 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
     case 'hr-attendance-widget':
       return (
         <svg viewBox="0 0 64 40" className={svgCls} fill="none" aria-hidden="true">
-          <rect x="6" y="6" width="52" height="28" rx="4" stroke={acc} strokeWidth="1.3" fill={surf} />
+          <rect
+            x="6"
+            y="6"
+            width="52"
+            height="28"
+            rx="4"
+            stroke={acc}
+            strokeWidth="1.3"
+            fill={surf}
+          />
           <circle cx="15" cy="14" r="3" fill={acc} />
           <rect x="21" y="12.5" width="22" height="3" rx="1" fill={fg} />
           <rect x="12" y="21" width="18" height="8" rx="2" fill={line} fillOpacity="0.6" />

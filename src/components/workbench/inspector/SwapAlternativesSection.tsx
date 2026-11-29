@@ -82,40 +82,40 @@ export function SwapAlternativesPanel({
       {/* Header Row */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
-          <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
-          <span className="truncate text-[11px] font-semibold text-[var(--studio-text)]">
+          <ArrowLeftRight className="h-4 w-4 shrink-0 text-[var(--studio-accent)]" />
+          <span className="truncate text-ui-sm font-semibold text-[var(--studio-text)]">
             {roleResult.roleLabel}
           </span>
         </div>
         <label
           title="체크하면 현재 블록의 가로/세로 크기를 유지한 채 UI만 교체합니다"
-          className="flex shrink-0 cursor-pointer items-center gap-1 text-[10px] text-[var(--studio-text-secondary)]"
+          className="flex shrink-0 cursor-pointer items-center gap-1 text-ui-xs text-[var(--studio-text-secondary)]"
         >
           <input
             type="checkbox"
             checked={keepSize}
             onChange={(e) => setKeepSize(e.target.checked)}
-            className="h-3 w-3 accent-[#ff5436]"
+            className="h-3.5 w-3.5 accent-[var(--studio-accent)]"
           />
           <span>크기 유지</span>
         </label>
       </div>
 
       {/* Mode Switcher Tabs: Same Role | Variants | Industries */}
-      <div className="grid grid-cols-3 gap-0.5 rounded-[6px] bg-[var(--studio-surface-subtle)] p-0.5 text-[10px] font-medium">
+      <div className="grid grid-cols-3 gap-0.5 rounded-[8px] bg-[var(--studio-surface-subtle)] p-0.5 text-ui-xs font-medium">
         <button
           type="button"
           onClick={() => {
             setTab('same-role');
             setQuery('');
           }}
-          className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-[5px] py-1 transition ${
+          className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-[8px] py-1 transition ${
             tab === 'same-role' && !query
               ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)] shadow-xs'
               : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
           }`}
         >
-          <Sparkles className="h-3 w-3" /> 같은 역할
+          <Sparkles className="h-3.5 w-3.5" /> 같은 역할
         </button>
         <button
           type="button"
@@ -123,7 +123,7 @@ export function SwapAlternativesPanel({
             setTab('variants');
             setQuery('');
           }}
-          className={`whitespace-nowrap rounded-[5px] py-1 transition ${
+          className={`whitespace-nowrap rounded-[8px] py-1 transition ${
             tab === 'variants' && !query
               ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)] shadow-xs'
               : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
@@ -137,25 +137,25 @@ export function SwapAlternativesPanel({
             setTab('industries');
             setQuery('');
           }}
-          className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-[5px] py-1 transition ${
+          className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-[8px] py-1 transition ${
             tab === 'industries' && !query
               ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)] shadow-xs'
               : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
           }`}
         >
-          <Building2 className="h-3 w-3" /> 분야별 UI
+          <Building2 className="h-3.5 w-3.5" /> 분야별 UI
         </button>
       </div>
 
       {/* Quick Search inside Swapper */}
       {tab !== 'variants' && (
         <div className="relative">
-          <Search className="pointer-events-none absolute top-2 left-2 h-3 w-3 text-[var(--studio-text-muted)]" />
+          <Search className="pointer-events-none absolute top-2 left-2 h-3.5 w-3.5 text-[var(--studio-text-muted)]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`${ALL_CATALOG_ITEMS.length}종 중 교체할 UI 검색 (예: 막대, 칸반, 병원, 항공...)`}
-            className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] pr-2 pl-7 text-[10.5px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+            className="h-8 w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] pr-2 pl-7 text-ui-xs text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
           />
         </div>
       )}
@@ -169,7 +169,7 @@ export function SwapAlternativesPanel({
               type="button"
               onClick={() => setIndustryId(pack.id)}
               title={pack.description}
-              className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-ui-xs font-medium transition ${
                 industryId === pack.id
                   ? 'bg-[var(--studio-accent)] text-white'
                   : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
@@ -193,20 +193,20 @@ export function SwapAlternativesPanel({
                     key={v.id}
                     type="button"
                     onClick={() => handleVariantChange(v.id, v.label)}
-                    className={`flex items-center justify-between gap-1 rounded-[6px] border px-2.5 py-2 text-left text-[11px] font-medium transition ${
+                    className={`flex items-center justify-between gap-1 rounded-[8px] border px-2.5 py-2 text-left text-ui-sm font-medium transition ${
                       active
-                        ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
+                        ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]'
                         : 'border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] text-[var(--studio-text)] hover:border-[var(--studio-border-strong)]'
                     }`}
                   >
                     <span className="truncate">{v.label}</span>
-                    {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+                    {active && <Check className="h-4 w-4 shrink-0" />}
                   </button>
                 );
               })}
             </div>
           ) : (
-            <div className="rounded-[6px] border border-dashed border-[var(--studio-border)] p-3 text-center text-[10.5px] text-[var(--studio-text-muted)]">
+            <div className="rounded-[8px] border border-dashed border-[var(--studio-border)] p-3 text-center text-ui-xs text-[var(--studio-text-muted)]">
               이 컴포넌트는 단일 변형입니다. <strong>[같은 역할]</strong> 또는{' '}
               <strong>[분야별 UI]</strong> 탭에서 다른 UI로 교체해 보세요.
             </div>
@@ -220,7 +220,7 @@ export function SwapAlternativesPanel({
           }`}
         >
           {displayedItems.length === 0 ? (
-            <div className="col-span-2 py-6 text-center text-[11px] text-[var(--studio-text-muted)]">
+            <div className="col-span-2 py-6 text-center text-ui-sm text-[var(--studio-text-muted)]">
               일치하는 대체 UI가 없습니다.
             </div>
           ) : (
@@ -237,7 +237,7 @@ export function SwapAlternativesPanel({
                   }
                 }}
                 title={`${item.koName} (${item.name}) — ${item.description}`}
-                className="group flex cursor-pointer flex-col items-center gap-1 overflow-hidden rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-1.5 text-left transition hover:border-[var(--studio-accent)] hover:bg-[var(--studio-elevated)]"
+                className="group flex cursor-pointer flex-col items-center gap-1 overflow-hidden rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-1.5 text-left transition hover:border-[var(--studio-accent)] hover:bg-[var(--studio-elevated)]"
               >
                 <ComponentMiniPreview
                   item={item}
@@ -247,10 +247,10 @@ export function SwapAlternativesPanel({
                   boxHeight={previewH}
                 />
                 <div className="w-full min-w-0 px-0.5">
-                  <div className="truncate text-[10px] font-semibold text-[var(--studio-text)] group-hover:text-[var(--studio-accent)]">
+                  <div className="truncate text-ui-xs font-semibold text-[var(--studio-text)] group-hover:text-[var(--studio-accent)]">
                     {getCanonicalShortName(item)}
                   </div>
-                  <div className="truncate text-[9px] text-[var(--studio-text-muted)]">
+                  <div className="truncate text-ui-xs text-[var(--studio-text-muted)]">
                     {item.koName.split('(')[0].trim()}
                   </div>
                 </div>

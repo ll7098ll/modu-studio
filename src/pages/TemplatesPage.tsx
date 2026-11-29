@@ -7,14 +7,14 @@ import {
   Layers,
   Monitor,
   Search,
+  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Tablet,
-  Wand2,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { SiteDialog } from '@/components/layout/SiteDialog';
 import {
@@ -46,19 +46,19 @@ import type { BrandKitConfig } from '@/types/studio';
 
 const FACETS: Array<{ id: TemplateFacet; label: string }> = [
   { id: 'all', label: '전체' },
-  { id: 'webapp-productivity', label: '협업 · 생산성 웹앱' },
-  { id: 'webapp-studio', label: '에디터 · 빌더 툴' },
-  { id: 'ai-dev', label: 'AI · 바이브코딩 · 개발' },
-  { id: 'landing', label: '랜딩 · 소개' },
-  { id: 'mobile', label: '모바일 앱 (390px)' },
-  { id: 'dashboard', label: '대시보드 · 어드민' },
-  { id: 'commerce', label: '쇼핑몰 · 상세페이지' },
-  { id: 'local-booking', label: '카페 · 병원 · 예약' },
-  { id: 'tablet-kiosk', label: '태블릿 · 키오스크' },
-  { id: 'auth-system', label: '인증 · 온보딩 · 시스템' },
-  { id: 'portfolio', label: '포트폴리오 · 위키' },
-  { id: 'flow', label: '멀티스크린 플로우' },
-  { id: 'event-community', label: '이벤트 · 커뮤니티' },
+  { id: 'local-booking', label: '가게 · 예약' },
+  { id: 'landing', label: '서비스 소개' },
+  { id: 'commerce', label: '쇼핑몰' },
+  { id: 'mobile', label: '휴대폰 앱' },
+  { id: 'dashboard', label: '관리자 화면' },
+  { id: 'portfolio', label: '포트폴리오' },
+  { id: 'event-community', label: '행사 · 모임' },
+  { id: 'webapp-productivity', label: '업무 도구' },
+  { id: 'webapp-studio', label: '편집 도구' },
+  { id: 'ai-dev', label: 'AI · 개발 도구' },
+  { id: 'tablet-kiosk', label: '태블릿 · 무인 주문' },
+  { id: 'auth-system', label: '로그인 · 가입' },
+  { id: 'flow', label: '여러 화면 묶음' },
 ];
 
 const SHELL_BADGE_LABEL: Partial<Record<ScreenLayoutShell, string>> = {
@@ -102,8 +102,6 @@ export function TemplatesPage() {
   const createNewProject = useStudioStore((s) => s.createNewProject);
   const applyBrandKit = useStudioStore((s) => s.applyBrandKit);
   const setCanvasViewMode = useCanvasSessionStore((s) => s.setCanvasViewMode);
-  const setKickoffWizardOpen = useCanvasSessionStore((s) => s.setKickoffWizardOpen);
-  const setInstantDesignModalOpen = useCanvasSessionStore((s) => s.setInstantDesignModalOpen);
 
   const [facet, setFacet] = useState<TemplateFacet>('all');
   const [deviceFilter, setDeviceFilter] = useState<'all' | 'desktop' | 'tablet' | 'mobile'>('all');
@@ -111,6 +109,7 @@ export function TemplatesPage() {
   const [industryFilter, setIndustryFilter] = useState<string>('all');
   const [flowOnly, setFlowOnly] = useState(false);
   const [query, setQuery] = useState('');
+  const [moreFilters, setMoreFilters] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
 
   const [previewTpl, setPreviewTpl] = useState<StarterTemplate | null>(null);
@@ -132,14 +131,6 @@ export function TemplatesPage() {
   useEffect(() => {
     if (filterKey) setVisibleCount(PAGE_STEP);
   }, [filterKey]);
-
-  const facetCounts = useMemo(() => {
-    const map = new Map<TemplateFacet, number>();
-    for (const f of FACETS) {
-      map.set(f.id, STARTER_TEMPLATES.filter((t) => templateMatchesFacet(t, f.id)).length);
-    }
-    return map;
-  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim();
@@ -211,99 +202,52 @@ export function TemplatesPage() {
           <div>
             <h1 className={pageTitle}>템플릿 갤러리</h1>
             <p className={`${pageLead} mt-1.5`}>
-              현대 웹앱(협업·AI·에디터·개발 툴)·랜딩·모바일 앱·키오스크·멀티플로우까지{' '}
-              <strong>{STARTER_TEMPLATES.length}종</strong>의 실무 템플릿을 바로 선택해 편집하세요.
+              만들고 싶은 것과 가장 비슷한 화면을 고르세요. 글자와 색, 순서는 고른 뒤에 바꿀 수
+              있어요.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setInstantDesignModalOpen(true)}
-              className={btnPrimary}
-            >
+            <Link to="/start" className={btnPrimary}>
               <Sparkles className="h-4 w-4" />
-              <span>한 줄로 시안 4안 자동 조합</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setKickoffWizardOpen(true)}
-              className={btnSecondary}
-            >
-              <Wand2 className="h-4 w-4 text-[var(--studio-component)]" />
-              <span>60초 마법사</span>
-            </button>
+              <span>종류부터 골라 시작하기</span>
+            </Link>
           </div>
         </div>
 
-        {/* Compact Smart Brand Kit Bar + Category Facets */}
-        <div className="mt-4 flex flex-col gap-2.5 rounded-[11px] border border-[var(--studio-border)] bg-[var(--studio-surface)] px-3.5 py-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-2">
-            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-bold">
-              <input
-                type="checkbox"
-                checked={brandPreviewOn}
-                onChange={(e) => setBrandPreviewOn(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#ff5436]"
-              />
-              <span>내 브랜드로 자동 미리채움</span>
-            </label>
-            <span className="hidden rounded bg-[var(--studio-accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--studio-accent)] sm:inline">
-              {INDUSTRY_CONTENT_PACKS.length}종 업종 팩
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+        {/* Search first, then the kinds of things people make. Everything else is opt-in. */}
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[240px] flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--studio-text-muted)]" />
             <input
-              value={brandDraft.brandName}
-              onChange={(e) => {
-                setBrandDraft((d) => ({ ...d, brandName: e.target.value }));
-                if (!brandPreviewOn) setBrandPreviewOn(true);
-              }}
-              placeholder="내 브랜드명 (예: 성수 로스터리)"
-              aria-label="내 브랜드명"
-              className={`${inputBase} h-7 w-40 text-[12px]`}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="무엇을 만드나요? 예: 카페, 쇼핑몰, 예약"
+              aria-label="템플릿 검색"
+              className={`${inputBase} h-11 w-full pr-10 pl-10 text-[15px]`}
             />
-            <select
-              value={brandDraft.industryId}
-              onChange={(e) => {
-                const pack = INDUSTRY_CONTENT_PACKS.find((p) => p.id === e.target.value);
-                if (pack) {
-                  setBrandDraft((d) => ({
-                    ...d,
-                    industryId: pack.id,
-                    tagline: pack.tagline,
-                    accentColor: pack.recommendedAccent,
-                    darkMode: pack.defaultDark,
-                  }));
-                  setBrandPreviewOn(true);
-                }
-              }}
-              aria-label="브랜드 키트 업종 선택"
-              className={`${inputBase} h-7 w-44 text-[12px]`}
-            >
-              {INDUSTRY_CONTENT_PACKS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.emoji} {p.label}
-                </option>
-              ))}
-            </select>
-            <label className="relative h-7 w-8 cursor-pointer overflow-hidden rounded-[6px] border border-[var(--studio-border-strong)]">
-              <input
-                type="color"
-                value={brandDraft.accentColor}
-                onChange={(e) => {
-                  setBrandDraft((d) => ({ ...d, accentColor: e.target.value }));
-                  setBrandPreviewOn(true);
-                }}
-                aria-label="브랜드 색상"
-                className="absolute -inset-2 h-12 w-12 cursor-pointer opacity-0"
-              />
-              <span
-                className="block h-full w-full"
-                style={{ background: brandDraft.accentColor }}
-              />
-            </label>
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="검색어 지우기"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
+          <button
+            type="button"
+            onClick={() => setMoreFilters((v) => !v)}
+            aria-expanded={moreFilters}
+            className={`${btnSecondary} h-11`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span>자세히 고르기</span>
+            {hasSecondaryFilters && (
+              <span className="h-2 w-2 rounded-full bg-[var(--studio-accent)]" />
+            )}
+          </button>
         </div>
 
         {/* Category Facets */}
@@ -321,125 +265,173 @@ export function TemplatesPage() {
               className={`${chip(facet === f.id)} shrink-0 whitespace-nowrap`}
             >
               <span>{f.label}</span>
-              <span className="font-mono text-[11px] opacity-75">{facetCounts.get(f.id) ?? 0}</span>
             </button>
           ))}
         </div>
 
-        {/* Multi-Filter Strip (Device, Industry, Flow-only, Search) */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Device Segmented Filter */}
-            <div
-              role="group"
-              aria-label="기기 뷰포트 필터"
-              className="flex items-center gap-0.5 rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface)] p-0.5 text-[11.5px] font-semibold"
-            >
-              {(
-                [
-                  ['all', '전체 기기', null],
-                  ['desktop', '웹', Monitor],
-                  ['tablet', '태블릿', Tablet],
-                  ['mobile', '모바일', Smartphone],
-                ] as const
-              ).map(([id, lbl, Icon]) => (
+        {moreFilters && (
+          <>
+            {/* Compact Smart Brand Kit Bar + Category Facets */}
+            <div className="mt-4 flex flex-col gap-2.5 rounded-[11px] border border-[var(--studio-border)] bg-[var(--studio-surface)] px-3.5 py-2.5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-center gap-2">
+                <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-bold">
+                  <input
+                    type="checkbox"
+                    checked={brandPreviewOn}
+                    onChange={(e) => setBrandPreviewOn(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-[#ff5436]"
+                  />
+                  <span>내 브랜드로 자동 미리채움</span>
+                </label>
+                <span className="hidden rounded bg-[var(--studio-accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--studio-accent)] sm:inline">
+                  {INDUSTRY_CONTENT_PACKS.length}종 업종 팩
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={brandDraft.brandName}
+                  onChange={(e) => {
+                    setBrandDraft((d) => ({ ...d, brandName: e.target.value }));
+                    if (!brandPreviewOn) setBrandPreviewOn(true);
+                  }}
+                  placeholder="내 브랜드명 (예: 성수 로스터리)"
+                  aria-label="내 브랜드명"
+                  className={`${inputBase} h-7 w-40 text-[12px]`}
+                />
+                <select
+                  value={brandDraft.industryId}
+                  onChange={(e) => {
+                    const pack = INDUSTRY_CONTENT_PACKS.find((p) => p.id === e.target.value);
+                    if (pack) {
+                      setBrandDraft((d) => ({
+                        ...d,
+                        industryId: pack.id,
+                        tagline: pack.tagline,
+                        accentColor: pack.recommendedAccent,
+                        darkMode: pack.defaultDark,
+                      }));
+                      setBrandPreviewOn(true);
+                    }
+                  }}
+                  aria-label="브랜드 키트 업종 선택"
+                  className={`${inputBase} h-7 w-44 text-[12px]`}
+                >
+                  {INDUSTRY_CONTENT_PACKS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.emoji} {p.label}
+                    </option>
+                  ))}
+                </select>
+                <label className="relative h-7 w-8 cursor-pointer overflow-hidden rounded-[6px] border border-[var(--studio-border-strong)]">
+                  <input
+                    type="color"
+                    value={brandDraft.accentColor}
+                    onChange={(e) => {
+                      setBrandDraft((d) => ({ ...d, accentColor: e.target.value }));
+                      setBrandPreviewOn(true);
+                    }}
+                    aria-label="브랜드 색상"
+                    className="absolute -inset-2 h-12 w-12 cursor-pointer opacity-0"
+                  />
+                  <span
+                    className="block h-full w-full"
+                    style={{ background: brandDraft.accentColor }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Multi-Filter Strip (Device, Industry, Flow-only, Search) */}
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Device Segmented Filter */}
+                <div
+                  role="group"
+                  aria-label="기기 뷰포트 필터"
+                  className="flex items-center gap-0.5 rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface)] p-0.5 text-[11.5px] font-semibold"
+                >
+                  {(
+                    [
+                      ['all', '전체 기기', null],
+                      ['desktop', '웹', Monitor],
+                      ['tablet', '태블릿', Tablet],
+                      ['mobile', '모바일', Smartphone],
+                    ] as const
+                  ).map(([id, lbl, Icon]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setDeviceFilter(id)}
+                      className={`flex h-7 items-center gap-1 rounded-[5px] px-2.5 transition ${
+                        deviceFilter === id
+                          ? 'bg-[var(--studio-accent)] text-white'
+                          : 'text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
+                      }`}
+                    >
+                      {Icon && <Icon className="h-3 w-3" />}
+                      <span>{lbl}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Industry Filter Dropdown */}
+                <select
+                  value={industryFilter}
+                  onChange={(e) => setIndustryFilter(e.target.value)}
+                  aria-label="업종 필터"
+                  className={`${inputBase} h-8 w-44 text-[12px]`}
+                >
+                  <option value="all">전체 업종 ({INDUSTRY_CONTENT_PACKS.length}종)</option>
+                  {INDUSTRY_CONTENT_PACKS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.emoji} {p.label}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Layout Shell Filter Dropdown */}
+                <select
+                  value={shellFilter}
+                  onChange={(e) => setShellFilter(e.target.value as 'all' | ScreenLayoutShell)}
+                  aria-label="앱 레이아웃 쉘 필터"
+                  className={`${inputBase} h-8 w-44 text-[12px]`}
+                >
+                  {SHELL_FILTER_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Multi-Screen Flow Toggle */}
                 <button
-                  key={id}
                   type="button"
-                  onClick={() => setDeviceFilter(id)}
-                  className={`flex h-7 items-center gap-1 rounded-[5px] px-2.5 transition ${
-                    deviceFilter === id
-                      ? 'bg-[var(--studio-accent)] text-white'
-                      : 'text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
+                  onClick={() => setFlowOnly((v) => !v)}
+                  aria-pressed={flowOnly}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition ${
+                    flowOnly
+                      ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
+                      : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
                   }`}
                 >
-                  {Icon && <Icon className="h-3 w-3" />}
-                  <span>{lbl}</span>
+                  <GitBranch className="h-3.5 w-3.5" />
+                  <span>멀티화면만</span>
                 </button>
-              ))}
+
+                {hasSecondaryFilters && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="text-[11.5px] font-semibold text-[var(--studio-text-muted)] underline-offset-2 hover:text-[var(--studio-text)] hover:underline"
+                  >
+                    초기화
+                  </button>
+                )}
+              </div>
             </div>
-
-            {/* Industry Filter Dropdown */}
-            <select
-              value={industryFilter}
-              onChange={(e) => setIndustryFilter(e.target.value)}
-              aria-label="업종 필터"
-              className={`${inputBase} h-8 w-44 text-[12px]`}
-            >
-              <option value="all">전체 업종 ({INDUSTRY_CONTENT_PACKS.length}종)</option>
-              {INDUSTRY_CONTENT_PACKS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.emoji} {p.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Layout Shell Filter Dropdown */}
-            <select
-              value={shellFilter}
-              onChange={(e) => setShellFilter(e.target.value as 'all' | ScreenLayoutShell)}
-              aria-label="앱 레이아웃 쉘 필터"
-              className={`${inputBase} h-8 w-44 text-[12px]`}
-            >
-              {SHELL_FILTER_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Multi-Screen Flow Toggle */}
-            <button
-              type="button"
-              onClick={() => setFlowOnly((v) => !v)}
-              aria-pressed={flowOnly}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition ${
-                flowOnly
-                  ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
-                  : 'border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
-              }`}
-            >
-              <GitBranch className="h-3.5 w-3.5" />
-              <span>멀티화면만</span>
-            </button>
-
-            {hasSecondaryFilters && (
-              <button
-                type="button"
-                onClick={resetAllFilters}
-                className="text-[11.5px] font-semibold text-[var(--studio-text-muted)] underline-offset-2 hover:text-[var(--studio-text)] hover:underline"
-              >
-                초기화
-              </button>
-            )}
-          </div>
-
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5 lg:flex-none">
-            <span className="shrink-0 font-mono text-[11.5px] text-[var(--studio-text-muted)]">
-              {filtered.length}종 결과
-            </span>
-            <div className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--studio-text-muted)]" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="검색 (예: 키오스크, ㅊㅊㅈ, HR)"
-                aria-label="템플릿 검색"
-                className={`${inputBase} h-8 w-full pr-8 pl-8 text-[12.5px]`}
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  aria-label="검색어 지우기"
-                  className="absolute top-1.5 right-1.5 rounded p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+          </>
+        )}
 
         {/* Lazy-Rendered Progressive Template Grid */}
         {filtered.length === 0 ? (
@@ -452,12 +444,8 @@ export function TemplatesPage() {
               <button type="button" onClick={resetAllFilters} className={btnSecondary}>
                 필터 초기화
               </button>
-              <button
-                type="button"
-                onClick={() => setInstantDesignModalOpen(true)}
-                className={btnPrimary}
-              >
-                한 줄 4안 자동 조합
+              <button type="button" onClick={() => navigate('/start')} className={btnPrimary}>
+                종류부터 고르기
               </button>
             </div>
           </div>
@@ -624,11 +612,11 @@ export function TemplatesPage() {
           </div>
           <button
             type="button"
-            onClick={() => setInstantDesignModalOpen(true)}
+            onClick={() => navigate('/start')}
             className={`${btnPrimary} shrink-0`}
           >
             <Sparkles className="h-4 w-4" />
-            <span>한 줄 4안 자동 조합</span>
+            <span>종류부터 고르기</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

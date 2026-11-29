@@ -80,8 +80,8 @@ export function ComponentCatalogView({
         aria-label="컴포넌트 카테고리"
         className={
           contained
-            ? 'w-64 shrink-0 overflow-y-auto border-r border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 text-xs'
-            : 'w-full shrink-0 rounded-[12px] border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 text-xs lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:w-64 lg:overflow-y-auto'
+            ? 'w-64 shrink-0 overflow-y-auto border-r border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 text-ui-sm'
+            : 'w-full shrink-0 rounded-[12px] border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 text-ui-sm lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:w-64 lg:overflow-y-auto'
         }
       >
         <div className="mb-3 space-y-1.5">
@@ -93,16 +93,16 @@ export function ComponentCatalogView({
               setSuperGroup('all');
               setCategory('all');
             }}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 font-semibold transition ${
+            className={`flex w-full items-center justify-between rounded-ui px-4 py-3 font-semibold transition ${
               shadcnOnly && !industryPackId
                 ? 'bg-[var(--studio-accent)] text-white'
                 : 'bg-[var(--studio-elevated)] text-[var(--studio-text)] hover:bg-[var(--studio-hover)]'
             }`}
           >
             <span className="flex items-center gap-1.5">
-              <Layers className="h-3.5 w-3.5" /> shadcn/ui 기본 요소
+              <Layers className="h-4 w-4" /> shadcn/ui 기본 요소
             </span>
-            <span className="font-mono text-[10px] opacity-90">
+            <span className="font-mono text-ui-xs opacity-90">
               {SHADCN_PRIMITIVE_CATALOG.length}
             </span>
           </button>
@@ -115,14 +115,14 @@ export function ComponentCatalogView({
               setSuperGroup('all');
               setCategory('all');
             }}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 font-semibold transition ${
+            className={`flex w-full items-center justify-between rounded-ui px-4 py-3 font-semibold transition ${
               !shadcnOnly && !industryPackId && superGroup === 'all' && category === 'all'
                 ? 'bg-[var(--studio-accent)] text-white'
                 : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
             }`}
           >
             <span>전체 컴포넌트 보기</span>
-            <span className="font-mono text-[10px] opacity-85">{ALL_CATALOG_ITEMS.length}</span>
+            <span className="font-mono text-ui-xs opacity-85">{ALL_CATALOG_ITEMS.length}</span>
           </button>
         </div>
 
@@ -144,14 +144,14 @@ export function ComponentCatalogView({
                     setSuperGroup(grp.id);
                     setCategory('all');
                   }}
-                  className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[11px] font-bold transition ${
+                  className={`flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-ui-sm font-bold transition ${
                     grpActive
-                      ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent)] ring-1 ring-[var(--studio-accent)]/50'
+                      ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)] ring-1 ring-[var(--studio-accent)]/50'
                       : 'text-[var(--studio-text)] hover:bg-[var(--studio-hover)]'
                   }`}
                 >
                   <span className="truncate">{grp.koName}</span>
-                  <span className="font-mono text-[10px] text-[var(--studio-text-muted)]">
+                  <span className="font-mono text-ui-xs text-[var(--studio-text-muted)]">
                     {grpCount}
                   </span>
                 </button>
@@ -171,7 +171,7 @@ export function ComponentCatalogView({
                           setSuperGroup(grp.id);
                           setCategory(cat.id);
                         }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-left transition ${
                           active
                             ? 'bg-[var(--studio-accent)] text-white'
                             : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
@@ -183,9 +183,9 @@ export function ComponentCatalogView({
                             style={{ background: cat.accentColor }}
                           />
                           <div className="min-w-0">
-                            <div className="truncate text-[11px] font-medium">{cat.koName}</div>
+                            <div className="truncate text-ui-sm font-medium">{cat.koName}</div>
                             <div
-                              className={`truncate font-mono text-[9px] ${
+                              className={`truncate font-mono text-ui-xs ${
                                 active ? 'text-white/80' : 'text-[var(--studio-text-muted)]'
                               }`}
                             >
@@ -193,7 +193,7 @@ export function ComponentCatalogView({
                             </div>
                           </div>
                         </div>
-                        <span className="shrink-0 font-mono text-[10px] opacity-75">
+                        <span className="shrink-0 font-mono text-ui-xs opacity-75">
                           {categoryCounts.get(cat.id) ?? 0}
                         </span>
                       </button>
@@ -224,21 +224,21 @@ export function ComponentCatalogView({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="shadcn/ui · 분야별 UI 검색 (예: Button, 병원, 항공권, 호가창, 퀴즈, ㅊㅌ...)"
                 aria-label="컴포넌트 검색"
-                className="w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] py-2 pr-8 pl-9 text-xs text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
+                className="w-full rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] py-2 pr-8 pl-9 text-ui-sm text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="검색어 지우기"
-                  className="absolute top-2 right-2.5 rounded p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
+                  className="absolute top-2 right-2.5 rounded-[6px] p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-[var(--studio-text-secondary)]">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
+            <div className="flex items-center gap-2 text-ui-sm text-[var(--studio-text-secondary)]">
+              <Sparkles className="h-4 w-4 text-[var(--studio-accent)]" />
               <span>
                 검색 결과{' '}
                 <strong className="font-mono text-[var(--studio-text)]">
@@ -250,7 +250,7 @@ export function ComponentCatalogView({
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <span className="shrink-0 text-[10px] font-semibold text-[var(--studio-text-muted)]">
+            <span className="shrink-0 text-ui-xs font-semibold text-[var(--studio-text-muted)]">
               분야별 팩:
             </span>
             {INDUSTRY_PACKS.map((pack) => {
@@ -263,7 +263,7 @@ export function ComponentCatalogView({
                     setIndustryPackId(active ? null : pack.id);
                     if (!active) setShadcnOnly(false);
                   }}
-                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-ui-xs font-medium transition ${
                     active
                       ? 'bg-[var(--studio-accent)] text-white'
                       : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
@@ -279,10 +279,10 @@ export function ComponentCatalogView({
         <div className={contained ? 'flex-1 overflow-y-auto p-5' : ''}>
           {filteredItems.length === 0 ? (
             <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-[12px] border border-dashed border-[var(--studio-border-strong)] text-center text-[var(--studio-text-muted)]">
-              <div className="text-sm font-semibold text-[var(--studio-text)]">
+              <div className="text-ui-md font-semibold text-[var(--studio-text)]">
                 일치하는 컴포넌트가 없습니다
               </div>
-              <p className="text-xs">
+              <p className="text-ui-sm">
                 다른 검색어를 입력하거나 좌측에서 [전체 컴포넌트 보기]를 선택해 보세요.
               </p>
             </div>
@@ -295,7 +295,7 @@ export function ComponentCatalogView({
                 return (
                   <div
                     key={item.type}
-                    className="group flex flex-col justify-between rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 transition hover:border-[var(--studio-border-strong)]"
+                    className="group flex flex-col justify-between rounded-card border border-[var(--studio-border)] bg-[var(--studio-surface)] p-3 transition hover:border-[var(--studio-border-strong)]"
                   >
                     <div>
                       <div className="mb-2.5 flex justify-center">
@@ -311,22 +311,22 @@ export function ComponentCatalogView({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-xs font-bold text-[var(--studio-text)]">
+                            <span className="truncate text-ui-sm font-bold text-[var(--studio-text)]">
                               {getCanonicalShortName(item)}
                             </span>
                             {isShadcn && (
-                              <span className="shrink-0 rounded bg-[var(--studio-accent-soft)] px-1 py-0.5 font-mono text-[8.5px] font-semibold text-[var(--studio-accent)]">
+                              <span className="shrink-0 rounded-[6px] bg-[var(--studio-accent-soft)] px-1 py-0.5 font-mono text-ui-xs font-semibold text-[var(--studio-accent-text)]">
                                 shadcn
                               </span>
                             )}
                           </div>
-                          <div className="truncate text-[10.5px] text-[var(--studio-text-secondary)]">
+                          <div className="truncate text-ui-xs text-[var(--studio-text-secondary)]">
                             {item.koName}
                           </div>
                         </div>
                         {cat && (
                           <span
-                            className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold"
+                            className="shrink-0 rounded-[6px] px-1.5 py-0.5 text-ui-xs font-semibold"
                             style={{
                               background: `${cat.accentColor}22`,
                               color: cat.accentColor,
@@ -337,26 +337,26 @@ export function ComponentCatalogView({
                         )}
                       </div>
 
-                      <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-[var(--studio-text-muted)]">
+                      <p className="mt-1.5 line-clamp-2 text-ui-sm leading-snug text-[var(--studio-text-muted)]">
                         {item.description}
                       </p>
 
-                      <div className="mt-2 flex flex-wrap items-center gap-1 text-[9px]">
-                        <span className="rounded bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-[var(--studio-text-secondary)]">
+                      <div className="mt-2 flex flex-wrap items-center gap-1 text-ui-xs">
+                        <span className="rounded-[6px] bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-[var(--studio-text-secondary)]">
                           {item.defaultSize.width}×{item.defaultSize.height}
                         </span>
                         {hasSockets && (
-                          <span className="rounded bg-[var(--studio-socket-soft)] px-1.5 py-0.5 font-semibold text-[var(--studio-socket)]">
+                          <span className="rounded-[6px] bg-[var(--studio-socket-soft)] px-1.5 py-0.5 font-semibold text-[var(--studio-socket)]">
                             소켓 결합
                           </span>
                         )}
                         {item.composability.providesTags.includes('OVERLAY_PANEL') && (
-                          <span className="rounded bg-[var(--studio-warn-soft)] px-1.5 py-0.5 font-semibold text-[var(--studio-warn)]">
+                          <span className="rounded-[6px] bg-[var(--studio-warn-soft)] px-1.5 py-0.5 font-semibold text-[var(--studio-warn)]">
                             오버레이
                           </span>
                         )}
                         {item.composability.providesTags.includes('STATE_LAYER') && (
-                          <span className="rounded bg-[var(--studio-danger-soft)] px-1.5 py-0.5 font-semibold text-[var(--studio-danger)]">
+                          <span className="rounded-[6px] bg-[var(--studio-danger-soft)] px-1.5 py-0.5 font-semibold text-[var(--studio-danger)]">
                             상태 적층
                           </span>
                         )}
@@ -367,15 +367,15 @@ export function ComponentCatalogView({
                       <button
                         type="button"
                         onClick={() => onPrimaryAction(item)}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--studio-accent)] py-1.5 text-[11px] font-bold text-white transition hover:bg-[var(--studio-accent-hover)]"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-ui bg-[var(--studio-accent)] py-1.5 text-ui-sm font-bold text-white transition hover:bg-[var(--studio-accent-hover)]"
                       >
-                        <Plus className="h-3.5 w-3.5" /> {primaryActionLabel}
+                        <Plus className="h-4 w-4" /> {primaryActionLabel}
                       </button>
                       {onInspectItem && (
                         <button
                           type="button"
                           onClick={() => onInspectItem(item)}
-                          className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--studio-text-secondary)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                          className="rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-2.5 py-1.5 text-ui-sm font-semibold text-[var(--studio-text-secondary)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                         >
                           상세
                         </button>

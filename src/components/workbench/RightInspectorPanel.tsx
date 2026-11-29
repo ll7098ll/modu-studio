@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { Segmented } from '@/components/ui';
 import { ScrubInput } from '@/components/ui/ScrubInput';
 import { PrototypeTabContent } from '@/components/workbench/inspector/PrototypeTabContent';
 import { StyleOverrideSection } from '@/components/workbench/inspector/StyleOverrideSection';
@@ -37,7 +38,7 @@ import { SystemTabContent } from '@/components/workbench/inspector/SystemTabCont
 import { buildItemCountPropPatch, getItemCountControls } from '@/engines/sandbox/itemCount';
 import { runOfflineUxLint } from '@/engines/ux-lint/analyzer';
 import { getCatalogItem } from '@/registry/catalog';
-import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
+import { type RightInspectorTab, useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 import type { ContainerMode, TechStackPreset } from '@/types/studio';
 
@@ -79,46 +80,37 @@ export function RightInspectorPanel() {
 
   return (
     <aside className="flex h-full flex-col border-l border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] select-none">
-      {/* Figma-style 3-Tab Header: Design | Prototype | System */}
-      <div
-        role="tablist"
-        className="flex h-9 shrink-0 items-center gap-1 border-b border-[var(--studio-border)] px-2"
-      >
-        {(
-          [
-            ['design', '디자인'],
-            ['prototype', '프로토타입'],
-            ['system', '시스템'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={rightTab === id}
-            onClick={() => setRightTab(id)}
-            className={`relative flex h-9 items-center gap-1.5 px-2 text-[11.5px] font-medium transition ${
-              rightTab === id
-                ? 'text-[var(--studio-text)]'
-                : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text-secondary)]'
-            }`}
-          >
-            <span>{label}</span>
-            {id === 'system' && lintIssues.length > 0 && (
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--studio-warn)]" />
-            )}
-            {rightTab === id && (
-              <span className="absolute right-1.5 bottom-0 left-1.5 h-[1.5px] rounded-full bg-[var(--studio-text)]" />
-            )}
-          </button>
-        ))}
+      {/* Design | Prototype | System — the same segmented control the Easy panels use */}
+      <div className="shrink-0 border-b border-[var(--studio-border)] px-3 py-2.5">
+        <Segmented<RightInspectorTab>
+          label="속성 패널 탭"
+          size="sm"
+          value={rightTab}
+          onChange={setRightTab}
+          options={[
+            { value: 'design', label: '디자인' },
+            { value: 'prototype', label: '프로토타입' },
+            {
+              value: 'system',
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  시스템
+                  {lintIssues.length > 0 && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--studio-warn)]" />
+                  )}
+                </span>
+              ),
+              title: lintIssues.length > 0 ? `점검 항목 ${lintIssues.length}건` : undefined,
+            },
+          ]}
+        />
       </div>
 
       {/* =================================================================
           TAB 1: DESIGN INSPECTOR (Figma / Adobe XD Property Inspector)
          ================================================================= */}
       {rightTab === 'design' && (
-        <div className="flex-1 overflow-y-auto text-[11.5px]">
+        <div className="flex-1 overflow-y-auto text-ui-sm">
           {/* Pinned Top Alignment Bar (Figma signature: always available for 1 or N nodes) */}
           {selectedNodes.length >= 1 && (
             <div className="flex items-center justify-between border-b border-[var(--studio-border)] px-2 py-1.5">
@@ -144,9 +136,9 @@ export function RightInspectorPanel() {
                     title={title}
                     aria-label={title}
                     onClick={() => useStudioStore.getState().alignNodes(selectedIds, mode)}
-                    className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[var(--studio-text-secondary)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] disabled:opacity-25 disabled:hover:bg-transparent"
+                    className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--studio-text-secondary)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] disabled:opacity-25 disabled:hover:bg-transparent"
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-4 w-4" />
                   </button>
                 );
               })}
@@ -156,8 +148,8 @@ export function RightInspectorPanel() {
           {/* CASE A: NO SELECTION -> ARTBOARD FRAME + CONTEXT + REFERENCE LAYERS */}
           {selectedNodes.length === 0 && (
             <>
-              <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-                <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+              <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+                <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                   프레임 · 아트보드
                 </h3>
                 <div className="space-y-1.5">
@@ -194,35 +186,35 @@ export function RightInspectorPanel() {
                             height: Number(h),
                           })
                         }
-                        className="h-6 rounded-[4px] bg-[var(--studio-elevated)] text-[10.5px] font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                        className="h-7 rounded-[6px] bg-[var(--studio-elevated)] text-ui-xs font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                       >
                         {String(lbl)}
                       </button>
                     ))}
                   </div>
                   <label className="block space-y-1 pt-0.5">
-                    <span className="text-[10px] text-[var(--studio-text-muted)]">화면 이름</span>
+                    <span className="text-ui-xs text-[var(--studio-text-muted)]">화면 이름</span>
                     <input
                       value={artboard.name}
                       onChange={(e) =>
                         useStudioStore.getState().updateArtboard({ name: e.target.value })
                       }
-                      className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 text-[11.5px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+                      className="h-8 w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
                     />
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
                     <label className="space-y-1">
-                      <span className="text-[10px] text-[var(--studio-text-muted)]">라우트</span>
+                      <span className="text-ui-xs text-[var(--studio-text-muted)]">라우트</span>
                       <input
                         value={artboard.route}
                         onChange={(e) =>
                           useStudioStore.getState().updateArtboard({ route: e.target.value })
                         }
-                        className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 font-mono text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+                        className="h-8 w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 font-mono text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
                       />
                     </label>
                     <div className="space-y-1">
-                      <span className="block text-[10px] text-[var(--studio-text-muted)]">
+                      <span className="block text-ui-xs text-[var(--studio-text-muted)]">
                         Fold 선
                       </span>
                       <ScrubInput
@@ -239,23 +231,23 @@ export function RightInspectorPanel() {
                 </div>
               </section>
 
-              <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-                <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+              <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+                <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                   AI 스펙 컨텍스트
                 </h3>
                 <label className="block space-y-1">
-                  <span className="text-[10px] text-[var(--studio-text-muted)]">제품 설명</span>
+                  <span className="text-ui-xs text-[var(--studio-text-muted)]">제품 설명</span>
                   <textarea
                     rows={2}
                     value={project.description}
                     onChange={(e) =>
                       useStudioStore.getState().updateProjectMeta({ description: e.target.value })
                     }
-                    className="w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] p-2 text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+                    className="w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] p-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-[10px] text-[var(--studio-text-muted)]">타겟 사용자</span>
+                  <span className="text-ui-xs text-[var(--studio-text-muted)]">타겟 사용자</span>
                   <input
                     value={project.targetAudience}
                     onChange={(e) =>
@@ -263,13 +255,11 @@ export function RightInspectorPanel() {
                         .getState()
                         .updateProjectMeta({ targetAudience: e.target.value })
                     }
-                    className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+                    className="h-8 w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-[10px] text-[var(--studio-text-muted)]">
-                    구현 기술 스택
-                  </span>
+                  <span className="text-ui-xs text-[var(--studio-text-muted)]">구현 기술 스택</span>
                   <select
                     value={project.techStack}
                     onChange={(e) =>
@@ -277,7 +267,7 @@ export function RightInspectorPanel() {
                         .getState()
                         .updateProjectMeta({ techStack: e.target.value as TechStackPreset })
                     }
-                    className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
+                    className="h-8 w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
                   >
                     <option value="react-tailwind-shadcn">React + Tailwind v4 + shadcn/ui</option>
                     <option value="nextjs-tailwind">Next.js App Router + Tailwind</option>
@@ -291,18 +281,18 @@ export function RightInspectorPanel() {
 
               {/* Reference Overlays Manager (Onion-Skin / Side-Board opacity & mode) */}
               {artboard.referenceOverlays.length > 0 && (
-                <section className="space-y-2 px-3 py-2.5">
-                  <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+                <section className="space-y-2 px-4 py-3.5">
+                  <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                     레퍼런스 레이어 ({artboard.referenceOverlays.length})
                   </h3>
                   <div className="space-y-2">
                     {artboard.referenceOverlays.map((ref) => (
                       <div
                         key={ref.id}
-                        className="space-y-1.5 rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2"
+                        className="space-y-1.5 rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2"
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="truncate text-[11px] font-medium">{ref.name}</span>
+                          <span className="truncate text-ui-sm font-medium">{ref.name}</span>
                           <div className="flex items-center gap-0.5">
                             <button
                               type="button"
@@ -312,12 +302,12 @@ export function RightInspectorPanel() {
                                   .getState()
                                   .updateReferenceOverlay(ref.id, { visible: !ref.visible })
                               }
-                              className="rounded p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
+                              className="rounded-[6px] p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
                             >
                               {ref.visible ? (
-                                <Eye className="h-3 w-3" />
+                                <Eye className="h-3.5 w-3.5" />
                               ) : (
-                                <EyeOff className="h-3 w-3" />
+                                <EyeOff className="h-3.5 w-3.5" />
                               )}
                             </button>
                             <button
@@ -326,9 +316,9 @@ export function RightInspectorPanel() {
                               onClick={() =>
                                 useStudioStore.getState().removeReferenceOverlay(ref.id)
                               }
-                              className="rounded p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-danger)]"
+                              className="rounded-[6px] p-1 text-[var(--studio-text-muted)] hover:text-[var(--studio-danger)]"
                             >
-                              <Trash2 className="h-3 w-3" />
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
@@ -341,7 +331,7 @@ export function RightInspectorPanel() {
                                 opacity: ref.mode === 'onion-skin' ? 1 : 0.25,
                               })
                             }
-                            className="h-6 rounded-[4px] bg-[var(--studio-elevated)] px-2 text-[10px] font-medium text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
+                            className="h-7 rounded-[6px] bg-[var(--studio-elevated)] px-2 text-ui-xs font-medium text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
                           >
                             {ref.mode === 'onion-skin' ? '트레이싱 오버레이' : '사이드 보드'}
                           </button>
@@ -356,9 +346,9 @@ export function RightInspectorPanel() {
                                 .getState()
                                 .updateReferenceOverlay(ref.id, { opacity: Number(e.target.value) })
                             }
-                            className="h-1 flex-1 accent-[#ff5436]"
+                            className="h-1 flex-1 accent-[var(--studio-accent)]"
                           />
-                          <span className="w-7 text-right font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+                          <span className="w-7 text-right font-mono text-ui-xs text-[var(--studio-text-muted)]">
                             {Math.round(ref.opacity * 100)}%
                           </span>
                         </div>
@@ -373,9 +363,9 @@ export function RightInspectorPanel() {
           {/* CASE B: MULTI-SELECTION */}
           {selectedNodes.length >= 2 && (
             <>
-              <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
+              <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[var(--studio-text)]">
+                  <span className="text-ui-sm font-semibold text-[var(--studio-text)]">
                     {selectedNodes.length}개 레이어 선택됨
                   </span>
                   <button
@@ -384,10 +374,10 @@ export function RightInspectorPanel() {
                       useStudioStore.getState().deleteNodes(selectedIds);
                       selectOnly(null);
                     }}
-                    className="rounded-[4px] p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)]"
+                    className="rounded-[6px] p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)]"
                     title="선택 레이어 모두 삭제"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
 
@@ -401,9 +391,9 @@ export function RightInspectorPanel() {
                         toast.success('그룹(⌘G)으로 묶었습니다.');
                       }
                     }}
-                    className="flex h-7 items-center justify-center gap-1.5 rounded-[5px] bg-[var(--studio-elevated)] text-[11px] font-medium text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
+                    className="flex h-8 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--studio-elevated)] text-ui-sm font-medium text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
                   >
-                    <Group className="h-3.5 w-3.5" /> 그룹 (⌘G)
+                    <Group className="h-4 w-4" /> 그룹 (⌘G)
                   </button>
                   <button
                     type="button"
@@ -414,9 +404,9 @@ export function RightInspectorPanel() {
                         toast.success('오토 레이아웃(⇧A)으로 구성했습니다.');
                       }
                     }}
-                    className="flex h-7 items-center justify-center gap-1.5 rounded-[5px] bg-[var(--studio-accent)] text-[11px] font-semibold text-white hover:bg-[var(--studio-accent-hover)]"
+                    className="flex h-8 items-center justify-center gap-1.5 rounded-[8px] bg-[var(--studio-accent)] text-ui-sm font-semibold text-white hover:bg-[var(--studio-accent-hover)]"
                   >
-                    <Layers className="h-3.5 w-3.5" /> 오토 레이아웃
+                    <Layers className="h-4 w-4" /> 오토 레이아웃
                   </button>
                 </div>
               </section>
@@ -426,8 +416,8 @@ export function RightInspectorPanel() {
                 currentStyle={selectedNodes[0]?.styleOverride}
               />
 
-              <section className="space-y-1.5 px-3 py-2.5">
-                <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+              <section className="space-y-1.5 px-4 py-3.5">
+                <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                   라이브러리 컴포넌트로 저장
                 </h3>
                 <div className="flex gap-1.5">
@@ -435,14 +425,14 @@ export function RightInspectorPanel() {
                     value={prefabName}
                     onChange={(e) => setPrefabName(e.target.value)}
                     placeholder="컴포넌트 이름..."
-                    className="h-7 flex-1 rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
+                    className="h-8 flex-1 rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleSavePrefab}
-                    className="flex h-7 items-center gap-1 rounded-[5px] bg-[var(--studio-component)] px-2.5 text-[11px] font-semibold text-white hover:brightness-110"
+                    className="flex h-8 items-center gap-1 rounded-[8px] bg-[var(--studio-component)] px-2.5 text-ui-sm font-semibold text-white hover:brightness-110"
                   >
-                    <Bookmark className="h-3 w-3" /> 저장
+                    <Bookmark className="h-3.5 w-3.5" /> 저장
                   </button>
                 </div>
               </section>
@@ -453,10 +443,10 @@ export function RightInspectorPanel() {
           {singleNode && (
             <>
               {/* Identity Header */}
-              <section className="flex items-center justify-between gap-2 border-b border-[var(--studio-border)] px-3 py-2">
+              <section className="flex items-center justify-between gap-2 border-b border-[var(--studio-border)] px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="shrink-0 rounded-[3px] bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[var(--studio-accent)]">
+                    <span className="shrink-0 rounded-[5px] bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-ui-xs font-semibold text-[var(--studio-accent-text)]">
                       {singleNode.markId}
                     </span>
                     <input
@@ -467,10 +457,10 @@ export function RightInspectorPanel() {
                         })
                       }
                       aria-label="레이어 이름"
-                      className="min-w-0 flex-1 truncate rounded-[4px] bg-transparent px-1 py-0.5 text-[12px] font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)] focus:bg-[var(--studio-elevated)] focus:outline-none"
+                      className="min-w-0 flex-1 truncate rounded-[6px] bg-transparent px-1 py-0.5 text-ui-sm font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)] focus:bg-[var(--studio-elevated)] focus:outline-none"
                     />
                   </div>
-                  <div className="mt-0.5 pl-1 font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+                  <div className="mt-0.5 pl-1 font-mono text-ui-xs text-[var(--studio-text-muted)]">
                     {singleNode.componentType}
                   </div>
                 </div>
@@ -481,9 +471,9 @@ export function RightInspectorPanel() {
                       type="button"
                       title="호스트에서 분리"
                       onClick={() => useStudioStore.getState().detachNodeToRoot(singleNode.id)}
-                      className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[var(--studio-warn)] hover:bg-[var(--studio-warn-soft)]"
+                      className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--studio-warn)] hover:bg-[var(--studio-warn-soft)]"
                     >
-                      <Unlink2 className="h-3.5 w-3.5" />
+                      <Unlink2 className="h-4 w-4" />
                     </button>
                   )}
                   {singleNode.childIds.length > 0 && (
@@ -494,9 +484,9 @@ export function RightInspectorPanel() {
                         const released = useStudioStore.getState().ungroupNode(singleNode.id);
                         setSelectedIds(released);
                       }}
-                      className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                      className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                     >
-                      <Ungroup className="h-3.5 w-3.5" />
+                      <Ungroup className="h-4 w-4" />
                     </button>
                   )}
                   <button
@@ -506,9 +496,9 @@ export function RightInspectorPanel() {
                       const dupes = useStudioStore.getState().duplicateNodes([singleNode.id]);
                       if (dupes[0]) selectOnly(dupes[0]);
                     }}
-                    className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                    className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                   >
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
@@ -517,15 +507,15 @@ export function RightInspectorPanel() {
                       useStudioStore.getState().deleteNodes([singleNode.id]);
                       selectOnly(null);
                     }}
-                    className="flex h-6 w-6 items-center justify-center rounded-[4px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)]"
+                    className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)]"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </section>
 
               {/* ★ 1-Click Visual UI/UX Alternative Swapper (Front & Center on Selection!) */}
-              <section className="border-b border-[var(--studio-border)] px-3 py-2.5">
+              <section className="border-b border-[var(--studio-border)] px-4 py-3.5">
                 <SwapAlternativesPanel node={singleNode} />
               </section>
 
@@ -536,13 +526,13 @@ export function RightInspectorPanel() {
                 return (
                   <section
                     data-inspector-item-counts="true"
-                    className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5"
+                    className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5"
                   >
                     <div className="flex items-center justify-between">
-                      <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+                      <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                         항목 개수 · 구조
                       </h3>
-                      <span className="font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+                      <span className="font-mono text-ui-xs text-[var(--studio-text-muted)]">
                         클릭해 즉시 증감
                       </span>
                     </div>
@@ -550,13 +540,13 @@ export function RightInspectorPanel() {
                       {countControls.map(({ spec, count }) => (
                         <div
                           key={spec.id}
-                          className="flex items-center justify-between gap-2 rounded-[5px] bg-[var(--studio-elevated)] px-2 py-1.5"
+                          className="flex items-center justify-between gap-2 rounded-[8px] bg-[var(--studio-elevated)] px-2 py-1.5"
                         >
                           <div className="min-w-0">
-                            <span className="text-[11px] font-medium text-[var(--studio-text)]">
+                            <span className="text-ui-sm font-medium text-[var(--studio-text)]">
                               {spec.label} 수
                             </span>
-                            <span className="ml-1.5 font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+                            <span className="ml-1.5 font-mono text-ui-xs text-[var(--studio-text-muted)]">
                               ({spec.min}–{spec.max})
                             </span>
                           </div>
@@ -575,11 +565,11 @@ export function RightInspectorPanel() {
                                   useStudioStore.getState().updateNodeProps(singleNode.id, patch);
                                 }
                               }}
-                              className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)] disabled:opacity-30"
+                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)] disabled:opacity-30"
                             >
-                              <Minus className="h-3 w-3" />
+                              <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span className="min-w-[34px] text-center font-mono text-[11.5px] font-bold text-[var(--studio-accent)]">
+                            <span className="min-w-[34px] text-center font-mono text-ui-sm font-bold text-[var(--studio-accent)]">
                               {count}
                               {spec.unit ?? ''}
                             </span>
@@ -597,9 +587,9 @@ export function RightInspectorPanel() {
                                   useStudioStore.getState().updateNodeProps(singleNode.id, patch);
                                 }
                               }}
-                              className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)] disabled:opacity-30"
+                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)] disabled:opacity-30"
                             >
-                              <Plus className="h-3 w-3" />
+                              <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
@@ -610,10 +600,8 @@ export function RightInspectorPanel() {
               })()}
 
               {/* Position, Dimensions, Opacity & Z-Order */}
-              <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-                <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
-                  위치 및 크기
-                </h3>
+              <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+                <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">위치 및 크기</h3>
                 {singleNode.parentId === null && (
                   <div className="grid grid-cols-2 gap-1.5">
                     <ScrubInput
@@ -678,7 +666,7 @@ export function RightInspectorPanel() {
                     }
                   />
                   {singleNode.parentId === null && (
-                    <div className="grid grid-cols-4 gap-0.5 rounded-[5px] bg-[var(--studio-elevated)] p-0.5">
+                    <div className="grid grid-cols-4 gap-0.5 rounded-[8px] bg-[var(--studio-elevated)] p-0.5">
                       {(
                         [
                           ['front', ArrowUpToLine, '맨 앞으로'],
@@ -694,9 +682,9 @@ export function RightInspectorPanel() {
                           onClick={() =>
                             useStudioStore.getState().reorderZIndex(singleNode.id, dir)
                           }
-                          className="flex h-6 items-center justify-center rounded-[4px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                          className="flex h-7 items-center justify-center rounded-[6px] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                         >
-                          <Icon className="h-3 w-3" />
+                          <Icon className="h-3.5 w-3.5" />
                         </button>
                       ))}
                     </div>
@@ -709,8 +697,8 @@ export function RightInspectorPanel() {
                 singleNode.containerMode === 'auto-col' ||
                 singleNode.containerMode === 'auto-grid' ||
                 singleNode.childIds.length > 0) && (
-                <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-                  <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+                <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+                  <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                     오토 레이아웃
                   </h3>
                   <div className="grid grid-cols-3 gap-1">
@@ -737,13 +725,13 @@ export function RightInspectorPanel() {
                             }
                           })
                         }
-                        className={`flex h-7 items-center justify-center gap-1 rounded-[5px] text-[10.5px] font-medium ${
+                        className={`flex h-8 items-center justify-center gap-1 rounded-[8px] text-ui-xs font-medium ${
                           singleNode.containerMode === cm
                             ? 'bg-[var(--studio-accent)] text-white'
                             : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)]'
                         }`}
                       >
-                        <Icon className="h-3 w-3" /> {lbl}
+                        <Icon className="h-3.5 w-3.5" /> {lbl}
                       </button>
                     ))}
                   </div>
@@ -796,13 +784,13 @@ export function RightInspectorPanel() {
               {singleCatalog &&
                 (singleCatalog.variants.length > 1 ||
                   (singleCatalog.inspectorFields && singleCatalog.inspectorFields.length > 0)) && (
-                  <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-                    <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+                  <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+                    <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                       컴포넌트 속성
                     </h3>
                     {singleCatalog.variants.length > 1 && (
                       <label className="grid grid-cols-3 items-center gap-2">
-                        <span className="text-[10.5px] text-[var(--studio-text-secondary)]">
+                        <span className="text-ui-xs text-[var(--studio-text-secondary)]">
                           Variant
                         </span>
                         <select
@@ -812,7 +800,7 @@ export function RightInspectorPanel() {
                               n.variant = e.target.value;
                             })
                           }
-                          className="col-span-2 h-7 rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
+                          className="col-span-2 h-8 rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
                         >
                           {singleCatalog.variants.map((v) => (
                             <option key={v.id} value={v.id}>
@@ -829,7 +817,7 @@ export function RightInspectorPanel() {
                         <div key={field.key} className="space-y-1">
                           <label
                             htmlFor={fieldId}
-                            className="block text-[10px] text-[var(--studio-text-muted)]"
+                            className="block text-ui-xs text-[var(--studio-text-muted)]"
                           >
                             {field.label}
                           </label>
@@ -843,7 +831,7 @@ export function RightInspectorPanel() {
                                   [field.key]: e.target.value,
                                 })
                               }
-                              className="w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] p-1.5 text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+                              className="w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] p-1.5 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
                             />
                           ) : field.type === 'number' ? (
                             <input
@@ -857,7 +845,7 @@ export function RightInspectorPanel() {
                                   [field.key]: Number(e.target.value),
                                 })
                               }
-                              className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 font-mono text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
+                              className="h-8 w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 font-mono text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
                             />
                           ) : field.type === 'boolean' ? (
                             <div className="pt-0.5">
@@ -870,7 +858,7 @@ export function RightInspectorPanel() {
                                     [field.key]: e.target.checked,
                                   })
                                 }
-                                className="h-4 w-4 accent-[#ff5436]"
+                                className="h-4 w-4 accent-[var(--studio-accent)]"
                               />
                             </div>
                           ) : (
@@ -882,7 +870,7 @@ export function RightInspectorPanel() {
                                   [field.key]: e.target.value,
                                 })
                               }
-                              className="h-7 w-full rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
+                              className="h-8 w-full rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
                             />
                           )}
                         </div>
@@ -894,10 +882,10 @@ export function RightInspectorPanel() {
               {/* Quick Slot Composition Add-ons */}
               {singleCatalog?.composability.recommendedAddons &&
                 singleCatalog.composability.recommendedAddons.length > 0 && (
-                  <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
+                  <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
                     <div className="flex items-center gap-1.5">
-                      <Component className="h-3 w-3 text-[var(--studio-component)]" />
-                      <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
+                      <Component className="h-3.5 w-3.5 text-[var(--studio-component)]" />
+                      <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">
                         호환 슬롯 빠른 결합
                       </h3>
                     </div>
@@ -917,9 +905,9 @@ export function RightInspectorPanel() {
                                 `"${addon.koName}"을(를) [${singleNode.markId}]에 결합했습니다.`,
                               );
                             }}
-                            className="flex items-center gap-1 rounded-[4px] border border-[var(--studio-component)]/35 bg-[var(--studio-component-soft)] px-2 py-1 text-[10.5px] font-medium text-[var(--studio-component)] transition hover:bg-[var(--studio-component)] hover:text-white"
+                            className="flex items-center gap-1 rounded-[6px] border border-[var(--studio-component)]/35 bg-[var(--studio-component-soft)] px-2 py-1 text-ui-xs font-medium text-[var(--studio-component)] transition hover:bg-[var(--studio-component)] hover:text-white"
                           >
-                            <Plus className="h-3 w-3" /> {addon.koName}
+                            <Plus className="h-3.5 w-3.5" /> {addon.koName}
                           </button>
                         );
                       })}
@@ -928,23 +916,21 @@ export function RightInspectorPanel() {
                 )}
 
               {/* Save to Component Library */}
-              <section className="space-y-1.5 px-3 py-2.5">
-                <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">
-                  내 세트 저장
-                </h3>
+              <section className="space-y-1.5 px-4 py-3.5">
+                <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">내 세트 저장</h3>
                 <div className="flex items-center gap-1.5">
                   <input
                     value={prefabName}
                     onChange={(e) => setPrefabName(e.target.value)}
                     placeholder="저장할 모듈 세트 이름..."
-                    className="h-7 min-w-0 flex-1 rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-2 text-[11px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
+                    className="h-8 min-w-0 flex-1 rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-2 text-ui-sm text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleSavePrefab}
-                    className="flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-[5px] bg-[var(--studio-elevated)] px-2.5 text-[11px] font-medium text-[var(--studio-text)] hover:bg-[var(--studio-component)] hover:text-white"
+                    className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[8px] bg-[var(--studio-elevated)] px-2.5 text-ui-sm font-medium text-[var(--studio-text)] hover:bg-[var(--studio-component)] hover:text-white"
                   >
-                    <Bookmark className="h-3 w-3 shrink-0" /> 저장
+                    <Bookmark className="h-3.5 w-3.5 shrink-0" /> 저장
                   </button>
                 </div>
               </section>

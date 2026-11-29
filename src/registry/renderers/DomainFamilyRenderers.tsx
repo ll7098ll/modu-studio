@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import type { SandboxNode } from '@/types/studio';
+import { isPartHidden } from '../parts';
 import type { RendererContext } from './CoreFamilyRenderers';
 import { HeroVisualShowcase, ProductVisualThumb } from './VisualArtwork';
 
@@ -74,7 +75,9 @@ function ChartRenderer({ node, renderSlot }: RendererContext) {
         return { label: label?.trim(), value: value?.trim(), delta: delta?.trim() };
       });
       const isNarrow = node.bounds.width <= 520;
-      const colsCount = isNarrow ? Math.min(2, items.length) : Math.max(1, Math.min(6, items.length));
+      const colsCount = isNarrow
+        ? Math.min(2, items.length)
+        : Math.max(1, Math.min(6, items.length));
       return (
         <div
           className="grid h-full w-full gap-2.5"
@@ -774,41 +777,53 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
         str(node, 'ctaSecondary', '') || str(node, 'secondaryCta', '') || '자세히 보기';
       const eyebrow = str(node, 'eyebrow', 'NEW RELEASE · 2026');
       const visualKind = str(node, 'visualKind', 'dashboard');
+      const showVisual = !isCentered && !isPartHidden(node, 'visual');
       return (
         <div
           className={`grid h-full w-full ${isCentered ? 'grid-cols-1 place-items-center text-center' : 'grid-cols-12'} items-center gap-6 border p-6 @md:p-8`}
           style={cardStyle}
         >
-          <div className={`${isCentered ? 'max-w-xl' : 'col-span-7'} min-w-0 space-y-3`}>
-            <span
-              className="inline-block rounded-full border px-3 py-1 font-mono text-[10px] font-semibold"
-              style={mutedStyle}
-            >
-              {eyebrow}
-            </span>
+          <div
+            className={`${isCentered ? 'max-w-xl' : showVisual ? 'col-span-7' : 'col-span-12'} min-w-0 space-y-3`}
+          >
+            {!isPartHidden(node, 'eyebrow') && (
+              <span
+                className="inline-block rounded-full border px-3 py-1 font-mono text-[10px] font-semibold"
+                style={mutedStyle}
+              >
+                {eyebrow}
+              </span>
+            )}
             <h1 className="text-xl @md:text-3xl font-extrabold leading-tight tracking-tight">
               {str(node, 'headline', '팀의 성장을 한눈에 설계하고 실행하세요')}
             </h1>
-            <p
-              className="text-xs @md:text-sm leading-relaxed"
-              style={{ color: 'var(--bs-text-muted)' }}
-            >
-              {str(
-                node,
-                'subcopy',
-                '복잡한 설정 없이 핵심 지표와 워크플로우를 하나의 공간에서 깔끔하게 관리합니다.',
-              )}
-            </p>
+            {!isPartHidden(node, 'subcopy') && (
+              <p
+                className="text-xs @md:text-sm leading-relaxed"
+                style={{ color: 'var(--bs-text-muted)' }}
+              >
+                {str(
+                  node,
+                  'subcopy',
+                  '복잡한 설정 없이 핵심 지표와 워크플로우를 하나의 공간에서 깔끔하게 관리합니다.',
+                )}
+              </p>
+            )}
             <div className={`flex flex-wrap gap-2.5 pt-2 ${isCentered ? 'justify-center' : ''}`}>
               <span className="rounded-md px-4 py-2 text-xs font-semibold" style={accentStyle}>
                 {primaryLabel}
               </span>
-              <span className="rounded-md border px-4 py-2 text-xs font-semibold" style={cardStyle}>
-                {secondaryLabel}
-              </span>
+              {!isPartHidden(node, 'ctaSecondary') && (
+                <span
+                  className="rounded-md border px-4 py-2 text-xs font-semibold"
+                  style={cardStyle}
+                >
+                  {secondaryLabel}
+                </span>
+              )}
             </div>
           </div>
-          {!isCentered && (
+          {showVisual && (
             <div
               className="col-span-5 h-full min-h-[180px] overflow-hidden rounded-xl border p-2.5"
               style={mutedStyle}
@@ -869,10 +884,7 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
           '원클릭 외부 연동',
           '슬랙·캘린더·결제·CRM 등 자주 쓰는 도구를 1분 안에 연동할 수 있습니다.',
         ],
-        [
-          '전담 고객 성공 지원',
-          '도입 컨설팅부터 팀 온보딩까지 전문 매니저가 빠르게 지원합니다.',
-        ],
+        ['전담 고객 성공 지원', '도입 컨설팅부터 팀 온보딩까지 전문 매니저가 빠르게 지원합니다.'],
       ];
       const rawCards = str(node, 'cards', '');
       const parsedCards = rawCards
@@ -908,7 +920,10 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
                   >
                     0{idx + 1}
                   </span>
-                  <div className="truncate text-xs @md:text-sm font-bold" style={{ color: 'var(--bs-text)' }}>
+                  <div
+                    className="truncate text-xs @md:text-sm font-bold"
+                    style={{ color: 'var(--bs-text)' }}
+                  >
                     {title}
                   </div>
                 </div>
@@ -979,14 +994,16 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
         <div className="flex h-full w-full flex-col gap-3 border p-5" style={cardStyle}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold">{str(node, 'heading', '투명한 요금제')}</h2>
-            <button
-              type="button"
-              onClick={() => isPlayMode && setAnnual((a) => !a)}
-              className="rounded-full border px-3 py-1 text-[11px] font-semibold"
-              style={mutedStyle}
-            >
-              {annual ? '연간 결제 (20% 할인)' : '월간 결제'}
-            </button>
+            {!isPartHidden(node, 'billingToggle') && (
+              <button
+                type="button"
+                onClick={() => isPlayMode && setAnnual((a) => !a)}
+                className="rounded-full border px-3 py-1 text-[11px] font-semibold"
+                style={mutedStyle}
+              >
+                {annual ? '연간 결제 (20% 할인)' : '월간 결제'}
+              </button>
+            )}
           </div>
           <div
             className="grid flex-1 gap-3"
@@ -1018,9 +1035,7 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
                   </div>
                   <div className="mt-1 font-mono text-xl font-extrabold">
                     {price}
-                    {price.startsWith('₩') && (
-                      <span className="text-[10px] font-normal"> /월</span>
-                    )}
+                    {price.startsWith('₩') && <span className="text-[10px] font-normal"> /월</span>}
                   </div>
                   <ul
                     className="mt-3 space-y-1.5 text-[11px]"
@@ -1098,10 +1113,7 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
           '"실시간 지표와 고객 피드백을 한 화면에서 관리하면서 전환율이 28% 이상 개선됐습니다."',
           '한도윤 · 그로스 리드',
         ],
-        [
-          '"고객 지원 응답이 빠르고 업데이트가 꾸준해 믿고 장기 도입했습니다."',
-          '박서연 · 팀 리드',
-        ],
+        ['"고객 지원 응답이 빠르고 업데이트가 꾸준해 믿고 장기 도입했습니다."', '박서연 · 팀 리드'],
       ];
       const rawQuotes = str(node, 'quotes', '');
       const parsedQuotes = rawQuotes
@@ -1116,7 +1128,9 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
       const shown = (parsedQuotes.length > 0 ? parsedQuotes : defaultQuotes).slice(0, cardCount);
       return (
         <div className="flex h-full w-full flex-col gap-3 border p-5" style={cardStyle}>
-          <div className="text-sm font-bold">{str(node, 'heading', '실제 고객 후기')}</div>
+          {!isPartHidden(node, 'heading') && (
+            <div className="text-sm font-bold">{str(node, 'heading', '실제 고객 후기')}</div>
+          )}
           <div
             className="grid flex-1 gap-3"
             style={{
@@ -1176,7 +1190,10 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
               >
                 {val}
               </div>
-              <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
+              <div
+                className="mt-0.5 truncate text-[11px]"
+                style={{ color: 'var(--bs-text-muted)' }}
+              >
                 {lbl}
               </div>
             </div>
@@ -1228,15 +1245,20 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
           <div className="grid grid-cols-2 @sm:grid-cols-4 gap-4">
             <div>
               <div className="font-bold">{str(node, 'brand', 'Veloce')}</div>
-              <p className="mt-1 text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
-                {str(node, 'tagline', '더 나은 일상을 만드는 디지털 서비스')}
-              </p>
+              {!isPartHidden(node, 'tagline') && (
+                <p className="mt-1 text-[11px]" style={{ color: 'var(--bs-text-muted)' }}>
+                  {str(node, 'tagline', '더 나은 일상을 만드는 디지털 서비스')}
+                </p>
+              )}
             </div>
-            {[
-              ['서비스', '소개,주요 기능,요금 안내'],
-              ['고객 지원', '도움말,자주 묻는 질문,공지사항'],
-              ['회사 정보', '브랜드 스토리,채용,제휴 문의'],
-            ].map(([h, items]) => (
+            {(isPartHidden(node, 'links')
+              ? []
+              : [
+                  ['서비스', '소개,주요 기능,요금 안내'],
+                  ['고객 지원', '도움말,자주 묻는 질문,공지사항'],
+                  ['회사 정보', '브랜드 스토리,채용,제휴 문의'],
+                ]
+            ).map(([h, items]) => (
               <div key={h}>
                 <div className="font-semibold">{h}</div>
                 <div
@@ -1250,12 +1272,14 @@ function MarketingRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
               </div>
             ))}
           </div>
-          <div
-            className="border-t pt-3 font-mono text-[10px]"
-            style={{ borderColor: 'var(--bs-border)', color: 'var(--bs-text-muted)' }}
-          >
-            {str(node, 'copyright', '© 2026 All rights reserved.')}
-          </div>
+          {!isPartHidden(node, 'copyright') && (
+            <div
+              className="border-t pt-3 font-mono text-[10px]"
+              style={{ borderColor: 'var(--bs-border)', color: 'var(--bs-text-muted)' }}
+            >
+              {str(node, 'copyright', '© 2026 All rights reserved.')}
+            </div>
+          )}
         </footer>
       );
 
@@ -1614,7 +1638,10 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
       const name = str(node, 'name', '아르크 데스크 램프');
       return (
         <div className="flex h-full w-full flex-col overflow-hidden border" style={cardStyle}>
-          <div className="relative flex flex-1 items-center justify-center overflow-hidden" style={mutedStyle}>
+          <div
+            className="relative flex flex-1 items-center justify-center overflow-hidden"
+            style={mutedStyle}
+          >
             <ProductVisualThumb name={name} />
             {node.variant === 'discount' && (
               <span
@@ -1642,7 +1669,7 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
 
     case 'commerce-product-grid': {
       const itemCount = Math.max(2, Math.min(6, Math.round(Number(node.props.itemCount ?? 3))));
-      const products = [
+      const fallbackProducts = [
         ['아르크 데스크 램프 Pro', '₩128,000'],
         ['기계식 키보드 75%', '₩189,000'],
         ['스튜디오 무선 헤드폰', '₩249,000'],
@@ -1650,6 +1677,11 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
         ['모니터 라이트바 LED', '₩79,000'],
         ['알루미늄 노트북 스탠드', '₩64,000'],
       ];
+      const customProducts = str(node, 'products', '')
+        .split(';')
+        .map((entry) => entry.split('|').map((s) => s.trim()))
+        .filter((p) => p[0]);
+      const products = customProducts.length >= 2 ? customProducts : fallbackProducts;
       const shown = products.slice(0, itemCount);
       const cols = isNarrow ? 2 : itemCount <= 3 ? itemCount : itemCount === 4 ? 2 : 3;
       return (
@@ -1668,7 +1700,10 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
                 className="flex flex-col overflow-hidden rounded-lg border"
                 style={{ borderColor: 'var(--bs-border)' }}
               >
-                <div className="relative flex flex-1 items-center justify-center overflow-hidden" style={mutedStyle}>
+                <div
+                  className="relative flex flex-1 items-center justify-center overflow-hidden"
+                  style={mutedStyle}
+                >
                   <ProductVisualThumb name={n} index={idx} />
                 </div>
                 <div className="p-2 text-xs">
@@ -1692,15 +1727,20 @@ function CommerceRenderer({ node, renderSlot }: RendererContext) {
             <div className="text-[11px] font-semibold" style={{ color: 'var(--bs-text-muted)' }}>
               카테고리
             </div>
-            {['조명 · 데스크', '키보드 · 입력장치', '오디오'].map((c, i) => (
-              <div key={c} className="flex items-center gap-2">
-                <span
-                  className="h-3.5 w-3.5 rounded border"
-                  style={i === 0 ? accentStyle : { borderColor: 'var(--bs-border)' }}
-                />
-                <span>{c}</span>
-              </div>
-            ))}
+            {str(node, 'categories', '조명 · 데스크,키보드 · 입력장치,오디오')
+              .split(',')
+              .map((c) => c.trim())
+              .filter(Boolean)
+              .slice(0, 5)
+              .map((c, i) => (
+                <div key={c} className="flex items-center gap-2">
+                  <span
+                    className="h-3.5 w-3.5 rounded border"
+                    style={i === 0 ? accentStyle : { borderColor: 'var(--bs-border)' }}
+                  />
+                  <span>{c}</span>
+                </div>
+              ))}
           </div>
           <div className="space-y-1">
             <div className="text-[11px] font-semibold" style={{ color: 'var(--bs-text-muted)' }}>

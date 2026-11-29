@@ -644,7 +644,10 @@ export function buildPresetScreenArtboard(
         push(
           createNode('nav-sidebar', {
             bounds: { x: 0, y: 64, width: 224, height: 796 },
-            props: { workspace: '커뮤니케이션', items: '전체 받은함,안 읽음,중요 표시,보낸함,알림 센터' },
+            props: {
+              workspace: '커뮤니케이션',
+              items: '전체 받은함,안 읽음,중요 표시,보낸함,알림 센터',
+            },
           }),
         );
         push(
@@ -690,7 +693,11 @@ export function buildPresetScreenArtboard(
         push(
           createNode('nav-top-bar', {
             bounds: { x: 0, y: 0, width: 1280, height: 64 },
-            props: { brand: `${brand} Docs`, links: '빠른 시작,API 레퍼런스,예제,변경로그', cta: '검색 ⌘K' },
+            props: {
+              brand: `${brand} Docs`,
+              links: '빠른 시작,API 레퍼런스,예제,변경로그',
+              cta: '검색 ⌘K',
+            },
           }),
         );
         push(

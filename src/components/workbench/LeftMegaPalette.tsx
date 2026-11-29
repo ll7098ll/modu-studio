@@ -5,24 +5,29 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
-  Layers,
-  LayoutGrid,
   LayoutTemplate,
   Lock,
   Monitor,
   PanelLeftClose,
   Plus,
-  Search,
   Smartphone,
   Star,
   Tablet,
   Trash2,
   Unlink2,
   Unlock,
-  X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import {
+  Button,
+  Chip,
+  ChipRow,
+  IconButton,
+  PanelHeader,
+  SearchInput,
+  Segmented,
+} from '@/components/ui';
 import { findCompatibleHostsOnArtboard } from '@/engines/composability/matrix';
 import {
   ALL_CATALOG_ITEMS,
@@ -77,7 +82,6 @@ export function LeftMegaPalette() {
   const deleteArtboard = useStudioStore((s) => s.deleteArtboard);
 
   const leftTab = useCanvasSessionStore((s) => s.leftTab);
-  const setLeftTab = useCanvasSessionStore((s) => s.setLeftTab);
   const toggleLeftPanel = useCanvasSessionStore((s) => s.toggleLeftPanel);
   const selectedIds = useCanvasSessionStore((s) => s.selectedIds);
   const selectOnly = useCanvasSessionStore((s) => s.selectOnly);
@@ -112,7 +116,7 @@ export function LeftMegaPalette() {
   const rowVirtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 92,
+    estimateSize: () => 110,
     overscan: 6,
   });
 
@@ -191,7 +195,7 @@ export function LeftMegaPalette() {
           onMouseEnter={() => setHoveredNodeId(node.id)}
           onMouseLeave={() => setHoveredNodeId(null)}
           style={{ paddingLeft: `${6 + depth * 14}px` }}
-          className={`group flex h-7 cursor-pointer items-center justify-between gap-1 rounded-[5px] pr-1.5 text-[11px] transition ${
+          className={`group flex h-8 cursor-pointer items-center justify-between gap-1 rounded-[8px] pr-1.5 text-ui-sm transition ${
             isSel
               ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-text)]'
               : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
@@ -206,19 +210,19 @@ export function LeftMegaPalette() {
                   e.stopPropagation();
                   setCollapsedNodes((prev) => ({ ...prev, [node.id]: !prev[node.id] }));
                 }}
-                className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
+                className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[6px] text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
               >
                 {isCollapsed ? (
-                  <ChevronRight className="h-3 w-3" />
+                  <ChevronRight className="h-3.5 w-3.5" />
                 ) : (
-                  <ChevronDown className="h-3 w-3" />
+                  <ChevronDown className="h-3.5 w-3.5" />
                 )}
               </button>
             ) : (
               <span className="w-4 shrink-0" />
             )}
 
-            <span className="shrink-0 whitespace-nowrap rounded-[3px] bg-[var(--studio-elevated)] px-1 py-0.5 font-mono text-[9px] text-[var(--studio-accent)]">
+            <span className="shrink-0 whitespace-nowrap rounded-[5px] bg-[var(--studio-elevated)] px-1 py-0.5 font-mono text-ui-xs text-[var(--studio-accent)]">
               {node.markId}
             </span>
 
@@ -233,7 +237,7 @@ export function LeftMegaPalette() {
                   if (e.key === 'Enter') commitLayerRename(node.id);
                   if (e.key === 'Escape') setRenamingNodeId(null);
                 }}
-                className="h-5 min-w-0 flex-1 rounded-[3px] border border-[var(--studio-accent)] bg-[var(--studio-surface-subtle)] px-1 text-[11px] text-[var(--studio-text)] focus:outline-none"
+                className="h-6 min-w-0 flex-1 rounded-[5px] border border-[var(--studio-accent)] bg-[var(--studio-surface-subtle)] px-1 text-ui-sm text-[var(--studio-text)] focus:outline-none"
               />
             ) : (
               <span className={`truncate ${!node.visible ? 'opacity-45 line-through' : ''}`}>
@@ -252,9 +256,9 @@ export function LeftMegaPalette() {
                   e.stopPropagation();
                   useStudioStore.getState().detachNodeToRoot(node.id);
                 }}
-                className="rounded p-0.5 hover:bg-[var(--studio-active)]"
+                className="rounded-[6px] p-0.5 hover:bg-[var(--studio-active)]"
               >
-                <Unlink2 className="h-3 w-3 text-[var(--studio-warn)]" />
+                <Unlink2 className="h-3.5 w-3.5 text-[var(--studio-warn)]" />
               </button>
             )}
             <button
@@ -267,12 +271,12 @@ export function LeftMegaPalette() {
                   n.visible = !n.visible;
                 });
               }}
-              className="rounded p-0.5 hover:bg-[var(--studio-active)]"
+              className="rounded-[6px] p-0.5 hover:bg-[var(--studio-active)]"
             >
               {node.visible ? (
-                <Eye className="h-3 w-3" />
+                <Eye className="h-3.5 w-3.5" />
               ) : (
-                <EyeOff className="h-3 w-3 opacity-45" />
+                <EyeOff className="h-3.5 w-3.5 opacity-45" />
               )}
             </button>
             <button
@@ -285,12 +289,12 @@ export function LeftMegaPalette() {
                   n.locked = !n.locked;
                 });
               }}
-              className="rounded p-0.5 hover:bg-[var(--studio-active)]"
+              className="rounded-[6px] p-0.5 hover:bg-[var(--studio-active)]"
             >
               {node.locked ? (
-                <Lock className="h-3 w-3 text-[var(--studio-warn)]" />
+                <Lock className="h-3.5 w-3.5 text-[var(--studio-warn)]" />
               ) : (
-                <Unlock className="h-3 w-3" />
+                <Unlock className="h-3.5 w-3.5" />
               )}
             </button>
           </div>
@@ -302,185 +306,131 @@ export function LeftMegaPalette() {
 
   return (
     <aside className="flex h-full flex-col border-r border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] select-none">
-      {/* Clean 2-Tab Drawer Header synced with LeftToolRail */}
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-[var(--studio-border)] px-2">
-        <div role="tablist" aria-label="좌측 서랍 탭" className="flex items-center gap-1">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={leftTab === 'assets'}
-            onClick={() => setLeftTab('assets')}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-[5px] px-2 py-1 text-[11px] font-semibold transition ${
-              leftTab === 'assets'
-                ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
-                : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text-secondary)]'
-            }`}
-          >
-            <LayoutGrid className="h-3 w-3" />
-            <span>모듈</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={leftTab === 'layers'}
-            onClick={() => setLeftTab('layers')}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-[5px] px-2 py-1 text-[11px] font-semibold transition ${
-              leftTab === 'layers'
-                ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
-                : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text-secondary)]'
-            }`}
-          >
-            <Layers className="h-3 w-3" />
-            <span>레이어</span>
-            <span className="font-mono text-[9.5px] opacity-65">
-              {artboard ? Object.keys(artboard.nodes).length : 0}
-            </span>
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleLeftPanel}
-          title="좌측 서랍 접기"
-          aria-label="좌측 서랍 접기"
-          className="flex h-6 w-6 items-center justify-center rounded-[5px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
-        >
-          <PanelLeftClose className="h-3.5 w-3.5" />
-        </button>
-      </div>
+      {/* Same panel header as the Easy drawer; the tool rail switches 모듈 ↔ 레이어 */}
+      <PanelHeader
+        title={leftTab === 'layers' ? '레이어' : '모듈'}
+        description={
+          leftTab === 'layers'
+            ? `화면 ${artboardList.length}개 · 레이어 ${artboard ? Object.keys(artboard.nodes).length : 0}개`
+            : '눌러서 넣거나 끌어다 놓으세요'
+        }
+        action={
+          <IconButton size="sm" label="왼쪽 서랍 접기" onClick={toggleLeftPanel}>
+            <PanelLeftClose className="h-4 w-4" />
+          </IconButton>
+        }
+      />
 
       {/* ====================================================================
           MODE 1: MODULES / ASSETS (Components, Saved Sets, Starter Templates)
          ==================================================================== */}
       {leftTab === 'assets' && (
         <div className="flex min-h-0 flex-1 flex-col">
-          {/* Clean 3-way sub-tab strip */}
-          <div className="grid grid-cols-3 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-2 py-1 text-[10.5px] font-medium">
-            {(
-              [
-                ['components', '컴포넌트', ALL_CATALOG_ITEMS.length],
-                ['saved', '저장 세트', customPrefabs.length],
-                ['templates', '템플릿', STARTER_TEMPLATES.length],
-              ] as const
-            ).map(([id, label, count]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setAssetsSubTab(id)}
-                className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-[5px] py-1 transition ${
-                  assetsSubTab === id
-                    ? 'bg-[var(--studio-surface)] font-semibold text-[var(--studio-text)] shadow-2xs'
-                    : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text-secondary)]'
-                }`}
-              >
-                <span>{label}</span>
-                <span className="font-mono text-[9px] opacity-65">{count}</span>
-              </button>
-            ))}
+          <div className="border-b border-[var(--studio-border)] px-3 py-2.5">
+            <Segmented<AssetsSubTab>
+              label="모듈 종류"
+              size="sm"
+              value={assetsSubTab}
+              onChange={setAssetsSubTab}
+              options={[
+                {
+                  value: 'components',
+                  label: '컴포넌트',
+                  title: `컴포넌트 ${ALL_CATALOG_ITEMS.length}개`,
+                },
+                {
+                  value: 'saved',
+                  label: '저장 세트',
+                  title: `저장 세트 ${customPrefabs.length}개`,
+                },
+                {
+                  value: 'templates',
+                  label: '템플릿',
+                  title: `템플릿 ${STARTER_TEMPLATES.length}개`,
+                },
+              ]}
+            />
           </div>
 
           {/* SUB-TAB 1: ICONIC SHADCN/UI & MODULES PALETTE */}
           {assetsSubTab === 'components' && (
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="space-y-2 border-b border-[var(--studio-border)] p-2">
+              <div className="space-y-2.5 border-b border-[var(--studio-border)] p-3">
                 {/* Search + Gallery Button */}
-                <div className="flex items-center gap-1.5">
-                  <div className="relative min-w-0 flex-1">
-                    <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--studio-text-muted)]" />
-                    <input
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Button, Input, 카드, ㅊㅌ..."
-                      className="h-7 w-full rounded-[6px] border border-transparent bg-[var(--studio-elevated)] pr-6 pl-8 text-[11.5px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface-subtle)] focus:outline-none"
-                    />
-                    {query && (
-                      <button
-                        type="button"
-                        onClick={() => setQuery('')}
-                        aria-label="검색어 지우기"
-                        className="absolute top-1.5 right-1.5 rounded p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    type="button"
+                <div className="flex items-center gap-2">
+                  <SearchInput
+                    className="min-w-0 flex-1"
+                    value={query}
+                    onChange={setQuery}
+                    placeholder="Button, 카드, ㅊㅌ…"
+                  />
+                  <Button
+                    variant="soft"
+                    className="px-3"
                     onClick={() => setGalleryModalOpen(true)}
                     title="전체화면 시각 도감 열기 (단축키 B)"
-                    className="flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] border border-[var(--studio-accent)]/40 bg-[var(--studio-accent-soft)] px-2 text-[10.5px] font-semibold text-[var(--studio-accent)] transition hover:bg-[var(--studio-accent)] hover:text-white"
                   >
-                    <BookOpen className="h-3.5 w-3.5" /> 도감
-                  </button>
+                    <BookOpen className="h-4 w-4" /> 도감
+                  </Button>
                 </div>
 
-                {/* Scope Segmented Switch: shadcn/ui Primitives | Sections | All */}
-                <div className="flex items-center gap-0.5 rounded-[6px] bg-[var(--studio-surface-subtle)] p-0.5 text-[10px] font-semibold">
-                  {(
-                    [
-                      ['shadcn', 'shadcn', 'shadcn/ui 기본 요소', SHADCN_PRIMITIVE_CATALOG.length],
-                      [
-                        'sections',
-                        '섹션',
-                        '섹션 · 도메인 모듈',
-                        SECTION_AND_DOMAIN_CATALOG.length,
-                      ],
-                      ['all', '전체', '전체 컴포넌트', ALL_CATALOG_ITEMS.length],
-                    ] as const
-                  ).map(([id, label, fullTitle, count]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      title={fullTitle}
-                      onClick={() => setScope(id)}
-                      className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 py-1 transition ${
-                        scope === id
-                          ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)] shadow-2xs'
-                          : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text-secondary)]'
-                      }`}
-                    >
-                      <span>{label}</span>
-                      <span className="shrink-0 font-mono text-[9px] opacity-70">{count}</span>
-                    </button>
-                  ))}
-                </div>
+                {/* Scope: shadcn/ui primitives | sections | all */}
+                <Segmented<CatalogScope>
+                  label="모듈 범위"
+                  size="sm"
+                  value={scope}
+                  onChange={setScope}
+                  options={[
+                    {
+                      value: 'shadcn',
+                      label: `shadcn ${SHADCN_PRIMITIVE_CATALOG.length}`,
+                      title: 'shadcn/ui 기본 요소',
+                    },
+                    {
+                      value: 'sections',
+                      label: `섹션 ${SECTION_AND_DOMAIN_CATALOG.length}`,
+                      title: '섹션 · 도메인 모듈',
+                    },
+                    {
+                      value: 'all',
+                      label: `전체 ${ALL_CATALOG_ITEMS.length}`,
+                      title: '전체 컴포넌트',
+                    },
+                  ]}
+                />
 
                 {/* Sub-filters */}
                 {scope === 'shadcn' ? (
-                  <div className="flex gap-1 overflow-x-auto pb-0.5">
+                  <ChipRow>
                     {SHADCN_MICRO_GROUPS.map((grp) => (
-                      <button
+                      <Chip
                         key={grp.id}
-                        type="button"
+                        selected={shadcnGroup === grp.id}
                         onClick={() => setShadcnGroup(grp.id)}
-                        className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium transition ${
-                          shadcnGroup === grp.id
-                            ? 'bg-[var(--studio-accent)] text-white'
-                            : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
-                        }`}
                       >
                         {grp.label}
-                      </button>
+                      </Chip>
                     ))}
-                  </div>
+                  </ChipRow>
                 ) : (
-                  <div className="space-y-1.5">
-                    <div className="grid grid-cols-2 gap-1">
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-1.5">
                       {CATALOG_SUPER_GROUPS.map((grp) => {
                         const active = selectedSuperGroup === grp.id;
                         return (
                           <button
                             key={grp.id}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => {
                               setSelectedSuperGroup(active ? 'all' : grp.id);
                               setSelectedCategory('all');
                             }}
                             title={grp.description}
-                            className={`truncate rounded-[5px] px-2 py-1 text-left text-[10px] font-medium transition ${
+                            className={`h-8 truncate rounded-[8px] px-2.5 text-left text-ui-xs font-semibold transition-colors ${
                               active
-                                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent)] ring-1 ring-[var(--studio-accent)]/50'
-                                : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
+                                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]'
+                                : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
                             }`}
                           >
                             {grp.koName}
@@ -488,46 +438,37 @@ export function LeftMegaPalette() {
                         );
                       })}
                     </div>
-                    <div className="flex gap-1 overflow-x-auto pb-0.5">
-                      <button
-                        type="button"
+                    <ChipRow>
+                      <Chip
+                        selected={selectedCategory === 'all'}
                         onClick={() => setSelectedCategory('all')}
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                          selectedCategory === 'all'
-                            ? 'bg-[var(--studio-text)] text-[var(--studio-surface)]'
-                            : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
-                        }`}
                       >
-                        전체 ({filteredItems.length})
-                      </button>
+                        전체 {filteredItems.length}
+                      </Chip>
                       {visibleSubCategories.map((cat) => (
-                        <button
+                        <Chip
                           key={cat.id}
-                          type="button"
+                          selected={selectedCategory === cat.id}
                           onClick={() => setSelectedCategory(cat.id)}
                           title={`${cat.name} · ${cat.koName}`}
-                          className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                            selectedCategory === cat.id
-                              ? 'bg-[var(--studio-accent)] text-white'
-                              : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
-                          }`}
+                          className="flex items-center gap-1.5"
                         >
                           <span
-                            className="h-1.5 w-1.5 rounded-full"
+                            className="h-2 w-2 rounded-full"
                             style={{ background: cat.accentColor }}
                           />
                           {cat.koName.split(' ')[0]}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
                 )}
               </div>
 
-              {/* Crisp Hint Bar */}
-              <div className="flex items-center justify-between border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-2.5 py-1 text-[9.5px] text-[var(--studio-text-muted)]">
-                <span className="truncate">클릭 추가 · 드래그 스냅 결합 · 호버 미리보기</span>
-                <span className="shrink-0 font-mono">{filteredItems.length}</span>
+              {/* Hint bar */}
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-3 py-1.5 text-ui-xs text-[var(--studio-text-muted)]">
+                <span className="truncate">올려 두면 미리보기가 떠요</span>
+                <span className="shrink-0 tabular-nums">{filteredItems.length}개</span>
               </div>
 
               {/* Virtualized 3-Column Crisp Vector Icon Tile Grid */}
@@ -535,10 +476,10 @@ export function LeftMegaPalette() {
                 ref={scrollRef}
                 onScroll={() => setHoveredPreview(null)}
                 onMouseLeave={() => setHoveredPreview(null)}
-                className="flex-1 overflow-y-auto p-2"
+                className="flex-1 overflow-y-auto p-3"
               >
                 {filteredItems.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-[var(--studio-text-muted)]">
+                  <div className="py-10 text-center text-ui-sm text-[var(--studio-text-muted)]">
                     일치하는 모듈이 없습니다.
                   </div>
                 ) : (
@@ -560,7 +501,7 @@ export function LeftMegaPalette() {
                             width: '100%',
                             transform: `translateY(${vRow.start}px)`,
                           }}
-                          className="grid grid-cols-3 gap-1.5 pb-1.5"
+                          className="grid grid-cols-3 gap-2 pb-2"
                         >
                           {rowItems.map((item) => {
                             const shortName = getCanonicalShortName(item);
@@ -594,7 +535,7 @@ export function LeftMegaPalette() {
                                     prev?.item.type === item.type ? null : prev,
                                   )
                                 }
-                                className="group relative flex h-[86px] cursor-grab flex-col items-center justify-between overflow-hidden rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-1.5 py-1.5 text-center transition hover:border-[var(--studio-accent)] hover:bg-[var(--studio-elevated)] active:cursor-grabbing"
+                                className="group relative flex h-[102px] cursor-grab flex-col items-center justify-between overflow-hidden rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-1.5 pt-2 pb-1.5 text-center transition-colors hover:border-[var(--studio-accent)] hover:bg-[var(--studio-elevated)] active:cursor-grabbing"
                               >
                                 {dotColor && (
                                   <span
@@ -614,11 +555,11 @@ export function LeftMegaPalette() {
                                   <MiniComponentGlyph type={item.type} category={item.category} />
                                 </div>
 
-                                <div className="w-full min-w-0 leading-tight">
-                                  <div className="truncate text-[10px] font-semibold text-[var(--studio-text)]">
+                                <div className="w-full min-w-0">
+                                  <div className="truncate text-ui-xs leading-[1.3] font-semibold text-[var(--studio-text)]">
                                     {shortName}
                                   </div>
-                                  <div className="truncate text-[8.5px] text-[var(--studio-text-muted)]">
+                                  <div className="truncate text-ui-xs leading-[1.3] text-[var(--studio-text-muted)]">
                                     {item.koName.split('(')[0].trim()}
                                   </div>
                                 </div>
@@ -646,14 +587,14 @@ export function LeftMegaPalette() {
 
           {/* SUB-TAB 2: Saved Custom Sets */}
           {assetsSubTab === 'saved' && (
-            <div className="flex-1 space-y-2 overflow-y-auto p-2.5">
+            <div className="flex-1 space-y-2 overflow-y-auto p-3">
               {customPrefabs.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-[var(--studio-border-strong)] p-4 text-center text-xs text-[var(--studio-text-muted)]">
-                  <Star className="mx-auto mb-2 h-5 w-5 text-[var(--studio-warn)] opacity-80" />
+                <div className="rounded-ui border border-dashed border-[var(--studio-border-strong)] p-4 text-center text-ui-sm text-[var(--studio-text-muted)]">
+                  <Star className="mx-auto mb-2 h-7 w-7 text-[var(--studio-warn)] opacity-80" />
                   <div className="font-semibold text-[var(--studio-text)]">
                     저장된 세트가 없습니다
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed">
+                  <p className="mt-1 text-ui-sm leading-relaxed">
                     캔버스에서 모듈을 조립한 뒤 우측 인스펙터의 <strong>내 세트 저장</strong>을
                     누르면 언제든 다시 꺼내 쓸 수 있습니다.
                   </p>
@@ -667,7 +608,7 @@ export function LeftMegaPalette() {
                       e.dataTransfer.setData('application/x-modu-prefab', prefab.id);
                       e.dataTransfer.setData('application/x-blockspec-prefab', prefab.id);
                     }}
-                    className="flex items-center justify-between rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2.5 transition hover:border-[var(--studio-component)]"
+                    className="flex items-center justify-between rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2.5 transition hover:border-[var(--studio-component)]"
                   >
                     <div
                       className="min-w-0 flex-1 cursor-pointer"
@@ -676,10 +617,10 @@ export function LeftMegaPalette() {
                         if (id) selectOnly(id);
                       }}
                     >
-                      <div className="truncate text-xs font-semibold text-[var(--studio-text)]">
+                      <div className="truncate text-ui-sm font-semibold text-[var(--studio-text)]">
                         {prefab.name}
                       </div>
-                      <div className="font-mono text-[10px] text-[var(--studio-text-muted)]">
+                      <div className="font-mono text-ui-xs text-[var(--studio-text-muted)]">
                         {Object.keys(prefab.nodes).length}개 모듈 · {prefab.bounds.width}×
                         {prefab.bounds.height}
                       </div>
@@ -688,9 +629,9 @@ export function LeftMegaPalette() {
                       type="button"
                       aria-label="저장 세트 삭제"
                       onClick={() => useStudioStore.getState().deletePrefab(prefab.id)}
-                      className="rounded p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)]"
+                      className="rounded-[6px] p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)]"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 ))
@@ -701,31 +642,17 @@ export function LeftMegaPalette() {
           {/* SUB-TAB 3: Starter Templates */}
           {assetsSubTab === 'templates' && (
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="border-b border-[var(--studio-border)] p-2">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-[var(--studio-text-muted)]" />
-                  <input
-                    value={tplSearch}
-                    onChange={(e) => {
-                      setTplSearch(e.target.value);
-                      setTplVisibleCount(30);
-                    }}
-                    placeholder={`템플릿 ${STARTER_TEMPLATES.length}종 검색...`}
-                    className="h-7 w-full rounded-[6px] border border-transparent bg-[var(--studio-elevated)] pr-6 pl-8 text-[11.5px] text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none"
-                  />
-                  {tplSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setTplSearch('')}
-                      aria-label="검색어 지우기"
-                      className="absolute top-1.5 right-1.5 rounded p-0.5 text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
+              <div className="border-b border-[var(--studio-border)] p-3">
+                <SearchInput
+                  value={tplSearch}
+                  onChange={(value) => {
+                    setTplSearch(value);
+                    setTplVisibleCount(30);
+                  }}
+                  placeholder={`템플릿 ${STARTER_TEMPLATES.length}종 검색…`}
+                />
               </div>
-              <div className="flex-1 space-y-2 overflow-y-auto p-2.5">
+              <div className="flex-1 space-y-2 overflow-y-auto p-3">
                 {(() => {
                   const q = tplSearch.trim().toLowerCase();
                   const list = q
@@ -746,18 +673,18 @@ export function LeftMegaPalette() {
                             useCanvasSessionStore.getState().selectOnly(null);
                             toast.success(`"${tpl.koName}" 스타터 템플릿을 불러왔습니다.`);
                           }}
-                          className="flex w-full flex-col gap-1 rounded-[7px] border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2.5 text-left transition hover:border-[var(--studio-accent)]"
+                          className="flex w-full flex-col gap-1 rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] p-2.5 text-left transition hover:border-[var(--studio-accent)]"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-[var(--studio-text)]">
-                              <LayoutTemplate className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
+                            <span className="flex min-w-0 items-center gap-1.5 text-ui-sm font-semibold text-[var(--studio-text)]">
+                              <LayoutTemplate className="h-4 w-4 shrink-0 text-[var(--studio-accent)]" />
                               <span className="truncate">{tpl.koName}</span>
                             </span>
-                            <span className="shrink-0 rounded bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--studio-accent)]">
+                            <span className="shrink-0 rounded-[6px] bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-ui-xs font-semibold text-[var(--studio-accent-text)]">
                               {tpl.badge}
                             </span>
                           </div>
-                          <p className="line-clamp-2 text-[10.5px] leading-snug text-[var(--studio-text-muted)]">
+                          <p className="line-clamp-2 text-ui-xs leading-snug text-[var(--studio-text-muted)]">
                             {tpl.description}
                           </p>
                         </button>
@@ -766,7 +693,7 @@ export function LeftMegaPalette() {
                         <button
                           type="button"
                           onClick={() => setTplVisibleCount((n) => n + 30)}
-                          className="w-full rounded-[6px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] py-1.5 text-[11px] font-semibold text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)]"
+                          className="w-full rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] py-1.5 text-ui-sm font-semibold text-[var(--studio-text-secondary)] hover:border-[var(--studio-accent)] hover:text-[var(--studio-text)]"
                         >
                           더 보기 ({list.length - tplVisibleCount}종 남음)
                         </button>
@@ -791,12 +718,12 @@ export function LeftMegaPalette() {
               <button
                 type="button"
                 onClick={() => setScreensExpanded((v) => !v)}
-                className="flex items-center gap-1 text-[10.5px] font-semibold text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
+                className="flex items-center gap-1 text-ui-xs font-semibold text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
               >
                 {screensExpanded ? (
-                  <ChevronDown className="h-3 w-3" />
+                  <ChevronDown className="h-3.5 w-3.5" />
                 ) : (
-                  <ChevronRight className="h-3 w-3" />
+                  <ChevronRight className="h-3.5 w-3.5" />
                 )}
                 <span>화면 ({artboardList.length})</span>
               </button>
@@ -807,18 +734,18 @@ export function LeftMegaPalette() {
                   onClick={() => addArtboard('desktop')}
                   title="데스크톱 화면 추가 (1440px)"
                   aria-label="데스크톱 화면 추가"
-                  className="rounded p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                  className="rounded-[6px] p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                 >
-                  <Monitor className="h-3 w-3" />
+                  <Monitor className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => addArtboard('mobile')}
                   title="모바일 화면 추가 (390px)"
                   aria-label="모바일 화면 추가"
-                  className="rounded p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                  className="rounded-[6px] p-1 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
                 >
-                  <Plus className="h-3 w-3" />
+                  <Plus className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -831,24 +758,24 @@ export function LeftMegaPalette() {
                     <div
                       key={ab.id}
                       onClick={() => setActiveArtboard(ab.id)}
-                      className={`group flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-[5px] px-2 text-[11px] transition ${
+                      className={`group flex h-8 cursor-pointer items-center justify-between gap-1.5 rounded-[8px] px-2 text-ui-sm transition ${
                         isActive
-                          ? 'bg-[var(--studio-accent-soft)] font-medium text-[var(--studio-accent)]'
+                          ? 'bg-[var(--studio-accent-soft)] font-medium text-[var(--studio-accent-text)]'
                           : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-1.5">
                         {ab.preset === 'mobile' ? (
-                          <Smartphone className="h-3 w-3 shrink-0" />
+                          <Smartphone className="h-3.5 w-3.5 shrink-0" />
                         ) : ab.preset === 'tablet' ? (
-                          <Tablet className="h-3 w-3 shrink-0" />
+                          <Tablet className="h-3.5 w-3.5 shrink-0" />
                         ) : (
-                          <Monitor className="h-3 w-3 shrink-0" />
+                          <Monitor className="h-3.5 w-3.5 shrink-0" />
                         )}
                         <span className="truncate">{ab.name}</span>
                       </span>
                       <div className="flex shrink-0 items-center gap-1">
-                        <span className="font-mono text-[9.5px] opacity-65">
+                        <span className="font-mono text-ui-xs opacity-65">
                           {ab.width}×{ab.height}
                         </span>
                         {artboardList.length > 1 && (
@@ -859,9 +786,9 @@ export function LeftMegaPalette() {
                               e.stopPropagation();
                               deleteArtboard(ab.id);
                             }}
-                            className="rounded p-0.5 opacity-0 hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)] group-hover:opacity-100"
+                            className="rounded-[6px] p-0.5 opacity-0 hover:bg-[var(--studio-danger-soft)] hover:text-[var(--studio-danger)] group-hover:opacity-100"
                           >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
@@ -873,7 +800,7 @@ export function LeftMegaPalette() {
           </div>
 
           {/* Layer Tree Header */}
-          <div className="flex items-center justify-between border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-2.5 py-1 text-[10px] text-[var(--studio-text-muted)]">
+          <div className="flex items-center justify-between border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-2.5 py-1 text-ui-xs text-[var(--studio-text-muted)]">
             <span>레이어 트리 (더블클릭 이름 변경)</span>
             <span className="font-mono">{Object.keys(artboard.nodes).length}</span>
           </div>
@@ -881,7 +808,7 @@ export function LeftMegaPalette() {
           {/* Layer Tree Body */}
           <div className="flex-1 space-y-0.5 overflow-y-auto p-1.5">
             {artboard.rootNodeIds.length === 0 ? (
-              <div className="p-4 text-center text-xs text-[var(--studio-text-muted)]">
+              <div className="p-4 text-center text-ui-sm text-[var(--studio-text-muted)]">
                 배치된 레이어가 없습니다
               </div>
             ) : (

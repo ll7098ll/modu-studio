@@ -962,7 +962,11 @@ function buildTravelBookingProject(): StudioProject {
     createNodeFromCatalog('nav-top-bar', {
       id: 'tr-nav',
       bounds: { x: 0, y: 0, width: 1280, height: 64 },
-      props: { brand: 'StayFlow', links: '제주 스테이,항공권,일정 플래너,트립 가이드', cta: '예약 조회' },
+      props: {
+        brand: 'StayFlow',
+        links: '제주 스테이,항공권,일정 플래너,트립 가이드',
+        cta: '예약 조회',
+      },
     }),
   );
   pushRoot(

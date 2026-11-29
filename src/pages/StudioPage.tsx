@@ -12,6 +12,8 @@ import { AiOutputStudioModal } from '@/components/output/AiOutputStudioModal';
 import { BottomPageStrip } from '@/components/workbench/BottomPageStrip';
 import { CanvaAssetDrawer } from '@/components/workbench/CanvaAssetDrawer';
 import { CanvaLeftRail } from '@/components/workbench/CanvaLeftRail';
+import { EasyRefinePanel } from '@/components/workbench/EasyRefinePanel';
+import { EasyTopBar } from '@/components/workbench/EasyTopBar';
 import { LeftMegaPalette } from '@/components/workbench/LeftMegaPalette';
 import { LeftToolRail } from '@/components/workbench/LeftToolRail';
 import { QuickCommandPalette } from '@/components/workbench/QuickCommandPalette';
@@ -323,6 +325,16 @@ export function StudioPage() {
   const artboardElRef = useRef<HTMLDivElement | null>(null);
   const [captureMode, setCaptureMode] = useState<'none' | 'som' | 'clean'>('none');
   const ready = useProjectRouteSync();
+  const navigate = useNavigate();
+  const isFirstRun = useStudioStore((s) => s.isFirstRun);
+  const clearFirstRun = useStudioStore((s) => s.clearFirstRun);
+
+  // Brand-new visitor who landed on the studio directly: ask what they want to make first
+  useEffect(() => {
+    if (!isFirstRun) return;
+    clearFirstRun();
+    navigate('/start', { replace: true });
+  }, [isFirstRun, clearFirstRun, navigate]);
 
   const projectName = useStudioStore((s) => s.project.name);
   const editorMode = useCanvasSessionStore((s) => s.editorMode);
@@ -417,18 +429,27 @@ export function StudioPage() {
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--studio-canvas)] text-[var(--studio-text)]">
-      <TopStudioBar
-        onQuickSnapshot={() => void handleQuickSnapshot()}
-        onOpenOutput={() => setOutputDrawerOpen(true)}
-        onWarmupCapture={handleWarmupCapture}
-      />
       {isEasy ? (
-        <TopContextActionBar />
+        <>
+          <EasyTopBar
+            onOpenOutput={() => setOutputDrawerOpen(true)}
+            onWarmupCapture={handleWarmupCapture}
+          />
+          <TopContextActionBar />
+        </>
       ) : (
-        <StudioStageBar onOpenOutput={() => setOutputDrawerOpen(true)} />
+        <>
+          <TopStudioBar
+            onQuickSnapshot={() => void handleQuickSnapshot()}
+            onOpenOutput={() => setOutputDrawerOpen(true)}
+            onWarmupCapture={handleWarmupCapture}
+          />
+          <StudioStageBar onOpenOutput={() => setOutputDrawerOpen(true)} />
+        </>
       )}
 
-      {/* Dual-Mode Workbench: Canva Easy Mode (Default) vs. Figma Precision Pro Mode */}
+      {/* Dual-mode workbench: Easy and Pro share one frame (top bar, sub bar, rail, two panels)
+          and one design language; only the contents of each slot differ. */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {isEasy ? <CanvaLeftRail /> : <LeftToolRail />}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -441,9 +462,9 @@ export function StudioPage() {
               {leftPanelOpen && (
                 <>
                   <Panel
-                    defaultSize={isEasy ? '23%' : '19%'}
-                    minSize={isEasy ? '18%' : '14%'}
-                    maxSize="34%"
+                    defaultSize={isEasy ? '27%' : '24%'}
+                    minSize={isEasy ? '22%' : '18%'}
+                    maxSize={isEasy ? '38%' : '36%'}
                   >
                     {isEasy ? <CanvaAssetDrawer /> : <LeftMegaPalette />}
                   </Panel>
@@ -460,8 +481,12 @@ export function StudioPage() {
               {rightPanelOpen && (
                 <>
                   <Separator className="w-[3px] bg-transparent transition hover:bg-[var(--studio-accent)]" />
-                  <Panel defaultSize="21%" minSize="16%" maxSize="32%">
-                    <RightInspectorPanel />
+                  <Panel
+                    defaultSize={isEasy ? '25%' : '23%'}
+                    minSize={isEasy ? '21%' : '19%'}
+                    maxSize={isEasy ? '34%' : '34%'}
+                  >
+                    {isEasy ? <EasyRefinePanel /> : <RightInspectorPanel />}
                   </Panel>
                 </>
               )}

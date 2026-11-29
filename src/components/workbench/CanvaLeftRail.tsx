@@ -2,17 +2,13 @@ import {
   Blocks,
   LayoutGrid,
   LayoutTemplate,
-  Moon,
+  ListChecks,
   Palette,
-  Sliders,
+  Plus,
   Sparkles,
-  Sun,
   Type,
-  Wand2,
 } from 'lucide-react';
-import { SECTION_RECIPES } from '@/registry/sections/sectionRecipes';
-import { STARTER_TEMPLATES } from '@/registry/templates/starterTemplates';
-import { THEME_PRESETS } from '@/registry/themes/presets';
+import { useNavigate } from 'react-router';
 import { type LeftSidebarTab, useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 
 interface CanvaRailItem {
@@ -24,52 +20,56 @@ interface CanvaRailItem {
 
 const RAIL_ITEMS: CanvaRailItem[] = [
   {
+    id: 'guide',
+    label: '길 안내',
+    icon: ListChecks,
+    hint: '다음에 무엇을 넣으면 좋은지 차례로 알려 드려요',
+  },
+  {
     id: 'templates',
     label: '템플릿',
     icon: LayoutTemplate,
-    hint: `${STARTER_TEMPLATES.length}종 완성 화면 템플릿 골라 쓰기`,
+    hint: '완성된 화면을 골라서 시작하기',
   },
   {
     id: 'sections',
     label: '섹션',
     icon: LayoutGrid,
-    hint: `${SECTION_RECIPES.length}종 레고 섹션 클릭 한 번에 쌓기`,
+    hint: '화면을 이루는 큰 덩어리를 한 번에 쌓기',
   },
   {
     id: 'elements',
     label: '요소',
     icon: Blocks,
-    hint: '버튼 · 카드 · 차트 · 입력창 개별 요소',
+    hint: '버튼, 카드, 차트 같은 낱개 부품 넣기',
   },
   {
     id: 'text',
-    label: '텍스트',
+    label: '글자',
     icon: Type,
-    hint: '미리 조판된 제목 · 숫자 · CTA 글자 조합',
+    hint: '크기와 간격이 맞춰진 글자 묶음 넣기',
   },
   {
     id: 'styles',
-    label: '스타일',
+    label: '분위기',
     icon: Palette,
-    hint: `원클릭 배색 셔플 · 이미지 색상 추출 · ${THEME_PRESETS.length}종 테마`,
+    hint: '색과 글꼴, 모서리 느낌을 한 번에 바꾸기',
   },
   {
     id: 'brand',
-    label: '브랜드',
+    label: '내 브랜드',
     icon: Sparkles,
-    hint: '내 브랜드명 · 업종 카피 전체 자동 채우기',
+    hint: '가게 이름과 업종을 넣어 내용 자동 채우기',
   },
 ];
 
+/** Easy-mode left rail: the path guide first, then plain-language pickers. */
 export function CanvaLeftRail() {
   const leftPanelOpen = useCanvasSessionStore((s) => s.leftPanelOpen);
   const leftTab = useCanvasSessionStore((s) => s.leftTab);
   const setLeftTab = useCanvasSessionStore((s) => s.setLeftTab);
   const toggleLeftPanel = useCanvasSessionStore((s) => s.toggleLeftPanel);
-  const setInstantDesignModalOpen = useCanvasSessionStore((s) => s.setInstantDesignModalOpen);
-  const studioTheme = useCanvasSessionStore((s) => s.studioTheme);
-  const toggleStudioTheme = useCanvasSessionStore((s) => s.toggleStudioTheme);
-  const setEditorMode = useCanvasSessionStore((s) => s.setEditorMode);
+  const navigate = useNavigate();
 
   const handleSelectTab = (tab: LeftSidebarTab) => {
     if (leftPanelOpen && leftTab === tab) {
@@ -83,67 +83,39 @@ export function CanvaLeftRail() {
   return (
     <nav
       aria-label="간편 편집 메뉴"
-      className="flex w-[64px] shrink-0 flex-col items-center justify-between border-r border-[var(--studio-border)] bg-[var(--studio-surface)] py-2 select-none"
+      className="flex w-[80px] shrink-0 flex-col items-center gap-1 border-r border-[var(--studio-border)] bg-[var(--studio-surface)] px-2 py-2.5 select-none"
     >
-      <div className="flex w-full flex-col items-center gap-1 px-1">
-        {/* Top Magic 1-Line 4-Variant Synthesizer Shortcut */}
-        <button
-          type="button"
-          onClick={() => setInstantDesignModalOpen(true)}
-          title="한 줄 입력으로 시안 4안 자동 생성"
-          className="mb-1 flex w-full flex-col items-center justify-center gap-1 rounded-[9px] bg-[var(--studio-accent)] px-1 py-2 text-white shadow-xs transition hover:bg-[var(--studio-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)]"
-        >
-          <Wand2 className="h-4 w-4" strokeWidth={2.1} />
-          <span className="text-[9.5px] leading-none font-bold">자동조합</span>
-        </button>
+      <button
+        type="button"
+        onClick={() => navigate('/start')}
+        title="다른 것을 새로 만들기"
+        className="mb-1.5 flex h-[60px] w-full flex-col items-center justify-center gap-1 rounded-[12px] bg-[var(--studio-accent)] text-[var(--studio-on-accent)] transition-colors hover:bg-[var(--studio-accent-hover)]"
+      >
+        <Plus className="h-5 w-5" strokeWidth={2.4} />
+        <span className="text-ui-xs leading-none font-bold">새로 만들기</span>
+      </button>
 
-        {RAIL_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = leftPanelOpen && leftTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleSelectTab(item.id)}
-              title={item.hint}
-              aria-pressed={isActive}
-              className={`relative flex w-full flex-col items-center justify-center gap-1 rounded-[9px] py-2 transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)] ${
-                isActive
-                  ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
-                  : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
-              }`}
-            >
-              {isActive && (
-                <span className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-[var(--studio-accent)]" />
-              )}
-              <Icon className="h-[17px] w-[17px]" strokeWidth={isActive ? 2.1 : 1.75} />
-              <span className="text-[10px] leading-none font-semibold">{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Bottom utilities: Pro Mode switch + Dark/Light */}
-      <div className="flex w-full flex-col items-center gap-1 border-t border-[var(--studio-border)] px-1 pt-2">
-        <button
-          type="button"
-          onClick={() => setEditorMode('pro')}
-          title="피그마 스타일 정밀 프로 모드로 전환"
-          className="flex w-full flex-col items-center justify-center gap-1 rounded-[8px] py-1.5 text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
-        >
-          <Sliders className="h-4 w-4" />
-          <span className="text-[9.5px] leading-none font-medium">프로모드</span>
-        </button>
-        <button
-          type="button"
-          onClick={toggleStudioTheme}
-          title={studioTheme === 'dark' ? '라이트 스튜디오로 전환' : '다크 스튜디오로 전환'}
-          aria-label="스튜디오 테마 전환"
-          className="flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
-        >
-          {studioTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </button>
-      </div>
+      {RAIL_ITEMS.map((item) => {
+        const Icon = item.icon;
+        const isActive = leftPanelOpen && leftTab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleSelectTab(item.id)}
+            title={item.hint}
+            aria-pressed={isActive}
+            className={`flex h-[58px] w-full flex-col items-center justify-center gap-1.5 rounded-[12px] transition-colors ${
+              isActive
+                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]'
+                : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
+            }`}
+          >
+            <Icon className="h-5 w-5" strokeWidth={isActive ? 2.2 : 1.8} />
+            <span className="text-ui-xs leading-none font-semibold">{item.label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

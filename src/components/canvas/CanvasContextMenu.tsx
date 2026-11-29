@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { Kbd, MenuDivider, MenuItem } from '@/components/ui';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 
@@ -55,8 +56,8 @@ export function CanvasContextMenu() {
   const isMulti = activeIds.length >= 2;
   const isGroup = node.childIds.length > 0;
 
-  const menuW = 224;
-  const menuH = 380;
+  const menuW = 248;
+  const menuH = 470;
   const left = Math.min(contextMenu.x, Math.max(8, window.innerWidth - menuW - 8));
   const top = Math.min(contextMenu.y, Math.max(8, window.innerHeight - menuH - 8));
 
@@ -70,53 +71,48 @@ export function CanvasContextMenu() {
       ref={menuRef}
       role="menu"
       style={{ left, top, width: menuW, boxShadow: 'var(--studio-shadow-popover)' }}
-      className="fixed z-50 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] p-1 text-[11.5px] text-[var(--studio-text)] select-none"
+      className="fixed z-50 rounded-card border border-[var(--studio-border)] bg-[var(--studio-surface)] p-1.5 text-[var(--studio-text)] select-none"
     >
-      <div className="flex items-center justify-between px-2 py-1 text-[10px] text-[var(--studio-text-muted)]">
-        <span className="truncate font-medium">
+      <div className="flex items-center justify-between gap-2 px-2.5 pt-1 pb-0.5 text-ui-xs text-[var(--studio-text-muted)]">
+        <span className="truncate font-semibold">
           {isMulti ? `${activeIds.length}개 레이어 선택됨` : node.name}
         </span>
         <span className="font-mono">{node.markId}</span>
       </div>
-      <div className="my-1 h-px bg-[var(--studio-border)]" />
+      <MenuDivider />
 
-      <button
-        type="button"
-        role="menuitem"
+      <MenuItem
+        dense
+        icon={<Copy className="h-4 w-4" />}
+        trailing={<Kbd>⌘D</Kbd>}
         onClick={() =>
           run(() => {
             const dupes = useStudioStore.getState().duplicateNodes(activeIds);
             if (dupes.length > 0) setSelectedIds(dupes);
           })
         }
-        className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-accent)] hover:text-white"
       >
-        <span className="flex items-center gap-2">
-          <Copy className="h-3.5 w-3.5" /> 복제
-        </span>
-        <span className="font-mono text-[10px] opacity-60">⌘D</span>
-      </button>
+        복제
+      </MenuItem>
 
-      <button
-        type="button"
-        role="menuitem"
+      <MenuItem
+        dense
+        icon={<Paintbrush className="h-4 w-4" />}
+        trailing={<Kbd>⌥⌘C</Kbd>}
         onClick={() =>
           run(() => {
             setCopiedStyle(node.styleOverride ? { ...node.styleOverride } : {});
             toast.success('스타일 속성을 복사했습니다.');
           })
         }
-        className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-accent)] hover:text-white"
       >
-        <span className="flex items-center gap-2">
-          <Paintbrush className="h-3.5 w-3.5" /> 스타일 복사
-        </span>
-        <span className="font-mono text-[10px] opacity-60">⌥⌘C</span>
-      </button>
+        스타일 복사
+      </MenuItem>
 
-      <button
-        type="button"
-        role="menuitem"
+      <MenuItem
+        dense
+        icon={<ClipboardPaste className="h-4 w-4" />}
+        trailing={<Kbd>⌥⌘V</Kbd>}
         disabled={!copiedStyle}
         onClick={() =>
           run(() => {
@@ -125,141 +121,110 @@ export function CanvasContextMenu() {
             toast.success('복사된 스타일을 적용했습니다.');
           })
         }
-        className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-accent)] hover:text-white disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-inherit"
       >
-        <span className="flex items-center gap-2">
-          <ClipboardPaste className="h-3.5 w-3.5" /> 스타일 붙여넣기
-        </span>
-        <span className="font-mono text-[10px] opacity-60">⌥⌘V</span>
-      </button>
+        스타일 붙여넣기
+      </MenuItem>
 
-      <div className="my-1 h-px bg-[var(--studio-border)]" />
+      <MenuDivider />
 
       {/* Z-Order */}
       {!node.parentId && (
         <>
-          <button
-            type="button"
-            role="menuitem"
+          <MenuItem
+            dense
+            icon={<ArrowUpToLine className="h-4 w-4" />}
+            trailing={<Kbd>]</Kbd>}
             onClick={() => run(() => useStudioStore.getState().reorderZIndex(node.id, 'front'))}
-            className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
           >
-            <span className="flex items-center gap-2">
-              <ArrowUpToLine className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" /> 맨
-              앞으로 가져오기
-            </span>
-            <span className="font-mono text-[10px] text-[var(--studio-text-muted)]">]</span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
+            맨 앞으로 가져오기
+          </MenuItem>
+          <MenuItem
+            dense
+            icon={<ArrowUp className="h-4 w-4" />}
             onClick={() => run(() => useStudioStore.getState().reorderZIndex(node.id, 'forward'))}
-            className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
           >
-            <span className="flex items-center gap-2">
-              <ArrowUp className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" /> 앞으로
-              가져오기
-            </span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
+            앞으로 가져오기
+          </MenuItem>
+          <MenuItem
+            dense
+            icon={<ArrowDown className="h-4 w-4" />}
             onClick={() => run(() => useStudioStore.getState().reorderZIndex(node.id, 'backward'))}
-            className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
           >
-            <span className="flex items-center gap-2">
-              <ArrowDown className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" /> 뒤로 보내기
-            </span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
+            뒤로 보내기
+          </MenuItem>
+          <MenuItem
+            dense
+            icon={<ArrowDownToLine className="h-4 w-4" />}
+            trailing={<Kbd>[</Kbd>}
             onClick={() => run(() => useStudioStore.getState().reorderZIndex(node.id, 'back'))}
-            className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
           >
-            <span className="flex items-center gap-2">
-              <ArrowDownToLine className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" /> 맨
-              뒤로 보내기
-            </span>
-            <span className="font-mono text-[10px] text-[var(--studio-text-muted)]">[</span>
-          </button>
-          <div className="my-1 h-px bg-[var(--studio-border)]" />
+            맨 뒤로 보내기
+          </MenuItem>
+          <MenuDivider />
         </>
       )}
 
       {/* Grouping & Composition */}
       {isMulti && (
         <>
-          <button
-            type="button"
-            role="menuitem"
+          <MenuItem
+            dense
+            icon={<Group className="h-4 w-4" />}
+            trailing={<Kbd>⌘G</Kbd>}
             onClick={() =>
               run(() => {
                 const gid = useStudioStore.getState().groupNodes(activeIds, 'group');
                 if (gid) selectOnly(gid);
               })
             }
-            className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-accent)] hover:text-white"
           >
-            <span className="flex items-center gap-2">
-              <Group className="h-3.5 w-3.5" /> 그룹 묶기
-            </span>
-            <span className="font-mono text-[10px] opacity-60">⌘G</span>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
+            그룹 묶기
+          </MenuItem>
+          <MenuItem
+            dense
+            icon={<Layers className="h-4 w-4" />}
+            trailing={<Kbd>⇧A</Kbd>}
             onClick={() =>
               run(() => {
                 const gid = useStudioStore.getState().groupNodes(activeIds, 'auto-layout');
                 if (gid) selectOnly(gid);
               })
             }
-            className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-accent)] hover:text-white"
           >
-            <span className="flex items-center gap-2">
-              <Layers className="h-3.5 w-3.5" /> 오토 레이아웃 추가
-            </span>
-            <span className="font-mono text-[10px] opacity-60">⇧A</span>
-          </button>
+            오토 레이아웃 추가
+          </MenuItem>
         </>
       )}
 
       {isGroup && (
-        <button
-          type="button"
-          role="menuitem"
+        <MenuItem
+          dense
+          icon={<Ungroup className="h-4 w-4" />}
+          trailing={<Kbd>⇧⌘G</Kbd>}
           onClick={() =>
             run(() => {
               const released = useStudioStore.getState().ungroupNode(node.id);
               setSelectedIds(released);
             })
           }
-          className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
         >
-          <span className="flex items-center gap-2">
-            <Ungroup className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" /> 그룹 해제
-          </span>
-          <span className="font-mono text-[10px] text-[var(--studio-text-muted)]">⇧⌘G</span>
-        </button>
+          그룹 해제
+        </MenuItem>
       )}
 
       {node.parentId && (
-        <button
-          type="button"
-          role="menuitem"
+        <MenuItem
+          dense
+          icon={<Unlink2 className="h-4 w-4 text-[var(--studio-warn)]" />}
           onClick={() => run(() => useStudioStore.getState().detachNodeToRoot(node.id))}
-          className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
         >
-          <span className="flex items-center gap-2">
-            <Unlink2 className="h-3.5 w-3.5 text-[var(--studio-warn)]" /> 호스트에서 분리
-          </span>
-        </button>
+          호스트에서 분리
+        </MenuItem>
       )}
 
-      <button
-        type="button"
-        role="menuitem"
+      <MenuItem
+        dense
+        icon={<Bookmark className="h-4 w-4 text-[var(--studio-component)]" />}
         onClick={() =>
           run(() => {
             void useStudioStore
@@ -273,19 +238,15 @@ export function CanvasContextMenu() {
               });
           })
         }
-        className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
       >
-        <span className="flex items-center gap-2">
-          <Bookmark className="h-3.5 w-3.5 text-[var(--studio-component)]" /> 라이브러리 컴포넌트로
-          저장
-        </span>
-      </button>
+        라이브러리 컴포넌트로 저장
+      </MenuItem>
 
-      <div className="my-1 h-px bg-[var(--studio-border)]" />
+      <MenuDivider />
 
-      <button
-        type="button"
-        role="menuitem"
+      <MenuItem
+        dense
+        icon={node.locked ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
         onClick={() =>
           run(() =>
             useStudioStore.getState().updateNode(node.id, (n) => {
@@ -293,21 +254,13 @@ export function CanvasContextMenu() {
             }),
           )
         }
-        className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
       >
-        <span className="flex items-center gap-2">
-          {node.locked ? (
-            <Unlock className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" />
-          ) : (
-            <Lock className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" />
-          )}
-          {node.locked ? '잠금 해제' : '잠금'}
-        </span>
-      </button>
+        {node.locked ? '잠금 해제' : '잠금'}
+      </MenuItem>
 
-      <button
-        type="button"
-        role="menuitem"
+      <MenuItem
+        dense
+        icon={node.visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         onClick={() =>
           run(() =>
             useStudioStore.getState().updateNode(node.id, (n) => {
@@ -315,34 +268,24 @@ export function CanvasContextMenu() {
             }),
           )
         }
-        className="flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 hover:bg-[var(--studio-hover)]"
       >
-        <span className="flex items-center gap-2">
-          {node.visible ? (
-            <EyeOff className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" />
-          ) : (
-            <Eye className="h-3.5 w-3.5 text-[var(--studio-text-secondary)]" />
-          )}
-          {node.visible ? '레이어 숨기기' : '레이어 표시'}
-        </span>
-      </button>
+        {node.visible ? '레이어 숨기기' : '레이어 표시'}
+      </MenuItem>
 
-      <button
-        type="button"
-        role="menuitem"
+      <MenuItem
+        dense
+        tone="danger"
+        icon={<Trash2 className="h-4 w-4" />}
+        trailing={<Kbd>Del</Kbd>}
         onClick={() =>
           run(() => {
             useStudioStore.getState().deleteNodes(activeIds);
             selectOnly(null);
           })
         }
-        className="mt-0.5 flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 text-[var(--studio-danger)] hover:bg-[var(--studio-danger)] hover:text-white"
       >
-        <span className="flex items-center gap-2">
-          <Trash2 className="h-3.5 w-3.5" /> 삭제
-        </span>
-        <span className="font-mono text-[10px] opacity-70">Del</span>
-      </button>
+        삭제
+      </MenuItem>
     </div>
   );
 }

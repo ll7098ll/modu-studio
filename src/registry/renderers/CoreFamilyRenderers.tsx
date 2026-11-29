@@ -25,6 +25,14 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import type { SandboxNode } from '@/types/studio';
+import { isPartHidden } from '../parts';
+import { EditorialMediaArt } from './VisualArtwork';
+
+function artSeed(text: string): number {
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
 
 export interface RendererContext {
   node: SandboxNode;
@@ -969,26 +977,30 @@ function NavigationRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
               </span>
               <span>{str(node, 'brand', 'Modu')}</span>
             </div>
-            <nav className="hidden @md:flex items-center gap-4 text-xs font-medium">
-              {links.map((l, i) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => isPlayMode && setActiveTab(i)}
-                  style={{ color: i === activeTab ? 'var(--bs-accent)' : 'var(--bs-text-muted)' }}
-                >
-                  {l}
-                </button>
-              ))}
-            </nav>
+            {!isPartHidden(node, 'links') && (
+              <nav className="hidden @md:flex items-center gap-4 text-xs font-medium">
+                {links.map((l, i) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => isPlayMode && setActiveTab(i)}
+                    style={{ color: i === activeTab ? 'var(--bs-accent)' : 'var(--bs-text-muted)' }}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </nav>
+            )}
           </div>
           <div className="hidden @sm:flex items-center gap-2">{renderSlot('center')}</div>
           <div className="flex items-center gap-2">
             {renderSlot(
               'right',
-              <span className="rounded px-3 py-1.5 text-xs font-semibold" style={accentStyle}>
-                {str(node, 'cta', '시작하기')}
-              </span>,
+              isPartHidden(node, 'cta') ? null : (
+                <span className="rounded px-3 py-1.5 text-xs font-semibold" style={accentStyle}>
+                  {str(node, 'cta', '시작하기')}
+                </span>
+              ),
             )}
           </div>
         </header>
@@ -1439,18 +1451,23 @@ function DataRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
         '월 결제액',
       ]);
       const rowCount = Math.max(1, Math.min(10, Math.round(Number(node.props.rowCount ?? 4))));
-      const allRows = [
-        ['토스 페이먼츠', 'Enterprise', '활성', '₩2,400,000', '김지현', '2026.12.15'],
-        ['무신사 스튜디오', 'Pro', '활성', '₩890,000', '박서준', '2026.12.20'],
-        ['당근 비즈니스', 'Enterprise', '갱신 예정', '₩3,100,000', '이민수', '2026.12.04'],
-        ['리디북스 팀', 'Pro', '활성', '₩640,000', '정유진', '2027.01.10'],
-        ['컬리 프로덕트', 'Enterprise', '활성', '₩2,850,000', '한도윤', '2027.01.18'],
-        ['카카오페이 랩', 'Pro', '검토 중', '₩920,000', '최수빈', '2027.01.22'],
-        ['오늘의집 디자인', 'Enterprise', '활성', '₩1,950,000', '강민호', '2027.02.01'],
-        ['배민 클라우드', 'Enterprise', '활성', '₩4,200,000', '윤서아', '2027.02.08'],
-        ['직방 플랫폼', 'Pro', '대기', '₩750,000', '송재현', '2027.02.14'],
-        ['야놀자 테크', 'Enterprise', '활성', '₩3,450,000', '오하늘', '2027.02.28'],
+      const fallbackRows = [
+        ['하이브릿지 랩스', 'Enterprise', '활성', '₩2,400,000', '김지현', '2026.12.15'],
+        ['모노웨이브 스튜디오', 'Pro', '활성', '₩890,000', '박서준', '2026.12.20'],
+        ['그린필드 커머스', 'Enterprise', '갱신 예정', '₩3,100,000', '이민수', '2026.12.04'],
+        ['페이퍼플레인 팀', 'Pro', '활성', '₩640,000', '정유진', '2027.01.10'],
+        ['노스스타 물류', 'Enterprise', '활성', '₩2,850,000', '한도윤', '2027.01.18'],
+        ['브라이트 랩', 'Pro', '검토 중', '₩920,000', '최수빈', '2027.01.22'],
+        ['오로라 디자인', 'Enterprise', '활성', '₩1,950,000', '강민호', '2027.02.01'],
+        ['코어베이스 클라우드', 'Enterprise', '활성', '₩4,200,000', '윤서아', '2027.02.08'],
+        ['리프 플랫폼', 'Pro', '대기', '₩750,000', '송재현', '2027.02.14'],
+        ['스카이핀 테크', 'Enterprise', '활성', '₩3,450,000', '오하늘', '2027.02.28'],
       ];
+      const customRows = str(node, 'rows', '')
+        .split(';')
+        .map((entry) => entry.split('|').map((s) => s.trim()))
+        .filter((r) => r.length >= 2 && r[0]);
+      const allRows = customRows.length > 0 ? customRows : fallbackRows;
       const rows = allRows.slice(0, rowCount);
       return (
         <div className="flex h-full w-full flex-col overflow-hidden border" style={cardStyle}>
@@ -1813,10 +1830,10 @@ function DataRenderer({ node, isPlayMode, renderSlot }: RendererContext) {
           style={cardStyle}
         >
           <div
-            className={`${node.variant === 'horizontal' ? 'w-32' : 'h-32'} shrink-0 flex items-center justify-center`}
+            className={`${node.variant === 'horizontal' ? 'w-32' : 'h-32'} shrink-0 overflow-hidden`}
             style={mutedStyle}
           >
-            <LayoutGrid className="h-7 w-7 opacity-40" />
+            <EditorialMediaArt seed={artSeed(`${str(node, 'title', '')}${node.id}`)} />
           </div>
           <div className="flex flex-1 flex-col justify-between p-3">
             <div>

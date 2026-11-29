@@ -28,6 +28,10 @@ const ThemesLabPage = lazy(() =>
   import('@/pages/ThemesLabPage').then((m) => ({ default: m.ThemesLabPage })),
 );
 const GuidePage = lazy(() => import('@/pages/GuidePage').then((m) => ({ default: m.GuidePage })));
+const LabReferencePage = lazy(() =>
+  import('@/pages/LabReferencePage').then((m) => ({ default: m.LabReferencePage })),
+);
+const StartPage = lazy(() => import('@/pages/StartPage').then((m) => ({ default: m.StartPage })));
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
@@ -61,6 +65,24 @@ export function App() {
           <Route path="guide" element={<GuidePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        {/* Single starting point: "무엇을 만들까요?" */}
+        <Route
+          path="start"
+          element={
+            <Suspense fallback={<div className="h-screen w-screen bg-[var(--studio-canvas)]" />}>
+              <StartPage />
+            </Suspense>
+          }
+        />
+        {/* Phase 0 reference draft: new guided easy-mode screen + reference template */}
+        <Route
+          path="lab"
+          element={
+            <Suspense fallback={<div className="h-screen w-screen bg-[#f3f1ec]" />}>
+              <LabReferencePage />
+            </Suspense>
+          }
+        />
         <Route
           path="studio/:projectId?"
           element={
@@ -83,7 +105,7 @@ export function App() {
             border: '1px solid var(--studio-border)',
             color: 'var(--studio-text)',
             fontFamily: 'Pretendard, sans-serif',
-            fontSize: '12px',
+            fontSize: '13.5px',
           },
         }}
       />

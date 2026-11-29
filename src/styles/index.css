@@ -52,6 +52,23 @@
 @theme {
   --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Studio chrome type scale — nothing in the easy-mode UI goes below 12px.
+     Use text-ui-xs … text-ui-xl instead of ad-hoc text-[10px] values. */
+  --text-ui-xs: 12px;
+  --text-ui-xs--line-height: 1.45;
+  --text-ui-sm: 13px;
+  --text-ui-sm--line-height: 1.5;
+  --text-ui-md: 14px;
+  --text-ui-md--line-height: 1.5;
+  --text-ui-lg: 16px;
+  --text-ui-lg--line-height: 1.4;
+  --text-ui-xl: 18px;
+  --text-ui-xl--line-height: 1.35;
+
+  /* Shared corner radii for controls, cards and popovers */
+  --radius-ui: 10px;
+  --radius-card: 14px;
 }
 
 /* ==========================================================================
@@ -75,6 +92,12 @@
   --studio-accent: #ff5436;
   --studio-accent-hover: #e84528;
   --studio-accent-soft: rgba(255, 84, 54, 0.16);
+  --studio-accent-soft-strong: rgba(255, 84, 54, 0.26);
+  --studio-accent-text: #ff8a73;
+  --studio-on-accent: #ffffff;
+  --studio-success: #34c38f;
+  --studio-success-soft: rgba(52, 195, 143, 0.16);
+  --studio-shadow-control: 0 1px 2px rgba(0, 0, 0, 0.3);
   --studio-component: #8b63ff;
   --studio-component-soft: rgba(139, 99, 255, 0.16);
   --studio-guide: #ff5436;
@@ -101,40 +124,48 @@
 
 [data-studio-theme="light"] {
   color-scheme: light;
-  --studio-canvas: #ebebea;
+  --studio-canvas: #f3f1ec;
   --studio-surface: #ffffff;
-  --studio-surface-subtle: #f7f7f5;
-  --studio-elevated: #f0f0ee;
-  --studio-hover: #e7e7e4;
-  --studio-active: #dcdcd8;
-  --studio-border: #e4e4e1;
-  --studio-border-strong: #c8c8c3;
-  --studio-text: #18191c;
-  --studio-text-secondary: #575962;
-  --studio-text-muted: #8b8d96;
-  --studio-accent: #ee4b2e;
-  --studio-accent-hover: #d93f23;
-  --studio-accent-soft: rgba(238, 75, 46, 0.12);
+  --studio-surface-subtle: #faf8f4;
+  --studio-elevated: #f3f1ec;
+  --studio-hover: #ebe8e1;
+  --studio-active: #dedad1;
+  --studio-border: #e6e2da;
+  --studio-border-strong: #d3cec4;
+  --studio-text: #1c1b1a;
+  --studio-text-secondary: #5d5a55;
+  --studio-text-muted: #76726b;
+  --studio-accent: #d83b1e;
+  --studio-accent-hover: #c03118;
+  --studio-accent-soft: #fff0eb;
+  --studio-accent-soft-strong: #ffe2d9;
+  --studio-accent-text: #b32d14;
+  --studio-on-accent: #ffffff;
+  --studio-success: #1f7a55;
+  --studio-success-soft: #e6f4ec;
+  --studio-shadow-control: 0 1px 2px rgba(28, 27, 26, 0.06), 0 1px 1px rgba(28, 27, 26, 0.04);
   --studio-component: #7c4dff;
   --studio-component-soft: rgba(124, 77, 255, 0.11);
-  --studio-guide: #ee4b2e;
+  --studio-guide: #d83b1e;
   --studio-socket: #0d9e75;
   --studio-socket-soft: rgba(13, 158, 117, 0.12);
-  --studio-warn: #d98200;
+  --studio-warn: #b86e00;
   --studio-warn-soft: rgba(217, 130, 0, 0.12);
-  --studio-danger: #dc2626;
-  --studio-danger-soft: rgba(220, 38, 38, 0.12);
-  --studio-ruler-bg: #f5f5f3;
-  --studio-ruler-tick: #c2c2be;
-  --studio-ruler-text: #73757d;
-  --studio-dot: rgba(0, 0, 0, 0.13);
+  --studio-danger: #c4281c;
+  --studio-danger-soft: rgba(220, 38, 38, 0.1);
+  --studio-ruler-bg: #f7f5f1;
+  --studio-ruler-tick: #c6c1b7;
+  --studio-ruler-text: #76726b;
+  --studio-dot: rgba(28, 27, 26, 0.13);
   --studio-shadow-popover:
-    0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    0 14px 36px rgba(28, 27, 26, 0.14), 0 2px 8px rgba(28, 27, 26, 0.07),
+    0 0 0 1px rgba(28, 27, 26, 0.06);
   --studio-shadow-dock:
-    0 10px 26px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.08);
-  --studio-shadow-artboard: 0 16px 48px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --studio-scrollbar: #c8c8c3;
-  --studio-scrollbar-hover: #a6a6a0;
+    0 10px 26px rgba(28, 27, 26, 0.12), 0 2px 6px rgba(28, 27, 26, 0.07),
+    0 0 0 1px rgba(28, 27, 26, 0.07);
+  --studio-shadow-artboard: 0 10px 28px rgba(28, 27, 26, 0.1), 0 2px 6px rgba(28, 27, 26, 0.06);
+  --studio-scrollbar: #d3cec4;
+  --studio-scrollbar-hover: #b3aea4;
 }
 
 * {

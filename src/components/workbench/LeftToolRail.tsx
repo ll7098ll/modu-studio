@@ -67,10 +67,16 @@ export function LeftToolRail() {
     }
   };
 
+  const railButton =
+    'relative flex h-10 w-10 items-center justify-center rounded-ui transition-colors';
+  const railIdle =
+    'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]';
+  const railActive = 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]';
+
   return (
     <nav
       aria-label="스튜디오 도구 레일"
-      className="flex w-11 shrink-0 flex-col items-center justify-between border-r border-[var(--studio-border)] bg-[var(--studio-surface)] py-2 select-none"
+      className="flex w-14 shrink-0 flex-col items-center justify-between overflow-y-auto border-r border-[var(--studio-border)] bg-[var(--studio-surface)] py-2.5 select-none"
     >
       {/* Top: Direct Manipulation & Drawing Tools */}
       <div className="flex flex-col items-center gap-1">
@@ -85,27 +91,14 @@ export function LeftToolRail() {
               title={`${tool.label} (${tool.shortcut})`}
               aria-label={`${tool.label} (${tool.shortcut})`}
               aria-pressed={isActive}
-              className={`group relative flex h-8 w-8 items-center justify-center rounded-[7px] transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)] ${
-                isActive
-                  ? 'bg-[var(--studio-accent)] text-white shadow-xs'
-                  : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
-              }`}
+              className={`${railButton} ${isActive ? railActive : railIdle}`}
             >
-              <Icon className="h-[15px] w-[15px]" strokeWidth={isActive ? 2.1 : 1.75} />
-              <span
-                className={`pointer-events-none absolute right-0.5 bottom-0.5 font-mono text-[7px] leading-none font-bold ${
-                  isActive
-                    ? 'text-white/80'
-                    : 'text-[var(--studio-text-muted)] opacity-0 group-hover:opacity-100'
-                }`}
-              >
-                {tool.shortcut}
-              </span>
+              <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.2 : 1.8} />
             </button>
           );
         })}
 
-        <div className="my-1.5 h-px w-5 bg-[var(--studio-border)]" />
+        <div className="my-1.5 h-px w-6 bg-[var(--studio-border)]" />
 
         {/* Drawer Switchers: Modules & Layers */}
         {(
@@ -124,16 +117,14 @@ export function LeftToolRail() {
               title={item.label}
               aria-label={item.label}
               aria-pressed={isOpenTab}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-[7px] transition focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)] ${
-                isOpenTab
-                  ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
-                  : 'text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
+              className={`${railButton} ${
+                isOpenTab ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]' : railIdle
               }`}
             >
               {isOpenTab && (
-                <span className="absolute top-1.5 bottom-1.5 -left-[6px] w-[2px] rounded-r-full bg-[var(--studio-accent)]" />
+                <span className="absolute top-2 bottom-2 -left-2 w-[3px] rounded-r-full bg-[var(--studio-accent)]" />
               )}
-              <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} />
+              <Icon className="h-[18px] w-[18px]" strokeWidth={isOpenTab ? 2.2 : 1.8} />
             </button>
           );
         })}
@@ -144,34 +135,34 @@ export function LeftToolRail() {
           onClick={() => setGalleryModalOpen(true)}
           title={`컴포넌트 시각 도감 (${ALL_CATALOG_ITEMS.length}개 · B)`}
           aria-label="컴포넌트 시각 도감 열기"
-          className="flex h-8 w-8 items-center justify-center rounded-[7px] text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-accent-soft)] hover:text-[var(--studio-accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)]"
+          className={`${railButton} ${railIdle}`}
         >
-          <BookOpen className="h-[15px] w-[15px]" strokeWidth={1.8} />
+          <BookOpen className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </button>
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-          title="빠른 모듈 검색 · 삽입 (/ 또는 ⌘K)"
+          title="빠른 모듈 검색 · 삽입 (/ 또는 Ctrl+K)"
           aria-label="빠른 모듈 검색 열기"
-          className="flex h-8 w-8 items-center justify-center rounded-[7px] text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)]"
+          className={`${railButton} ${railIdle}`}
         >
-          <Search className="h-[15px] w-[15px]" strokeWidth={1.8} />
+          <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </button>
       </div>
 
       {/* Bottom: Theme & Shortcuts */}
-      <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-col items-center gap-1 pt-2">
         <button
           type="button"
           onClick={toggleStudioTheme}
-          title={studioTheme === 'dark' ? '라이트 스튜디오로 전환' : '다크 스튜디오로 전환'}
+          title={studioTheme === 'dark' ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기'}
           aria-label="스튜디오 테마 전환"
-          className="flex h-8 w-8 items-center justify-center rounded-[7px] text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)]"
+          className={`${railButton} ${railIdle}`}
         >
           {studioTheme === 'dark' ? (
-            <Sun className="h-[15px] w-[15px]" strokeWidth={1.8} />
+            <Sun className="h-[18px] w-[18px]" strokeWidth={1.8} />
           ) : (
-            <Moon className="h-[15px] w-[15px]" strokeWidth={1.8} />
+            <Moon className="h-[18px] w-[18px]" strokeWidth={1.8} />
           )}
         </button>
         <button
@@ -179,9 +170,9 @@ export function LeftToolRail() {
           onClick={() => setShortcutsModalOpen(true)}
           title="키보드 단축키 (?)"
           aria-label="키보드 단축키 열기"
-          className="flex h-8 w-8 items-center justify-center rounded-[7px] text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--studio-accent)]"
+          className={`${railButton} ${railIdle}`}
         >
-          <Keyboard className="h-[15px] w-[15px]" strokeWidth={1.8} />
+          <Keyboard className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </button>
       </div>
     </nav>

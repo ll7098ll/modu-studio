@@ -20,7 +20,12 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         name: '1. 제품 랜딩',
         route: '/',
         preset: 'desktop',
-        sectionIds: ['sec-nav-top', 'sec-hero-marquee-launch', 'sec-feature-bento', 'sec-pricing-calc-combo'],
+        sectionIds: [
+          'sec-nav-top',
+          'sec-hero-marquee-launch',
+          'sec-feature-bento',
+          'sec-pricing-calc-combo',
+        ],
       },
       {
         name: '2. 소셜 가입',
@@ -39,7 +44,10 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         route: '/dashboard',
         preset: 'desktop',
         layoutShell: 'sidebar-left',
-        shellConfig: { sidebarWorkspace: 'PulseFlow', sidebarItems: '개요,코호트,매출,고객,연동,설정' },
+        shellConfig: {
+          sidebarWorkspace: 'PulseFlow',
+          sidebarItems: '개요,코호트,매출,고객,연동,설정',
+        },
         sectionIds: ['sec-nav-top', 'sec-kpi-4row', 'sec-chart-cohort-waterfall', 'sec-data-table'],
       },
     ],
@@ -129,7 +137,12 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         name: '1. 자산 홈',
         route: '/home',
         preset: 'mobile',
-        sectionIds: ['sec-nav-top', 'sec-hero-fintech', 'sec-mob-fintech-tx', 'sec-mob-bottom-tabs'],
+        sectionIds: [
+          'sec-nav-top',
+          'sec-hero-fintech',
+          'sec-mob-fintech-tx',
+          'sec-mob-bottom-tabs',
+        ],
       },
       {
         name: '2. 예산 · 더치페이',
@@ -172,7 +185,12 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         name: '3. 챌린지 통계',
         route: '/dashboard',
         preset: 'mobile',
-        sectionIds: ['sec-nav-top', 'sec-hero-edu-streak', 'sec-chart-heatmap-leader', 'sec-mob-bottom-tabs'],
+        sectionIds: [
+          'sec-nav-top',
+          'sec-hero-edu-streak',
+          'sec-chart-heatmap-leader',
+          'sec-mob-bottom-tabs',
+        ],
       },
     ],
   },
@@ -291,7 +309,10 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         route: '/dashboard',
         preset: 'desktop',
         layoutShell: 'sidebar-left',
-        shellConfig: { sidebarWorkspace: 'WorkHarmony HR', sidebarItems: '홈,근태·휴가,전자결재,OKR,조직도' },
+        shellConfig: {
+          sidebarWorkspace: 'WorkHarmony HR',
+          sidebarItems: '홈,근태·휴가,전자결재,OKR,조직도',
+        },
         sectionIds: ['sec-nav-top', 'sec-kpi-4row', 'sec-hr-attendance-leave'],
       },
       {
@@ -299,7 +320,10 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         route: '/detail',
         preset: 'desktop',
         layoutShell: 'sidebar-left',
-        shellConfig: { sidebarWorkspace: 'WorkHarmony HR', sidebarItems: '홈,근태·휴가,전자결재,OKR,조직도' },
+        shellConfig: {
+          sidebarWorkspace: 'WorkHarmony HR',
+          sidebarItems: '홈,근태·휴가,전자결재,OKR,조직도',
+        },
         sectionIds: ['sec-nav-top', 'sec-work-okr-meetings'],
       },
       {
@@ -307,7 +331,10 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         route: '/settings',
         preset: 'desktop',
         layoutShell: 'sidebar-left',
-        shellConfig: { sidebarWorkspace: 'WorkHarmony HR', sidebarItems: '홈,근태·휴가,전자결재,OKR,조직도' },
+        shellConfig: {
+          sidebarWorkspace: 'WorkHarmony HR',
+          sidebarItems: '홈,근태·휴가,전자결재,OKR,조직도',
+        },
         sectionIds: ['sec-nav-top', 'sec-hr-org-candidates'],
       },
     ],
@@ -429,13 +456,23 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         name: '데스크톱 홈 (1280px)',
         route: '/',
         preset: 'desktop',
-        sectionIds: ['sec-nav-top', 'sec-hero-marquee-launch', 'sec-feature-bento', 'sec-pricing-3tier'],
+        sectionIds: [
+          'sec-nav-top',
+          'sec-hero-marquee-launch',
+          'sec-feature-bento',
+          'sec-pricing-3tier',
+        ],
       },
       {
         name: '모바일 홈 (390px)',
         route: '/m',
         preset: 'mobile',
-        sectionIds: ['sec-nav-top', 'sec-hero-centered', 'sec-feature-bento', 'sec-mob-bottom-tabs'],
+        sectionIds: [
+          'sec-nav-top',
+          'sec-hero-centered',
+          'sec-feature-bento',
+          'sec-mob-bottom-tabs',
+        ],
       },
     ],
   },
@@ -482,7 +519,11 @@ export const MULTI_SCREEN_FLOW_BLUEPRINTS: DeclarativeTemplateBlueprint[] = [
         route: '/docs',
         preset: 'desktop',
         layoutShell: 'docs-toc',
-        shellConfig: { sidebarWorkspace: 'EdgePulse Docs', sidebarComponent: 'data-tree-view', rightRailComponent: 'nav-toc' },
+        shellConfig: {
+          sidebarWorkspace: 'EdgePulse Docs',
+          sidebarComponent: 'data-tree-view',
+          rightRailComponent: 'nav-toc',
+        },
         sectionIds: ['sec-nav-top', 'sec-docs-editor-wiki'],
       },
       {

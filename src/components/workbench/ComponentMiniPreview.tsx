@@ -67,7 +67,7 @@ export const ComponentMiniPreview = memo(function ComponentMiniPreview({
         height: boxHeight,
         contain: 'strict',
       }}
-      className="bs-artboard-scope relative flex shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-[var(--studio-border)] pointer-events-none select-none"
+      className="bs-artboard-scope relative flex shrink-0 items-center justify-center overflow-hidden rounded-ui border border-[var(--studio-border)] pointer-events-none select-none"
     >
       <div
         style={{
@@ -150,28 +150,28 @@ export function HoverPreviewPopover({
   return (
     <div
       style={{ left, top, width: popoverW, boxShadow: 'var(--studio-shadow-popover)' }}
-      className="pointer-events-none fixed z-[85] overflow-hidden rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-3 text-[var(--studio-text)]"
+      className="pointer-events-none fixed z-[85] overflow-hidden rounded-card border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-3 text-[var(--studio-text)]"
     >
       {/* Header */}
       <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-xs font-bold text-[var(--studio-text)]">
+            <span className="truncate text-ui-sm font-bold text-[var(--studio-text)]">
               {shortName}
             </span>
             {isShadcn && (
-              <span className="shrink-0 rounded-[4px] bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--studio-accent)]">
+              <span className="shrink-0 rounded-[6px] bg-[var(--studio-accent-soft)] px-1.5 py-0.5 font-mono text-ui-xs font-semibold text-[var(--studio-accent-text)]">
                 shadcn/ui
               </span>
             )}
           </div>
-          <div className="truncate text-[10.5px] text-[var(--studio-text-secondary)]">
+          <div className="truncate text-ui-xs text-[var(--studio-text-secondary)]">
             {item.koName}
           </div>
         </div>
         {catMeta && (
           <span
-            className="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold"
+            className="shrink-0 rounded-full px-2 py-0.5 text-ui-xs font-semibold"
             style={{
               background: `${catMeta.accentColor}22`,
               color: catMeta.accentColor,
@@ -194,18 +194,18 @@ export function HoverPreviewPopover({
       </div>
 
       {/* Plain Korean Usage Description */}
-      <p className="text-[11px] leading-relaxed text-[var(--studio-text-secondary)]">
+      <p className="text-ui-sm leading-relaxed text-[var(--studio-text-secondary)]">
         {item.description}
       </p>
 
       {/* Variants */}
       {item.variants.length > 1 && (
         <div className="mt-2 flex flex-wrap items-center gap-1">
-          <span className="text-[9.5px] font-semibold text-[var(--studio-text-muted)]">변형:</span>
+          <span className="text-ui-xs font-semibold text-[var(--studio-text-muted)]">변형:</span>
           {item.variants.slice(0, 4).map((v) => (
             <span
               key={v.id}
-              className="rounded bg-[var(--studio-elevated)] px-1.5 py-0.5 text-[9.5px] text-[var(--studio-text-secondary)]"
+              className="rounded-[6px] bg-[var(--studio-elevated)] px-1.5 py-0.5 text-ui-xs text-[var(--studio-text-secondary)]"
             >
               {v.label}
             </span>
@@ -215,7 +215,7 @@ export function HoverPreviewPopover({
 
       {/* Composability Hints */}
       {hints.length > 0 && (
-        <div className="mt-2 space-y-0.5 rounded-md border border-[var(--studio-socket)]/30 bg-[var(--studio-socket-soft)] px-2 py-1.5 text-[10px] text-[var(--studio-socket)]">
+        <div className="mt-2 space-y-0.5 rounded-[8px] border border-[var(--studio-socket)]/30 bg-[var(--studio-socket-soft)] px-2 py-1.5 text-ui-xs text-[var(--studio-socket)]">
           {hints.slice(0, 2).map((h, i) => (
             <div key={i} className="truncate">
               • {h}
@@ -224,7 +224,7 @@ export function HoverPreviewPopover({
         </div>
       )}
 
-      <div className="mt-2 flex items-center justify-between border-t border-[var(--studio-border)] pt-1.5 font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+      <div className="mt-2 flex items-center justify-between border-t border-[var(--studio-border)] pt-1.5 font-mono text-ui-xs text-[var(--studio-text-muted)]">
         <span>
           기본 크기 {item.defaultSize.width}×{item.defaultSize.height}px
         </span>

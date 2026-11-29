@@ -256,17 +256,17 @@ export function ProjectKickoffWizardModal() {
         aria-label="60초 앱 기획 마법사"
         onClick={(e) => e.stopPropagation()}
         style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-text)]"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-card border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-text)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--studio-border)] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--studio-component)]/15 text-[var(--studio-component)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-ui bg-[var(--studio-component)]/15 text-[var(--studio-component)]">
               <Wand2 className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-sm font-bold">60초 프론트엔드 앱 기획 마법사</h2>
-              <p className="text-[11px] text-[var(--studio-text-muted)]">
+              <h2 className="text-ui-md font-bold">60초 프론트엔드 앱 기획 마법사</h2>
+              <p className="text-ui-sm text-[var(--studio-text-muted)]">
                 초보자도 3단계 선택만으로 멀티 스크린 앱·테마·플로우를 자동 구성합니다.
               </p>
             </div>
@@ -274,14 +274,14 @@ export function ProjectKickoffWizardModal() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-md p-1.5 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+            className="rounded-[8px] p-1.5 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center gap-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-5 py-2 text-[11px]">
+        <div className="flex items-center gap-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] px-5 py-2 text-ui-sm">
           {(
             [
               [1, '1. 앱 유형 · 기획'],
@@ -301,7 +301,7 @@ export function ProjectKickoffWizardModal() {
                     : 'text-[var(--studio-text-muted)]'
               }`}
             >
-              {step > n && <Check className="h-3 w-3" />}
+              {step > n && <Check className="h-3.5 w-3.5" />}
               <span>{lbl}</span>
             </button>
           ))}
@@ -319,19 +319,19 @@ export function ProjectKickoffWizardModal() {
                       key={arc.id}
                       type="button"
                       onClick={() => selectArchetype(arc)}
-                      className={`flex flex-col gap-1 rounded-xl border p-3.5 text-left transition ${
+                      className={`flex flex-col gap-1 rounded-card border p-3.5 text-left transition ${
                         active
                           ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)]'
                           : 'border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] hover:border-[var(--studio-border-strong)]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold">{arc.label}</span>
-                        <span className="rounded bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+                        <span className="text-ui-sm font-bold">{arc.label}</span>
+                        <span className="rounded-[6px] bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-ui-xs text-[var(--studio-text-muted)]">
                           {arc.defaultPreset === 'mobile' ? '390px 모바일' : '1280px 웹'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[var(--studio-text-muted)]">{arc.desc}</p>
+                      <p className="text-ui-sm text-[var(--studio-text-muted)]">{arc.desc}</p>
                     </button>
                   );
                 })}
@@ -339,17 +339,17 @@ export function ProjectKickoffWizardModal() {
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="space-y-1">
-                  <span className="text-[11px] font-semibold text-[var(--studio-text-secondary)]">
+                  <span className="text-ui-sm font-semibold text-[var(--studio-text-secondary)]">
                     프로젝트 이름
                   </span>
                   <input
                     value={projectName}
                     onChange={(e) => setProjectName(e.target.value)}
-                    className="h-8 w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2.5 text-xs focus:border-[var(--studio-accent)] focus:outline-none"
+                    className="h-8 w-full rounded-ui border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2.5 text-ui-sm focus:border-[var(--studio-accent)] focus:outline-none"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[11px] font-semibold text-[var(--studio-text-secondary)]">
+                  <span className="text-ui-sm font-semibold text-[var(--studio-text-secondary)]">
                     기본 뷰포트
                   </span>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -363,7 +363,7 @@ export function ProjectKickoffWizardModal() {
                         key={v}
                         type="button"
                         onClick={() => setDevicePreset(v)}
-                        className={`h-8 rounded-lg border text-[11px] font-semibold ${
+                        className={`h-8 rounded-ui border text-ui-sm font-semibold ${
                           devicePreset === v
                             ? 'border-[var(--studio-accent)] bg-[var(--studio-accent)] text-white'
                             : 'border-[var(--studio-border)] bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)]'
@@ -377,14 +377,14 @@ export function ProjectKickoffWizardModal() {
               </div>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-[var(--studio-text-secondary)]">
+                <span className="text-ui-sm font-semibold text-[var(--studio-text-secondary)]">
                   한 줄 서비스 설명 (AI 프롬프트 & README 자동 반영)
                 </span>
                 <textarea
                   rows={2}
                   value={projectDesc}
                   onChange={(e) => setProjectDesc(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-elevated)] p-2.5 text-xs focus:border-[var(--studio-accent)] focus:outline-none"
+                  className="w-full rounded-ui border border-[var(--studio-border)] bg-[var(--studio-elevated)] p-2.5 text-ui-sm focus:border-[var(--studio-accent)] focus:outline-none"
                 />
               </label>
             </div>
@@ -392,7 +392,7 @@ export function ProjectKickoffWizardModal() {
 
           {step === 2 && (
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[var(--studio-text-secondary)]">
+              <div className="text-ui-sm font-semibold text-[var(--studio-text-secondary)]">
                 서비스 성격에 어울리는 {THEME_PRESETS.length}종 디자인 시스템 중 하나를 선택하세요
                 (언제든 변경 가능)
               </div>
@@ -404,7 +404,7 @@ export function ProjectKickoffWizardModal() {
                       key={preset.id}
                       type="button"
                       onClick={() => setThemeId(preset.id)}
-                      className={`flex flex-col gap-1.5 rounded-xl border p-2.5 text-left transition ${
+                      className={`flex flex-col gap-1.5 rounded-card border p-2.5 text-left transition ${
                         active
                           ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)] ring-1 ring-[var(--studio-accent)]'
                           : 'border-[var(--studio-border)] bg-[var(--studio-surface-subtle)] hover:border-[var(--studio-border-strong)]'
@@ -419,13 +419,13 @@ export function ProjectKickoffWizardModal() {
                         ].map((hex, i) => (
                           <span
                             key={i}
-                            className="h-3.5 w-3.5 rounded-full border border-black/20"
+                            className="h-4 w-4 rounded-full border border-black/20"
                             style={{ background: hex }}
                           />
                         ))}
                       </div>
-                      <div className="text-[11.5px] font-bold">{preset.koName}</div>
-                      <div className="line-clamp-1 text-[10px] text-[var(--studio-text-muted)]">
+                      <div className="text-ui-sm font-bold">{preset.koName}</div>
+                      <div className="line-clamp-1 text-ui-xs text-[var(--studio-text-muted)]">
                         {preset.mood}
                       </div>
                     </button>
@@ -438,12 +438,12 @@ export function ProjectKickoffWizardModal() {
           {step === 3 && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold">
+                <div className="flex items-center justify-between text-ui-sm font-semibold">
                   <span className="flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
+                    <Layers className="h-4 w-4 text-[var(--studio-accent)]" />
                     자동 생성할 화면 선택 ({selectedScreens.length}개 선택됨)
                   </span>
-                  <span className="text-[10.5px] text-[var(--studio-text-muted)]">
+                  <span className="text-ui-xs text-[var(--studio-text-muted)]">
                     선택한 순서대로 화면 플로우가 자동 연결됩니다
                   </span>
                 </div>
@@ -455,7 +455,7 @@ export function ProjectKickoffWizardModal() {
                         key={sc.kind}
                         type="button"
                         onClick={() => toggleScreen(sc.kind)}
-                        className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition ${
+                        className={`flex items-center justify-between rounded-ui border px-4 py-3 text-left text-ui-sm transition ${
                           checked
                             ? 'border-[var(--studio-accent)] bg-[var(--studio-accent-soft)]'
                             : 'border-[var(--studio-border)] bg-[var(--studio-surface-subtle)]'
@@ -463,18 +463,18 @@ export function ProjectKickoffWizardModal() {
                       >
                         <div>
                           <div className="font-semibold">{sc.label}</div>
-                          <div className="font-mono text-[10px] text-[var(--studio-text-muted)]">
+                          <div className="font-mono text-ui-xs text-[var(--studio-text-muted)]">
                             {sc.route}
                           </div>
                         </div>
                         <span
-                          className={`flex h-4 w-4 items-center justify-center rounded border ${
+                          className={`flex h-4 w-4 items-center justify-center rounded-[6px] border ${
                             checked
                               ? 'border-[var(--studio-accent)] bg-[var(--studio-accent)] text-white'
                               : 'border-[var(--studio-border-strong)]'
                           }`}
                         >
-                          {checked && <Check className="h-3 w-3" />}
+                          {checked && <Check className="h-3.5 w-3.5" />}
                         </span>
                       </button>
                     );
@@ -483,13 +483,13 @@ export function ProjectKickoffWizardModal() {
               </div>
 
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-[var(--studio-text-secondary)]">
+                <span className="text-ui-sm font-semibold text-[var(--studio-text-secondary)]">
                   최종 코드 내보내기 타겟 스택
                 </span>
                 <select
                   value={techStack}
                   onChange={(e) => setTechStack(e.target.value as TechStackPreset)}
-                  className="h-8 w-full rounded-lg border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2.5 text-xs focus:border-[var(--studio-accent)] focus:outline-none"
+                  className="h-8 w-full rounded-ui border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2.5 text-ui-sm focus:border-[var(--studio-accent)] focus:outline-none"
                 >
                   <option value="react-tailwind-shadcn">
                     React 19 + Tailwind CSS v4 + shadcn/ui (권장)
@@ -502,7 +502,7 @@ export function ProjectKickoffWizardModal() {
                 </select>
               </label>
 
-              <div className="flex items-center gap-2 rounded-lg border border-[var(--studio-socket)]/35 bg-[var(--studio-socket-soft)] p-2.5 text-[11px] text-[var(--studio-socket)]">
+              <div className="flex items-center gap-2 rounded-ui border border-[var(--studio-socket)]/35 bg-[var(--studio-socket-soft)] p-2.5 text-ui-sm text-[var(--studio-socket)]">
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>
                   생성 즉시 <strong>멀티 스크린 플로우 맵</strong>이 열리며, 우측 상단{' '}
@@ -520,7 +520,7 @@ export function ProjectKickoffWizardModal() {
             type="button"
             disabled={step === 1}
             onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-            className="rounded-lg border border-[var(--studio-border)] px-3 py-1.5 text-xs font-semibold text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] disabled:opacity-30"
+            className="rounded-ui border border-[var(--studio-border)] px-3 py-1.5 text-ui-sm font-semibold text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] disabled:opacity-30"
           >
             ← 이전
           </button>
@@ -529,19 +529,19 @@ export function ProjectKickoffWizardModal() {
               <button
                 type="button"
                 onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
-                className="flex items-center gap-1 rounded-lg bg-[var(--studio-accent)] px-4 py-1.5 text-xs font-bold text-white hover:bg-[var(--studio-accent-hover)]"
+                className="flex items-center gap-1 rounded-ui bg-[var(--studio-accent)] px-4 py-1.5 text-ui-sm font-bold text-white hover:bg-[var(--studio-accent-hover)]"
               >
                 <span>다음 단계</span>
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             ) : (
               <button
                 type="button"
                 data-wizard-generate="true"
                 onClick={handleGenerate}
-                className="flex items-center gap-1.5 rounded-lg bg-[var(--studio-accent)] px-4 py-1.5 text-xs font-bold text-white hover:bg-[var(--studio-accent-hover)]"
+                className="flex items-center gap-1.5 rounded-ui bg-[var(--studio-accent)] px-4 py-1.5 text-ui-sm font-bold text-white hover:bg-[var(--studio-accent-hover)]"
               >
-                <Rocket className="h-3.5 w-3.5" />
+                <Rocket className="h-4 w-4" />
                 <span>{selectedScreens.length}화면 멀티 앱 즉시 생성</span>
               </button>
             )}
