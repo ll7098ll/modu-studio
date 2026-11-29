@@ -1,5 +1,6 @@
-import { BookOpen, X } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
+import { Badge, MODAL_BACKDROP_CLASS, MODAL_CARD_CLASS, ModalHeader } from '@/components/ui';
 import {
   ALL_CATALOG_ITEMS,
   getCanonicalShortName,
@@ -37,49 +38,22 @@ export function VisualGalleryModal() {
   };
 
   return (
-    <div
-      onClick={() => setOpen(false)}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
-    >
+    <div onClick={() => setOpen(false)} className={`${MODAL_BACKDROP_CLASS} z-[80] items-center`}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="UI/UX 컴포넌트 시각 도감"
         onClick={(e) => e.stopPropagation()}
-        style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-        className="flex h-[88vh] w-full max-w-[1280px] flex-col overflow-hidden rounded-2xl border border-[var(--studio-border-strong)] bg-[var(--studio-canvas)] text-[var(--studio-text)]"
+        className={`${MODAL_CARD_CLASS} flex h-[88vh] w-full max-w-[1280px] flex-col`}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]">
-              <BookOpen className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-[var(--studio-text)]">
-                  UI/UX 컴포넌트 시각 도감 ({ALL_CATALOG_ITEMS.length}종)
-                </h2>
-                <span className="rounded-full bg-[var(--studio-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--studio-accent)]">
-                  shadcn/ui 기본 {SHADCN_PRIMITIVE_CATALOG.length}종 포함
-                </span>
-              </div>
-              <p className="text-[11px] text-[var(--studio-text-muted)]">
-                공식 shadcn/ui 기본 요소부터 도메인 블록까지 1:1 실시간 미리보기로 확인하고 클릭해
-                배치하세요.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="도감 닫기"
-            className="flex items-center gap-1 rounded-lg border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-2.5 py-1.5 text-xs text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]"
-          >
-            <X className="h-4 w-4" /> 닫기{' '}
-            <kbd className="ml-1 font-mono text-[10px] opacity-65">Esc</kbd>
-          </button>
-        </div>
+        <ModalHeader
+          icon={<BookOpen className="h-[18px] w-[18px]" />}
+          title={`컴포넌트 도감 ${ALL_CATALOG_ITEMS.length}종`}
+          badge={<Badge>shadcn/ui 기본 {SHADCN_PRIMITIVE_CATALOG.length}종 포함</Badge>}
+          description="실제 모습을 미리 보고, 눌러서 캔버스에 넣으세요."
+          onClose={() => setOpen(false)}
+          closeLabel="도감 닫기 (Esc)"
+        />
 
         <ComponentCatalogView
           designSystem={project.designSystem}

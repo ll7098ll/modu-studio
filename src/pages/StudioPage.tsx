@@ -448,7 +448,8 @@ export function StudioPage() {
         </>
       )}
 
-      {/* Dual-Mode Workbench: Canva Easy Mode (Default) vs. Figma Precision Pro Mode */}
+      {/* Dual-mode workbench: Easy and Pro share one frame (top bar, sub bar, rail, two panels)
+          and one design language; only the contents of each slot differ. */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {isEasy ? <CanvaLeftRail /> : <LeftToolRail />}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -461,9 +462,9 @@ export function StudioPage() {
               {leftPanelOpen && (
                 <>
                   <Panel
-                    defaultSize={isEasy ? '27%' : '19%'}
-                    minSize={isEasy ? '22%' : '14%'}
-                    maxSize={isEasy ? '38%' : '34%'}
+                    defaultSize={isEasy ? '27%' : '24%'}
+                    minSize={isEasy ? '22%' : '18%'}
+                    maxSize={isEasy ? '38%' : '36%'}
                   >
                     {isEasy ? <CanvaAssetDrawer /> : <LeftMegaPalette />}
                   </Panel>
@@ -481,9 +482,9 @@ export function StudioPage() {
                 <>
                   <Separator className="w-[3px] bg-transparent transition hover:bg-[var(--studio-accent)]" />
                   <Panel
-                    defaultSize={isEasy ? '25%' : '21%'}
-                    minSize={isEasy ? '21%' : '16%'}
-                    maxSize={isEasy ? '34%' : '32%'}
+                    defaultSize={isEasy ? '25%' : '23%'}
+                    minSize={isEasy ? '21%' : '19%'}
+                    maxSize={isEasy ? '34%' : '34%'}
                   >
                     {isEasy ? <EasyRefinePanel /> : <RightInspectorPanel />}
                   </Panel>

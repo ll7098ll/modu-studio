@@ -38,9 +38,9 @@ function ColorField({
   onChange: (hex: string | undefined) => void;
 }) {
   return (
-    <div className="flex h-7 min-w-0 items-center justify-between gap-1 rounded-[5px] bg-[var(--studio-elevated)] px-1.5">
+    <div className="flex h-8 min-w-0 items-center justify-between gap-1 rounded-[8px] bg-[var(--studio-elevated)] px-1.5">
       <div className="flex min-w-0 items-center gap-1">
-        <label className="relative h-4 w-4 shrink-0 cursor-pointer overflow-hidden rounded-[3px] border border-[var(--studio-border-strong)]">
+        <label className="relative h-4 w-4 shrink-0 cursor-pointer overflow-hidden rounded-[5px] border border-[var(--studio-border-strong)]">
           <input
             type="color"
             value={value || '#ff5436'}
@@ -56,12 +56,12 @@ function ColorField({
             }}
           />
         </label>
-        <span className="shrink-0 text-[10px] font-medium text-[var(--studio-text-secondary)]">
+        <span className="shrink-0 text-ui-xs font-medium text-[var(--studio-text-secondary)]">
           {label}
         </span>
       </div>
       <div className="flex min-w-0 items-center gap-0.5">
-        <span className="truncate font-mono text-[9px] uppercase text-[var(--studio-text-muted)]">
+        <span className="truncate font-mono text-ui-xs uppercase text-[var(--studio-text-muted)]">
           {value ? value.replace('#', '') : 'Auto'}
         </span>
         {value && (
@@ -69,7 +69,7 @@ function ColorField({
             type="button"
             title="기본값으로 복원"
             onClick={() => onChange(undefined)}
-            className="shrink-0 pl-0.5 text-[10px] text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
+            className="shrink-0 pl-0.5 text-ui-xs text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]"
           >
             ×
           </button>
@@ -94,9 +94,9 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
   return (
     <>
       {/* Typography Section */}
-      <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
+      <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">타이포그래피</h3>
+          <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">타이포그래피</h3>
           <div className="flex items-center gap-0.5">
             <button
               type="button"
@@ -105,9 +105,9 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
                 setCopiedStyle(currentStyle ? { ...currentStyle } : {});
                 toast.success('스타일을 복사했습니다.');
               }}
-              className="flex h-5 w-5 items-center justify-center rounded-[4px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
             >
-              <Paintbrush className="h-3 w-3" />
+              <Paintbrush className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
@@ -118,18 +118,18 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
                 updateNodeStyle(targetIds, copiedStyle);
                 toast.success('스타일을 붙여넣었습니다.');
               }}
-              className="flex h-5 w-5 items-center justify-center rounded-[4px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] disabled:opacity-30"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] disabled:opacity-30"
             >
-              <ClipboardPaste className="h-3 w-3" />
+              <ClipboardPaste className="h-3.5 w-3.5" />
             </button>
             {hasOverrides && (
               <button
                 type="button"
                 title="개별 스타일 초기화"
                 onClick={() => resetNodeStyle(targetIds)}
-                className="flex h-5 w-5 items-center justify-center rounded-[4px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+                className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
@@ -155,7 +155,7 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
                   : undefined,
               })
             }
-            className="h-7 min-w-0 rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-1.5 text-[11px] text-[var(--studio-text)] hover:border-[var(--studio-border-strong)] focus:border-[var(--studio-accent)] focus:outline-none"
+            className="h-8 min-w-0 rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-1.5 text-ui-sm text-[var(--studio-text)] hover:border-[var(--studio-border-strong)] focus:border-[var(--studio-accent)] focus:outline-none"
           >
             <option value="">기본 굵기</option>
             {FONT_WEIGHTS.map((w) => (
@@ -175,7 +175,7 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
                 key={px}
                 type="button"
                 onClick={() => patch({ fontSize: active ? undefined : px })}
-                className={`h-6 rounded-[4px] font-mono text-[9.5px] font-medium transition ${
+                className={`h-7 rounded-[6px] font-mono text-ui-xs font-medium transition ${
                   active
                     ? 'bg-[var(--studio-accent)] text-white'
                     : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
@@ -193,7 +193,7 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
             value={currentStyle?.textColor}
             onChange={(v) => patch({ textColor: v })}
           />
-          <div className="grid grid-cols-3 gap-0.5 rounded-[5px] bg-[var(--studio-elevated)] p-0.5">
+          <div className="grid grid-cols-3 gap-0.5 rounded-[8px] bg-[var(--studio-elevated)] p-0.5">
             {(
               [
                 ['left', AlignLeft, '좌측 정렬'],
@@ -208,13 +208,13 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
                 onClick={() =>
                   patch({ textAlign: currentStyle?.textAlign === align ? undefined : align })
                 }
-                className={`flex h-6 items-center justify-center rounded-[4px] transition ${
+                className={`flex h-7 items-center justify-center rounded-[6px] transition ${
                   currentStyle?.textAlign === align
                     ? 'bg-[var(--studio-surface)] text-[var(--studio-text)] shadow-xs'
                     : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-4 w-4" />
               </button>
             ))}
           </div>
@@ -222,8 +222,8 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
       </section>
 
       {/* Appearance: Fill, Stroke, Radius, Padding */}
-      <section className="space-y-2 border-b border-[var(--studio-border)] px-3 py-2.5">
-        <h3 className="text-[11px] font-semibold text-[var(--studio-text)]">외형 · 채우기</h3>
+      <section className="space-y-2 border-b border-[var(--studio-border)] px-4 py-3.5">
+        <h3 className="text-ui-sm font-semibold text-[var(--studio-text)]">외형 · 채우기</h3>
 
         <div className="grid grid-cols-2 gap-1.5">
           <ColorField
@@ -271,7 +271,7 @@ export function StyleOverrideSection({ targetIds, currentStyle }: StyleOverrideS
               title={`포인트 컬러 ${hex} 적용`}
               onClick={() => patch({ accentColor: hex })}
               style={{ background: hex }}
-              className="h-5 w-full rounded-[4px] border border-black/25 transition hover:scale-105"
+              className="h-6 w-full rounded-[6px] border border-black/25 transition hover:scale-105"
             />
           ))}
         </div>

@@ -48,15 +48,14 @@ function readSavedStudioTheme(): StudioTheme | null {
 }
 
 /**
- * Easy mode is bright and roomy by default; Pro mode keeps the dark, dense workbench.
- * An explicit choice (the theme toggle) always wins over this default.
+ * Easy and Pro share one look: the same theme, type scale and controls.
+ * The studio opens bright unless the user explicitly picked dark with the theme toggle,
+ * and switching modes never flips the theme.
  */
-function defaultThemeForMode(mode: EditorMode): StudioTheme {
-  return mode === 'pro' ? 'dark' : 'light';
-}
+const DEFAULT_STUDIO_THEME: StudioTheme = 'light';
 
-function resolveThemeForMode(mode: EditorMode): StudioTheme {
-  const theme = readSavedStudioTheme() ?? defaultThemeForMode(mode);
+function resolveInitialStudioTheme(): StudioTheme {
+  const theme = readSavedStudioTheme() ?? DEFAULT_STUDIO_THEME;
   if (typeof document !== 'undefined') document.documentElement.dataset.studioTheme = theme;
   return theme;
 }
@@ -186,7 +185,7 @@ export interface CanvasSessionState {
 }
 
 const initialEditorMode = getInitialEditorMode();
-const initialStudioTheme = resolveThemeForMode(initialEditorMode);
+const initialStudioTheme = resolveInitialStudioTheme();
 
 export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
   studioTheme: initialStudioTheme,
@@ -270,7 +269,6 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
     }
     set((s) => ({
       editorMode,
-      studioTheme: resolveThemeForMode(editorMode),
       rightPanelOpen: editorMode === 'pro',
       showRulers: editorMode === 'pro',
       showGrid: editorMode === 'pro',
@@ -297,7 +295,6 @@ export const useCanvasSessionStore = create<CanvasSessionState>((set) => ({
       }
       return {
         editorMode: next,
-        studioTheme: resolveThemeForMode(next),
         rightPanelOpen: next === 'pro',
         showRulers: next === 'pro',
         showGrid: next === 'pro',

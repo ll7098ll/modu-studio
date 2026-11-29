@@ -18,12 +18,13 @@ import {
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Button, IconButton, Popover } from '@/components/ui';
+import { STUDIO_SUB_BAR_CLASS } from '@/components/workbench/StudioBarParts';
 import { buildLiveLayoutVariations, detectVisualSections } from '@/engines/auto-apply/sectionStack';
 import { buildShuffledDesignSystem } from '@/engines/auto-apply/styleRemix';
 import { buildItemCountPropPatch, getItemCountControls } from '@/engines/sandbox/itemCount';
 import { QUICK_COLOR_SWATCHES } from '@/engines/sandbox/styleOverride';
-import { easyText } from '@/registry/easyLanguage';
 import { applyAllAutoFixes } from '@/engines/ux-lint/autoFixer';
+import { easyText } from '@/registry/easyLanguage';
 import { BlockRenderer } from '@/registry/renderers/BlockRenderer';
 import { buildDesignTokenCssVars } from '@/registry/themes/presets';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
@@ -116,10 +117,7 @@ export function TopContextActionBar() {
   };
 
   return (
-    <div
-      data-top-context-bar="true"
-      className="relative z-30 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 select-none"
-    >
+    <div data-top-context-bar="true" className={STUDIO_SUB_BAR_CLASS}>
       {/* CASE 1: nothing selected → whole-page helpers */}
       {!node && (
         <div className="flex min-w-0 items-center gap-2 overflow-x-auto">

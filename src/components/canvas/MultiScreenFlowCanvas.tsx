@@ -296,23 +296,23 @@ export function MultiScreenFlowCanvas() {
         className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-wrap items-center justify-between gap-2"
       >
         <div
-          className="pointer-events-auto flex items-center gap-2 rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/95 px-2.5 py-1.5 text-xs backdrop-blur"
+          className="pointer-events-auto flex items-center gap-2 rounded-ui border border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/95 px-2.5 py-1.5 text-ui-sm backdrop-blur"
           style={{ boxShadow: 'var(--studio-shadow-dock)' }}
         >
           <Spline className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
           <span className="whitespace-nowrap font-bold text-[var(--studio-text)]">
             멀티 스크린 플로우 맵
           </span>
-          <span className="shrink-0 whitespace-nowrap rounded bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--studio-text-secondary)]">
+          <span className="shrink-0 whitespace-nowrap rounded-[6px] bg-[var(--studio-elevated)] px-1.5 py-0.5 font-mono text-ui-xs text-[var(--studio-text-secondary)]">
             {artboards.length}개 화면 · {screenFlows.length}개 연결
           </span>
           {connectingFlowFrom && (
-            <div className="ml-1 flex items-center gap-1.5 whitespace-nowrap rounded bg-[var(--studio-accent)] px-2 py-0.5 text-[11px] font-semibold text-white">
+            <div className="ml-1 flex items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[var(--studio-accent)] px-2 py-0.5 text-ui-sm font-semibold text-white">
               <span>이동할 대상 화면을 클릭하세요</span>
               <button
                 type="button"
                 onClick={() => setConnectingFlowFrom(null)}
-                className="rounded p-0.5 hover:bg-white/20"
+                className="rounded-[6px] p-0.5 hover:bg-white/20"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -326,7 +326,7 @@ export function MultiScreenFlowCanvas() {
             <button
               type="button"
               onClick={() => setAddMenuOpen((v) => !v)}
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-ui border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-ui-sm font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
               style={{ boxShadow: 'var(--studio-shadow-dock)' }}
             >
               <Plus className="h-3.5 w-3.5 text-[var(--studio-accent)]" />
@@ -336,9 +336,9 @@ export function MultiScreenFlowCanvas() {
             {addMenuOpen && (
               <div
                 style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-                className="absolute right-0 top-full mt-1.5 max-h-[70vh] w-60 overflow-y-auto rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-1.5"
+                className="absolute right-0 top-full mt-1.5 max-h-[70vh] w-60 overflow-y-auto rounded-card border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-1.5"
               >
-                <div className="px-2 py-1 text-[10px] font-semibold text-[var(--studio-text-muted)]">
+                <div className="px-2 py-1 text-ui-xs font-semibold text-[var(--studio-text-muted)]">
                   프리셋 화면 즉시 생성
                 </div>
                 {PRESET_SCREEN_MENU.map((item) => (
@@ -350,12 +350,12 @@ export function MultiScreenFlowCanvas() {
                       setAddMenuOpen(false);
                       toast.success(`"${item.label}" 화면을 추가했습니다.`);
                     }}
-                    className="flex w-full flex-col rounded-md px-2.5 py-1.5 text-left hover:bg-[var(--studio-hover)]"
+                    className="flex w-full flex-col rounded-[8px] px-2.5 py-1.5 text-left hover:bg-[var(--studio-hover)]"
                   >
-                    <span className="text-[11.5px] font-semibold text-[var(--studio-text)]">
+                    <span className="text-ui-sm font-semibold text-[var(--studio-text)]">
                       {item.label}
                     </span>
-                    <span className="text-[10px] text-[var(--studio-text-muted)]">{item.desc}</span>
+                    <span className="text-ui-xs text-[var(--studio-text-muted)]">{item.desc}</span>
                   </button>
                 ))}
               </div>
@@ -366,7 +366,7 @@ export function MultiScreenFlowCanvas() {
             type="button"
             onClick={fitAllScreens}
             title="모든 화면이 한눈에 보이게 맞춤"
-            className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+            className="flex items-center gap-1 whitespace-nowrap rounded-ui border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-2.5 py-1.5 text-ui-sm font-medium text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
             style={{ boxShadow: 'var(--studio-shadow-dock)' }}
           >
             <Maximize2 className="h-3.5 w-3.5" />
@@ -376,7 +376,7 @@ export function MultiScreenFlowCanvas() {
           <button
             type="button"
             onClick={() => setMode('play')}
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--studio-socket)] px-3 py-1.5 text-xs font-bold text-white hover:brightness-110"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-ui bg-[var(--studio-socket)] px-3 py-1.5 text-ui-sm font-bold text-white hover:brightness-110"
             style={{ boxShadow: 'var(--studio-shadow-dock)' }}
           >
             <Play className="h-3.5 w-3.5" />
@@ -678,7 +678,7 @@ export function MultiScreenFlowCanvas() {
       {/* Bottom Hint Bar */}
       <div
         data-flow-hud="true"
-        className="pointer-events-none absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full border border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/92 px-4 py-1.5 text-[11px] text-[var(--studio-text-secondary)] backdrop-blur"
+        className="pointer-events-none absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full border border-[var(--studio-border-strong)] bg-[var(--studio-surface)]/92 px-4 py-1.5 text-ui-sm text-[var(--studio-text-secondary)] backdrop-blur"
         style={{ boxShadow: 'var(--studio-shadow-dock)' }}
       >
         드래그로 맵 이동 · 헤더 드래그로 화면 배치 ·{' '}

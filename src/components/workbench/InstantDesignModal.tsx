@@ -145,17 +145,17 @@ export function InstantDesignModal() {
         aria-label="한 줄 입력 4안 자동 조합"
         onClick={(e) => e.stopPropagation()}
         style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-        className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-text)]"
+        className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-card border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] text-[var(--studio-text)]"
       >
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-[var(--studio-border)] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-ui bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]">
               <Wand2 className="h-4 w-4" />
             </span>
             <div>
               <h2 className="text-[14.5px] font-bold">한 줄 입력 → 시안 4안 즉시 자동 조합</h2>
-              <p className="text-[11px] text-[var(--studio-text-muted)]">
+              <p className="text-ui-sm text-[var(--studio-text-muted)]">
                 만들고 싶은 웹앱·랜딩·모바일 앱을 한 줄로 적으면 구조·쉘·배색이 다른 4가지 시안을
                 즉시 제안합니다.
               </p>
@@ -165,7 +165,7 @@ export function InstantDesignModal() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="닫기"
-            className="rounded-md p-1.5 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+            className="rounded-[8px] p-1.5 text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -191,7 +191,7 @@ export function InstantDesignModal() {
                 }}
                 placeholder="예: 슬랙 스타일 팀 채팅 협업 웹앱 / 강남 필라테스 예약 모바일 앱"
                 aria-label="만들고 싶은 화면 한 줄 설명"
-                className="h-10 w-full rounded-[9px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] pr-3 pl-9 text-[13px] font-medium text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
+                className="h-10 w-full rounded-ui border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] pr-3 pl-9 text-ui-sm font-medium text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
               />
             </div>
 
@@ -200,10 +200,10 @@ export function InstantDesignModal() {
               onChange={(e) => setCustomBrand(e.target.value)}
               placeholder="브랜드명 (선택)"
               aria-label="브랜드명 선택 입력"
-              className="h-10 w-full rounded-[9px] border border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 text-[12px] font-medium text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none lg:w-36"
+              className="h-10 w-full rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 text-ui-sm font-medium text-[var(--studio-text)] placeholder:text-[var(--studio-text-muted)] focus:border-[var(--studio-accent)] focus:outline-none lg:w-36"
             />
 
-            <div className="flex shrink-0 items-center gap-1 rounded-[9px] border border-[var(--studio-border)] bg-[var(--studio-surface)] p-1 text-[11px] font-semibold">
+            <div className="flex shrink-0 items-center gap-1 rounded-ui border border-[var(--studio-border)] bg-[var(--studio-surface)] p-1 text-ui-sm font-semibold">
               {(
                 [
                   ['auto', '자동'],
@@ -216,15 +216,15 @@ export function InstantDesignModal() {
                   key={id}
                   type="button"
                   onClick={() => setDevice(id)}
-                  className={`flex h-7 items-center gap-1 rounded-[6px] px-2.5 transition ${
+                  className={`flex h-8 items-center gap-1 rounded-[8px] px-2.5 transition ${
                     device === id
                       ? 'bg-[var(--studio-accent)] text-white'
                       : 'text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
                   }`}
                 >
-                  {id === 'desktop' && <Monitor className="h-3 w-3" />}
-                  {id === 'tablet' && <Tablet className="h-3 w-3" />}
-                  {id === 'mobile' && <Smartphone className="h-3 w-3" />}
+                  {id === 'desktop' && <Monitor className="h-3.5 w-3.5" />}
+                  {id === 'tablet' && <Tablet className="h-3.5 w-3.5" />}
+                  {id === 'mobile' && <Smartphone className="h-3.5 w-3.5" />}
                   <span>{lbl}</span>
                 </button>
               ))}
@@ -233,25 +233,25 @@ export function InstantDesignModal() {
             <button
               type="button"
               onClick={handleRemix}
-              className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[9px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-3.5 text-[11.5px] font-bold hover:border-[var(--studio-accent)] hover:text-[var(--studio-accent)]"
+              className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-ui border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-3.5 text-ui-sm font-bold hover:border-[var(--studio-accent)] hover:text-[var(--studio-accent)]"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-4 w-4" />
               <span>다시 조합</span>
             </button>
           </div>
 
           {/* Live Parsed Intent Bar + Quick Example Chips */}
           {primaryMeta && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-ui-sm">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold text-[var(--studio-text-muted)]">인식 결과:</span>
-                <span className="rounded bg-[var(--studio-surface)] px-2 py-0.5 font-semibold text-[var(--studio-text)]">
+                <span className="rounded-[6px] bg-[var(--studio-surface)] px-2 py-0.5 font-semibold text-[var(--studio-text)]">
                   {primaryMeta.industryLabel}
                 </span>
-                <span className="rounded bg-[var(--studio-accent-soft)] px-2 py-0.5 font-semibold text-[var(--studio-accent)]">
+                <span className="rounded-[6px] bg-[var(--studio-accent-soft)] px-2 py-0.5 font-semibold text-[var(--studio-accent-text)]">
                   {primaryMeta.goalLabel}
                 </span>
-                <span className="rounded bg-[var(--studio-surface)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--studio-text-secondary)]">
+                <span className="rounded-[6px] bg-[var(--studio-surface)] px-2 py-0.5 font-mono text-ui-xs text-[var(--studio-text-secondary)]">
                   {primaryMeta.device === 'mobile'
                     ? '모바일 390px'
                     : primaryMeta.device === 'tablet'
@@ -259,14 +259,14 @@ export function InstantDesignModal() {
                       : '웹 1280px'}
                 </span>
               </div>
-              <span className="font-mono text-[10.5px] text-[var(--studio-text-muted)]">
+              <span className="font-mono text-ui-xs text-[var(--studio-text-muted)]">
                 시안 조합 #{seedNonce + 1} · 브랜드: {primaryMeta.brandName}
               </span>
             </div>
           )}
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <span className="shrink-0 text-[10.5px] font-semibold text-[var(--studio-text-muted)]">
+            <span className="shrink-0 text-ui-xs font-semibold text-[var(--studio-text-muted)]">
               예시:
             </span>
             {EXAMPLE_PROMPTS.map((ex) => (
@@ -274,9 +274,9 @@ export function InstantDesignModal() {
                 key={ex}
                 type="button"
                 onClick={() => handleApplyExample(ex)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-medium transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-ui-xs font-medium transition ${
                   draftPrompt === ex
-                    ? 'bg-[var(--studio-accent-soft)] font-semibold text-[var(--studio-accent)]'
+                    ? 'bg-[var(--studio-accent-soft)] font-semibold text-[var(--studio-accent-text)]'
                     : 'bg-[var(--studio-elevated)] text-[var(--studio-text-secondary)] hover:text-[var(--studio-text)]'
                 }`}
               >
@@ -303,14 +303,14 @@ export function InstantDesignModal() {
                 {/* Clean Meta Header Strip */}
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--studio-border)] bg-[var(--studio-surface)] px-3 py-1.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="rounded-[5px] bg-[var(--studio-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--studio-accent)]">
+                    <span className="rounded-[8px] bg-[var(--studio-accent-soft)] px-2 py-0.5 text-ui-xs font-bold text-[var(--studio-accent-text)]">
                       {v.badge}
                     </span>
-                    <span className="rounded-[4px] border border-[var(--studio-border)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--studio-text-muted)]">
+                    <span className="rounded-[6px] border border-[var(--studio-border)] px-1.5 py-0.5 text-ui-xs font-medium text-[var(--studio-text-muted)]">
                       {v.shellLabel}
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] text-[var(--studio-text-muted)]">
+                  <span className="font-mono text-ui-xs text-[var(--studio-text-muted)]">
                     {v.device === 'mobile'
                       ? '모바일 390px'
                       : v.device === 'tablet'
@@ -350,8 +350,8 @@ export function InstantDesignModal() {
 
                 <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
                   <div className="min-w-0">
-                    <div className="truncate text-[12.5px] font-bold">{v.label}</div>
-                    <div className="mt-0.5 truncate text-[10.5px] text-[var(--studio-text-muted)]">
+                    <div className="truncate text-ui-sm font-bold">{v.label}</div>
+                    <div className="mt-0.5 truncate text-ui-xs text-[var(--studio-text-muted)]">
                       {v.themeName} · {v.subtitle}
                     </div>
                   </div>
@@ -359,10 +359,10 @@ export function InstantDesignModal() {
                     type="button"
                     disabled={Boolean(pickingId)}
                     onClick={() => void handlePickVariant(v)}
-                    className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[7px] bg-[var(--studio-accent)] px-3 text-[11.5px] font-bold text-white transition hover:bg-[var(--studio-accent-hover)] disabled:opacity-60"
+                    className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-ui bg-[var(--studio-accent)] px-3 text-ui-sm font-bold text-white transition hover:bg-[var(--studio-accent-hover)] disabled:opacity-60"
                   >
                     <span>{busy ? '여는 중…' : '이 시안 선택'}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>

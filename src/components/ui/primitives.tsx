@@ -11,7 +11,7 @@ import {
 /**
  * Modu shared UI parts.
  * Every studio screen builds on these instead of hand-styled <button>/<input> class strings,
- * so sizes, radii, focus rings and colors stay identical in both light (easy) and dark (pro) themes.
+ * so sizes, radii, focus rings and colors stay identical in Easy and Pro mode and in both themes.
  * Type sizes come from the text-ui-* scale (12px minimum).
  */
 
@@ -111,7 +111,7 @@ export function IconButton({
 interface SegmentedProps<V extends string> {
   label: string;
   value: V | null;
-  options: Array<{ value: V; label: string }>;
+  options: Array<{ value: V; label: ReactNode; title?: string }>;
   onChange: (value: V) => void;
   size?: 'md' | 'sm';
 }
@@ -139,6 +139,7 @@ export function Segmented<V extends string>({
             type="button"
             role="radio"
             aria-checked={active}
+            title={opt.title}
             onClick={() => onChange(opt.value)}
             className={`truncate rounded-[9px] px-2 font-semibold transition-colors ${
               size === 'md' ? 'h-9 text-ui-sm' : 'h-8 text-ui-xs'
@@ -365,28 +366,68 @@ export function Popover({
   );
 }
 
-/** One row inside a Popover used as a menu. */
+/** One row inside a Popover used as a menu. `trailing` holds a shortcut hint or a check mark. */
 export function MenuItem({
   icon,
+  trailing,
+  active = false,
+  dense = false,
+  tone = 'default',
   children,
   className = '',
   type = 'button',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  icon?: ReactNode;
+  trailing?: ReactNode;
+  active?: boolean;
+  /** Tighter 32px row for long menus such as the canvas right-click menu. */
+  dense?: boolean;
+  tone?: 'default' | 'danger';
+}) {
+  const idleClass =
+    tone === 'danger'
+      ? 'text-[var(--studio-danger)] hover:bg-[var(--studio-danger-soft)]'
+      : 'text-[var(--studio-text)] hover:bg-[var(--studio-hover)]';
   return (
     <button
       type={type}
       role="menuitem"
-      className={`flex h-10 w-full items-center gap-2.5 rounded-[8px] px-3 text-left text-ui-md font-medium text-[var(--studio-text)] transition-colors hover:bg-[var(--studio-hover)] ${className}`}
+      className={`flex w-full items-center rounded-[8px] text-left font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${
+        dense ? 'h-8 gap-2 px-2.5 text-ui-sm' : 'h-10 gap-2.5 px-3 text-ui-md'
+      } ${
+        active ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]' : idleClass
+      } ${className}`}
       {...props}
     >
       {icon && (
-        <span className="flex w-4 shrink-0 justify-center text-[var(--studio-text-muted)]">
+        <span
+          className={`flex w-4 shrink-0 justify-center ${active || tone === 'danger' ? '' : 'text-[var(--studio-text-muted)]'}`}
+        >
           {icon}
         </span>
       )}
       <span className="min-w-0 flex-1 truncate">{children}</span>
+      {trailing && (
+        <span className="flex shrink-0 items-center gap-1.5 text-ui-xs text-[var(--studio-text-muted)]">
+          {trailing}
+        </span>
+      )}
     </button>
+  );
+}
+
+/** Thin rule between groups of MenuItems. */
+export function MenuDivider() {
+  return <div className="my-1.5 h-px bg-[var(--studio-border)]" />;
+}
+
+/** Keyboard shortcut hint used inside menus and tooltips. */
+export function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-[var(--studio-elevated)] px-1 font-mono text-ui-xs text-[var(--studio-text-muted)]">
+      {children}
+    </kbd>
   );
 }
 
@@ -414,6 +455,64 @@ export function PanelHeader({
         )}
       </div>
       {action}
+    </div>
+  );
+}
+
+/* -------------------------------- ModalFrame ------------------------------ */
+
+export const MODAL_BACKDROP_CLASS =
+  'fixed inset-0 flex justify-center bg-black/55 p-4 backdrop-blur-[2px]';
+
+export const MODAL_CARD_CLASS =
+  'overflow-hidden rounded-card border border-[var(--studio-border)] bg-[var(--studio-surface)] text-[var(--studio-text)] shadow-[var(--studio-shadow-popover)]';
+
+/** Title row shared by studio dialogs: icon tile, title, optional note and actions, close button. */
+export function ModalHeader({
+  icon,
+  title,
+  description,
+  badge,
+  actions,
+  onClose,
+  closeLabel = '닫기',
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  badge?: ReactNode;
+  actions?: ReactNode;
+  onClose: () => void;
+  closeLabel?: string;
+}) {
+  return (
+    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--studio-border)] px-4 py-3">
+      <div className="flex min-w-0 items-center gap-3">
+        {icon && (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-ui bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]">
+            {icon}
+          </span>
+        )}
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-ui-lg font-bold tracking-[-0.02em] text-[var(--studio-text)]">
+              {title}
+            </h2>
+            {badge}
+          </div>
+          {description && (
+            <p className="mt-0.5 truncate text-ui-sm text-[var(--studio-text-secondary)]">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {actions}
+        <IconButton label={closeLabel} onClick={onClose}>
+          <X className="h-[18px] w-[18px]" />
+        </IconButton>
+      </div>
     </div>
   );
 }

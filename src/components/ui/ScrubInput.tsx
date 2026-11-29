@@ -54,11 +54,11 @@ export function ScrubInput({
   return (
     <div
       title={title}
-      className="group flex h-7 items-center gap-1 rounded-[5px] border border-transparent bg-[var(--studio-elevated)] px-1.5 transition hover:border-[var(--studio-border-strong)] focus-within:border-[var(--studio-accent)] focus-within:bg-[var(--studio-surface-subtle)]"
+      className="group flex h-8 items-center gap-1 rounded-[8px] border border-transparent bg-[var(--studio-elevated)] px-1.5 transition hover:border-[var(--studio-border-strong)] focus-within:border-[var(--studio-accent)] focus-within:bg-[var(--studio-surface-subtle)]"
     >
       <span
         onPointerDown={handleLabelPointerDown}
-        className={`flex shrink-0 select-none items-center justify-center font-mono text-[10px] font-medium text-[var(--studio-text-muted)] group-hover:text-[var(--studio-text-secondary)] ${
+        className={`flex shrink-0 select-none items-center justify-center font-mono text-ui-xs font-medium text-[var(--studio-text-muted)] group-hover:text-[var(--studio-text-secondary)] ${
           disabled ? 'cursor-default' : 'cursor-ew-resize'
         }`}
       >
@@ -72,10 +72,10 @@ export function ScrubInput({
           const parsed = Number(e.target.value);
           if (!Number.isNaN(parsed)) onChange(clamp(parsed));
         }}
-        className="w-full min-w-0 bg-transparent font-mono text-[11px] tabular-nums text-[var(--studio-text)] focus:outline-none disabled:opacity-50"
+        className="w-full min-w-0 bg-transparent font-mono text-ui-sm tabular-nums text-[var(--studio-text)] focus:outline-none disabled:opacity-50"
       />
       {suffix && (
-        <span className="shrink-0 select-none font-mono text-[9px] text-[var(--studio-text-muted)]">
+        <span className="shrink-0 select-none font-mono text-ui-xs text-[var(--studio-text-muted)]">
           {suffix}
         </span>
       )}

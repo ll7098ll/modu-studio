@@ -684,20 +684,20 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
                 </>
               ) : (
                 <>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-slate-300 text-slate-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-ui border border-dashed border-slate-300 text-slate-400">
                     <Frame className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="text-sm font-semibold text-slate-700">
                       빈 화면 — 모듈을 조립하거나 바로 그려보세요
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">
+                    <div className="mt-1 text-ui-sm text-slate-500">
                       좌측 서랍에서 모듈을 드래그하거나{' '}
-                      <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px]">
+                      <kbd className="rounded-[6px] border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-ui-xs">
                         F
                       </kbd>{' '}
                       프레임 그리기 ·{' '}
-                      <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px]">
+                      <kbd className="rounded-[6px] border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-ui-xs">
                         /
                       </kbd>{' '}
                       빠른 삽입
@@ -706,7 +706,7 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
                   <button
                     type="button"
                     onClick={() => setCommandPaletteOpen(true)}
-                    className="flex items-center gap-1.5 rounded-md bg-[var(--studio-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--studio-accent-hover)]"
+                    className="flex items-center gap-1.5 rounded-[8px] bg-[var(--studio-accent)] px-3 py-1.5 text-ui-sm font-semibold text-white shadow-xs transition hover:bg-[var(--studio-accent-hover)]"
                   >
                     <Plus className="h-3.5 w-3.5" /> 모듈 삽입
                   </button>
@@ -999,7 +999,7 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
           data-export-exclude="true"
           onPointerDown={(e) => e.stopPropagation()}
           style={{ boxShadow: 'var(--studio-shadow-dock)' }}
-          className="absolute bottom-3.5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-[9px] border border-[var(--studio-border)] bg-[var(--studio-surface)]/95 px-1.5 py-1 backdrop-blur-sm select-none"
+          className="absolute bottom-3.5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-card border border-[var(--studio-border)] bg-[var(--studio-surface)]/95 p-1.5 backdrop-blur-sm select-none"
         >
           {(activeTool === 'frame' ||
             activeTool === 'box' ||
@@ -1007,7 +1007,7 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             activeTool === 'connect' ||
             activeTool === 'pin') && (
             <>
-              <span className="flex items-center gap-1.5 whitespace-nowrap rounded-[5px] bg-[var(--studio-accent-soft)] px-2 py-1 text-[10.5px] font-semibold text-[var(--studio-accent)]">
+              <span className="flex items-center gap-1.5 whitespace-nowrap rounded-[8px] bg-[var(--studio-accent-soft)] px-2 py-1 text-ui-xs font-semibold text-[var(--studio-accent-text)]">
                 {activeTool === 'frame' && '드래그하여 프레임 그리기 · Esc 취소'}
                 {activeTool === 'box' && '드래그하여 카드 박스 그리기 · Esc 취소'}
                 {activeTool === 'text' && '글자를 클릭해 수정하거나 빈 곳을 클릭 · Esc 취소'}
@@ -1023,11 +1023,11 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             onClick={() => setCommandPaletteOpen(true)}
             title="빠른 모듈 삽입 (/ 또는 ⌘K)"
             aria-label="빠른 모듈 삽입"
-            className="flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] px-2 text-[11px] font-medium text-[var(--studio-text-secondary)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+            className="flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[8px] px-2 text-ui-sm font-medium text-[var(--studio-text-secondary)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
           >
-            <Plus className="h-3.5 w-3.5 shrink-0 text-[var(--studio-accent)]" />
+            <Plus className="h-4 w-4 shrink-0 text-[var(--studio-accent)]" />
             <span>빠른 삽입</span>
-            <kbd className="rounded bg-[var(--studio-elevated)] px-1 font-mono text-[9.5px] text-[var(--studio-text-muted)]">
+            <kbd className="rounded-[6px] bg-[var(--studio-elevated)] px-1 font-mono text-ui-xs text-[var(--studio-text-muted)]">
               /
             </kbd>
           </button>
@@ -1040,13 +1040,13 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             title="스마트 스냅 토글"
             aria-label="스마트 스냅"
             aria-pressed={snapEnabled}
-            className={`flex h-7 w-7 items-center justify-center rounded-[6px] transition ${
+            className={`flex h-8 w-7 items-center justify-center rounded-[8px] transition ${
               snapEnabled
-                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
+                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]'
                 : 'text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
             }`}
           >
-            <Magnet className="h-3.5 w-3.5" />
+            <Magnet className="h-4 w-4" />
           </button>
 
           <button
@@ -1055,13 +1055,13 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             title="픽셀 눈금자 토글 (⇧R)"
             aria-label="픽셀 눈금자"
             aria-pressed={showRulers}
-            className={`flex h-7 w-7 items-center justify-center rounded-[6px] transition ${
+            className={`flex h-8 w-7 items-center justify-center rounded-[8px] transition ${
               showRulers
-                ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
+                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]'
                 : 'text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
             }`}
           >
-            <Ruler className="h-3.5 w-3.5" />
+            <Ruler className="h-4 w-4" />
           </button>
 
           <button
@@ -1070,13 +1070,13 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             title="도트 그리드 토글"
             aria-label="도트 그리드"
             aria-pressed={showGrid}
-            className={`flex h-7 w-7 items-center justify-center rounded-[6px] transition ${
+            className={`flex h-8 w-7 items-center justify-center rounded-[8px] transition ${
               showGrid
-                ? 'bg-[var(--studio-elevated)] text-[var(--studio-text)]'
+                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]'
                 : 'text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
             }`}
           >
-            <Grid3X3 className="h-3.5 w-3.5" />
+            <Grid3X3 className="h-4 w-4" />
           </button>
 
           <button
@@ -1085,13 +1085,13 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             title="Above-the-Fold 기준선 토글"
             aria-label="폴드 기준선"
             aria-pressed={showFoldLine}
-            className={`flex h-7 w-7 items-center justify-center rounded-[6px] transition ${
+            className={`flex h-8 w-7 items-center justify-center rounded-[8px] transition ${
               showFoldLine
-                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]'
+                ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)]'
                 : 'text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
             }`}
           >
-            <SplitSquareVertical className="h-3.5 w-3.5" />
+            <SplitSquareVertical className="h-4 w-4" />
           </button>
 
           <button
@@ -1099,18 +1099,18 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             onClick={handleUploadReferenceImage}
             title="레퍼런스 트레이싱 이미지 추가 (Ctrl+V 가능)"
             aria-label="레퍼런스 이미지 추가"
-            className="flex h-7 w-7 items-center justify-center rounded-[6px] text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+            className="flex h-8 w-7 items-center justify-center rounded-[8px] text-[var(--studio-text-muted)] transition hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
           >
-            <ImagePlus className="h-3.5 w-3.5" />
+            <ImagePlus className="h-4 w-4" />
           </button>
 
           <div className="mx-0.5 hidden h-4 w-px bg-[var(--studio-border)] md:block" />
 
           <span
             title="요소 선택 후 Alt 키를 누른 채 다른 요소에 마우스를 올리면 정확한 픽셀 간격이 표시됩니다"
-            className="hidden whitespace-nowrap px-1.5 font-mono text-[9.5px] text-[var(--studio-text-muted)] md:inline"
+            className="hidden whitespace-nowrap px-1.5 text-ui-xs text-[var(--studio-text-muted)] md:inline"
           >
-            Alt 간격측정
+            Alt 누르면 간격 표시
           </span>
         </div>
       )}

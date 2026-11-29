@@ -151,17 +151,17 @@ export function FloatingQuickBar({
         left: `${Math.round(left)}px`,
         top: `${Math.round(top)}px`,
       }}
-      className="absolute z-40 -translate-x-1/2 select-none"
+      className="absolute z-40 w-max -translate-x-1/2 select-none"
     >
       <div
         style={{
           boxShadow: 'var(--studio-shadow-dock)',
           maxWidth: `${Math.round(maxBarWidth)}px`,
         }}
-        className="flex flex-wrap items-center justify-center gap-1 rounded-[10px] border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1.5 py-1 text-[11px] text-[var(--studio-text)]"
+        className="flex flex-wrap items-center justify-center gap-1 rounded-ui border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] px-1.5 py-1 text-ui-sm text-[var(--studio-text)]"
       >
         {/* Mark ID pill */}
-        <span className="shrink-0 rounded-[4px] bg-[var(--studio-accent)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+        <span className="shrink-0 rounded-[6px] bg-[var(--studio-accent)] px-1.5 py-0.5 font-mono text-ui-xs font-bold text-white">
           {node.markId}
         </span>
 
@@ -173,13 +173,13 @@ export function FloatingQuickBar({
             setOpenPicker(null);
             setSwapOpen((v) => !v);
           }}
-          className={`flex shrink-0 items-center gap-1 rounded-[5px] px-1.5 py-1 text-[10.5px] font-semibold transition ${
+          className={`flex shrink-0 items-center gap-1 rounded-[8px] px-1.5 py-1 text-ui-xs font-semibold transition ${
             swapOpen
               ? 'bg-[var(--studio-accent)] text-white'
-              : 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent)] hover:bg-[var(--studio-accent)] hover:text-white'
+              : 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)] hover:bg-[var(--studio-accent)] hover:text-white'
           }`}
         >
-          <ArrowLeftRight className="h-3 w-3" />
+          <ArrowLeftRight className="h-3.5 w-3.5" />
           <span>교체</span>
         </button>
 
@@ -192,9 +192,9 @@ export function FloatingQuickBar({
             setOpenPicker(null);
             useCanvasSessionStore.getState().setEditingTextNodeId(node.id);
           }}
-          className="flex shrink-0 items-center gap-1 rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-1.5 py-1 text-[10.5px] font-semibold text-[var(--studio-text)] transition hover:border-[var(--studio-accent)] hover:text-[var(--studio-accent)]"
+          className="flex shrink-0 items-center gap-1 rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-1.5 py-1 text-ui-xs font-semibold text-[var(--studio-text)] transition hover:border-[var(--studio-accent)] hover:text-[var(--studio-accent)]"
         >
-          <Pencil className="h-3 w-3" />
+          <Pencil className="h-3.5 w-3.5" />
           <span>글자</span>
         </button>
 
@@ -203,9 +203,9 @@ export function FloatingQuickBar({
           <div
             data-quickbar-count-stepper="true"
             title={`${primaryCount.spec.label} 개수 증감 (${primaryCount.spec.min}~${primaryCount.spec.max})`}
-            className="flex shrink-0 items-center rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-elevated)]"
+            className="flex shrink-0 items-center rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)]"
           >
-            <span className="pl-1.5 pr-0.5 text-[10px] font-medium text-[var(--studio-text-muted)]">
+            <span className="pl-1.5 pr-0.5 text-ui-xs font-medium text-[var(--studio-text-muted)]">
               {primaryCount.spec.label}
             </span>
             <button
@@ -215,9 +215,9 @@ export function FloatingQuickBar({
               onClick={() => stepItemCount(-1)}
               className="px-1 py-1 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] disabled:opacity-30"
             >
-              <Minus className="h-3 w-3" />
+              <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="min-w-[18px] text-center font-mono text-[10.5px] font-bold text-[var(--studio-accent)]">
+            <span className="min-w-[18px] text-center font-mono text-ui-xs font-bold text-[var(--studio-accent)]">
               {primaryCount.count}
             </span>
             <button
@@ -227,24 +227,24 @@ export function FloatingQuickBar({
               onClick={() => stepItemCount(1)}
               className="px-1 py-1 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)] disabled:opacity-30"
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" />
             </button>
           </div>
         )}
 
         {/* Font Size - / value / + */}
-        <div className="flex items-center rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-elevated)]">
+        <div className="flex items-center rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)]">
           <button
             type="button"
             title="글자 작게 (-2px)"
             onClick={() => stepFontSize(-2)}
             className="px-1.5 py-1 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
           >
-            <Minus className="h-3 w-3" />
+            <Minus className="h-3.5 w-3.5" />
           </button>
           <span
             title="현재 글자 크기"
-            className="min-w-[34px] text-center font-mono text-[10px] font-semibold"
+            className="min-w-[34px] text-center font-mono text-ui-xs font-semibold"
           >
             {ov.fontSize ? `${ov.fontSize}px` : '기본'}
           </span>
@@ -254,7 +254,7 @@ export function FloatingQuickBar({
             onClick={() => stepFontSize(2)}
             className="px-1.5 py-1 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
           >
-            <Plus className="h-3 w-3" />
+            <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
 
@@ -263,17 +263,17 @@ export function FloatingQuickBar({
           type="button"
           title="굵게 (Bold)"
           onClick={() => patchStyle({ fontWeight: isBold ? 400 : 700 })}
-          className={`rounded-[5px] p-1.5 transition ${
+          className={`rounded-[8px] p-1.5 transition ${
             isBold
               ? 'bg-[var(--studio-accent)] text-white'
               : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
           }`}
         >
-          <Bold className="h-3.5 w-3.5" />
+          <Bold className="h-4 w-4" />
         </button>
 
         {/* Text Alignment */}
-        <div className="flex items-center rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] p-0.5">
+        <div className="flex items-center rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] p-0.5">
           {(
             [
               ['left', AlignLeft, '왼쪽 정렬'],
@@ -286,13 +286,13 @@ export function FloatingQuickBar({
               type="button"
               title={label}
               onClick={() => patchStyle({ textAlign: ov.textAlign === align ? undefined : align })}
-              className={`rounded-[4px] p-1 transition ${
+              className={`rounded-[6px] p-1 transition ${
                 ov.textAlign === align
                   ? 'bg-[var(--studio-accent)] text-white'
                   : 'text-[var(--studio-text-muted)] hover:text-[var(--studio-text)]'
               }`}
             >
-              <Icon className="h-3 w-3" />
+              <Icon className="h-3.5 w-3.5" />
             </button>
           ))}
         </div>
@@ -318,13 +318,13 @@ export function FloatingQuickBar({
                 setSwapOpen(false);
                 setOpenPicker(isOpen ? null : key);
               }}
-              className={`relative flex flex-col items-center justify-center rounded-[5px] px-1.5 py-1 transition ${
+              className={`relative flex flex-col items-center justify-center rounded-[8px] px-1.5 py-1 transition ${
                 isOpen
-                  ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent)] ring-1 ring-[var(--studio-accent)]'
+                  ? 'bg-[var(--studio-accent-soft)] text-[var(--studio-accent-text)] ring-1 ring-[var(--studio-accent)]'
                   : 'text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]'
               }`}
             >
-              <Icon className="h-3 w-3" />
+              <Icon className="h-3.5 w-3.5" />
               <span
                 className="mt-0.5 h-1 w-3.5 rounded-full border border-black/25"
                 style={{
@@ -353,7 +353,7 @@ export function FloatingQuickBar({
                   n.variant = e.target.value;
                 })
               }
-              className="max-w-[82px] rounded-[5px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-1.5 py-1 text-[10px] font-semibold text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
+              className="max-w-[82px] rounded-[8px] border border-[var(--studio-border)] bg-[var(--studio-elevated)] px-1.5 py-1 text-ui-xs font-semibold text-[var(--studio-text)] focus:border-[var(--studio-accent)] focus:outline-none"
             >
               {catalogItem.variants.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -371,9 +371,9 @@ export function FloatingQuickBar({
           type="button"
           title="스타일 복사 (Ctrl+Alt+C)"
           onClick={handleCopyStyle}
-          className="rounded-[5px] p-1.5 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+          className="rounded-[8px] p-1.5 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
         >
-          <Paintbrush className="h-3.5 w-3.5" />
+          <Paintbrush className="h-4 w-4" />
         </button>
 
         {copiedStyle && (
@@ -381,9 +381,9 @@ export function FloatingQuickBar({
             type="button"
             title="복사한 스타일 붙여넣기 (Ctrl+Alt+V)"
             onClick={handlePasteStyle}
-            className="rounded-[5px] bg-[var(--studio-socket-soft)] p-1.5 text-[var(--studio-socket)] hover:bg-[var(--studio-socket)] hover:text-white"
+            className="rounded-[8px] bg-[var(--studio-socket-soft)] p-1.5 text-[var(--studio-socket)] hover:bg-[var(--studio-socket)] hover:text-white"
           >
-            <ClipboardPaste className="h-3.5 w-3.5" />
+            <ClipboardPaste className="h-4 w-4" />
           </button>
         )}
 
@@ -395,9 +395,9 @@ export function FloatingQuickBar({
               useStudioStore.getState().resetNodeStyle([node.id]);
               toast.success('블록 스타일을 테마 기본값으로 복원했습니다.');
             }}
-            className="rounded-[5px] p-1.5 text-[var(--studio-warn)] hover:bg-[var(--studio-warn-soft)]"
+            className="rounded-[8px] p-1.5 text-[var(--studio-warn)] hover:bg-[var(--studio-warn-soft)]"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4" />
           </button>
         )}
 
@@ -411,18 +411,18 @@ export function FloatingQuickBar({
             const dupes = useStudioStore.getState().duplicateNodes([node.id]);
             if (dupes[0]) useCanvasSessionStore.getState().selectOnly(dupes[0]);
           }}
-          className="rounded-[5px] p-1.5 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+          className="rounded-[8px] p-1.5 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
         >
-          <Copy className="h-3.5 w-3.5" />
+          <Copy className="h-4 w-4" />
         </button>
 
         <button
           type="button"
           title="맨 앞으로 가져오기"
           onClick={() => useStudioStore.getState().reorderZIndex(node.id, 'front')}
-          className="rounded-[5px] p-1.5 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+          className="rounded-[8px] p-1.5 text-[var(--studio-text-secondary)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
         >
-          <ArrowUpToLine className="h-3.5 w-3.5" />
+          <ArrowUpToLine className="h-4 w-4" />
         </button>
 
         <button
@@ -432,9 +432,9 @@ export function FloatingQuickBar({
             useStudioStore.getState().deleteNodes([node.id]);
             useCanvasSessionStore.getState().selectOnly(null);
           }}
-          className="rounded-[5px] p-1.5 text-[var(--studio-danger)] hover:bg-[var(--studio-danger-soft)]"
+          className="rounded-[8px] p-1.5 text-[var(--studio-danger)] hover:bg-[var(--studio-danger-soft)]"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <Trash2 className="h-4 w-4" />
         </button>
       </div>
 
@@ -442,7 +442,7 @@ export function FloatingQuickBar({
       {swapOpen && (
         <div
           style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-          className={`absolute left-1/2 w-[356px] -translate-x-1/2 rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-3 ${
+          className={`absolute left-1/2 w-[356px] -translate-x-1/2 rounded-card border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-3 ${
             top > vpHeight - 360 ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           }`}
         >
@@ -454,9 +454,9 @@ export function FloatingQuickBar({
       {openPicker && (
         <div
           style={{ boxShadow: 'var(--studio-shadow-popover)' }}
-          className="absolute top-full left-1/2 mt-1.5 w-60 -translate-x-1/2 rounded-xl border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-2.5"
+          className="absolute top-full left-1/2 mt-1.5 w-60 -translate-x-1/2 rounded-card border border-[var(--studio-border-strong)] bg-[var(--studio-surface)] p-2.5"
         >
-          <div className="mb-2 flex items-center justify-between text-[11px]">
+          <div className="mb-2 flex items-center justify-between text-ui-sm">
             <span className="font-bold text-[var(--studio-text)]">
               {COLOR_LABELS[openPicker]} 선택
             </span>
@@ -466,7 +466,7 @@ export function FloatingQuickBar({
                 patchStyle({ [openPicker]: undefined });
                 setOpenPicker(null);
               }}
-              className="rounded px-1.5 py-0.5 text-[10px] text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
+              className="rounded-[6px] px-1.5 py-0.5 text-ui-xs text-[var(--studio-text-muted)] hover:bg-[var(--studio-hover)] hover:text-[var(--studio-text)]"
             >
               기본값 복원
             </button>
@@ -484,7 +484,7 @@ export function FloatingQuickBar({
                     setOpenPicker(null);
                   }}
                   style={{ background: hex }}
-                  className={`h-5 w-5 rounded-[4px] border transition hover:scale-110 ${
+                  className={`h-7 w-7 rounded-[6px] border transition hover:scale-110 ${
                     isSelected
                       ? 'border-[var(--studio-accent)] ring-2 ring-[var(--studio-accent)]/60'
                       : 'border-black/25'
@@ -498,9 +498,9 @@ export function FloatingQuickBar({
               type="color"
               value={ov[openPicker] ?? '#ff5436'}
               onChange={(e) => patchStyle({ [openPicker]: e.target.value })}
-              className="h-6 w-8 cursor-pointer rounded border border-[var(--studio-border)] bg-transparent"
+              className="h-7 w-8 cursor-pointer rounded-[6px] border border-[var(--studio-border)] bg-transparent"
             />
-            <span className="flex-1 font-mono text-[10px] text-[var(--studio-text-muted)]">
+            <span className="flex-1 font-mono text-ui-xs text-[var(--studio-text-muted)]">
               {ov[openPicker] ?? '직접 색상 선택'}
             </span>
           </div>
