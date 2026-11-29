@@ -2,6 +2,9 @@ import { type InferredLayoutNode, inferArtboardLayout } from '@/engines/layout-i
 import { getItemCountControls } from '@/engines/sandbox/itemCount';
 import type { ArtboardDocument, SandboxNode, ScreenFlowEdge, StudioProject } from '@/types/studio';
 import { renderEssentialTsx } from './essentialExport';
+import { renderLandingTsx } from './landingExport';
+import { renderMobileTsx } from './mobileExport';
+import { renderWorkTsx } from './workExport';
 
 export interface GeneratedFileEntry {
   path: string;
@@ -64,8 +67,13 @@ function renderNodeTsx(
   const counts = getItemCountControls(node);
   const primaryCount = counts[0]?.count;
 
-  const essential = renderEssentialTsx(node, { indent, styleAttr, clickAttr });
-  if (essential !== null) return essential;
+  const bundleCtx = { indent, styleAttr, clickAttr };
+  const bundled =
+    renderEssentialTsx(node, bundleCtx) ??
+    renderLandingTsx(node, bundleCtx) ??
+    renderMobileTsx(node, bundleCtx) ??
+    renderWorkTsx(node, bundleCtx);
+  if (bundled !== null) return bundled;
 
   switch (node.componentType) {
     /* =========================== NAVIGATION =========================== */

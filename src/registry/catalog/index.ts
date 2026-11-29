@@ -8,10 +8,13 @@ import { ESSENTIAL_CATALOG_ITEMS } from './essentialBlocks';
 import { EXPANDED_CATALOG_ITEMS } from './expandedBlocks';
 import { EXPERIENCE_CATALOG_ITEMS } from './experienceBlocks';
 import { INDUSTRY_CATALOG_ITEMS } from './industryBlocks';
+import { LANDING_SECTION_ITEMS } from './landingSectionBlocks';
 import { LIFESTYLE_AND_AGENT_BLOCKS } from './lifestyleAndAgentBlocks';
+import { MOBILE_APP_ITEMS } from './mobileAppBlocks';
 import { SHADCN_PRIMITIVE_ITEMS } from './shadcnPrimitives';
 import { TYPOGRAPHY_CATALOG_ITEMS } from './typographyBlocks';
 import { WEB_APP_CATALOG_BLOCKS } from './webAppBlocks';
+import { WORK_PATTERN_ITEMS } from './workPatternBlocks';
 import { WORKPLACE_AND_COMMERCE_BLOCKS } from './workplaceAndCommerceBlocks';
 
 export interface SuperGroupMeta {
@@ -286,6 +289,9 @@ export const ALL_CATALOG_ITEMS: CatalogItem[] = [
   ...LIFESTYLE_AND_AGENT_BLOCKS,
   ...WEB_APP_CATALOG_BLOCKS,
   ...ESSENTIAL_CATALOG_ITEMS,
+  ...LANDING_SECTION_ITEMS,
+  ...MOBILE_APP_ITEMS,
+  ...WORK_PATTERN_ITEMS,
 ];
 
 const catalogMap = new Map<string, CatalogItem>();

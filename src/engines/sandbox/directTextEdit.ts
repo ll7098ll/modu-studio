@@ -177,6 +177,7 @@ const DELIMITED_LIST_KEYS = new Set([
   'skills',
   'symptoms',
   'columns',
+  'fields',
 ]);
 
 /**

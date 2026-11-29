@@ -1,6 +1,9 @@
 import { memo } from 'react';
 import type { CatalogCategory } from '@/types/studio';
 import { renderEssentialGlyph } from './EssentialGlyphs';
+import { renderLandingGlyph } from './LandingGlyphs';
+import { renderMobileGlyph } from './MobileGlyphs';
+import { renderWorkGlyph } from './WorkGlyphs';
 
 interface MiniComponentGlyphProps {
   category: CatalogCategory;
@@ -27,8 +30,13 @@ export const MiniComponentGlyph = memo(function MiniComponentGlyph({
 
   const svgCls = 'h-9 w-14 shrink-0';
 
-  const essential = renderEssentialGlyph(type, { fg, sub, muted, line, surf, acc, svgCls });
-  if (essential) return essential;
+  const palette = { fg, sub, muted, line, surf, acc, svgCls };
+  const bundled =
+    renderEssentialGlyph(type, palette) ??
+    renderLandingGlyph(type, palette) ??
+    renderMobileGlyph(type, palette) ??
+    renderWorkGlyph(type, palette);
+  if (bundled) return bundled;
 
   // --- Specific Per-Component Icons (All 67 shadcn/ui Primitives + Major Blocks) ---
   switch (type) {

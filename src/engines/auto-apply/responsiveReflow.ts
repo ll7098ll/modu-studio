@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid';
 import { type InferredLayoutNode, inferArtboardLayout } from '@/engines/layout-inference/xyCut';
 import { assignHierarchicalMarkIds } from '@/engines/sandbox/markId';
 import { getCatalogItem } from '@/registry/catalog';
+import { landingMobileHeight } from '@/registry/sections/landingHeights';
 import { computeAutoCanvasPosition } from '@/registry/templates/multiScreenTemplates';
 import type { ArtboardDocument, SandboxNode } from '@/types/studio';
 
@@ -26,6 +27,10 @@ function adaptMobileHeight(source: SandboxNode, mobileWidth: number): number {
   if (t === 'mkt-feature-bento' || t === 'mkt-pricing') return 420;
   if (t === 'mkt-footer') return 180;
   if (t === 'data-table') return 280;
+
+  // Sections that stack on a phone need their own height, not a scaled desktop one.
+  const landing = landingMobileHeight(t, source.bounds.height);
+  if (landing !== null) return landing;
 
   const catalog = getCatalogItem(t);
   const ratio = source.bounds.width > 0 ? mobileWidth / source.bounds.width : 1;

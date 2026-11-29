@@ -1472,6 +1472,44 @@ export function applyBrandKitToArtboard(
     } else if (t === 'mkt-testimonials') {
       touched = setPropIfAllowed(node, 'heading', pack.reviewHeading, overwriteManual) || touched;
       touched = setPropIfAllowed(node, 'quotes', domainQuotes, overwriteManual) || touched;
+    } else if (t === 'mkt-hero-video') {
+      touched = setPropIfAllowed(node, 'headline', pack.headline, overwriteManual) || touched;
+      touched =
+        setPropIfAllowed(node, 'subcopy', tagline || pack.subcopy, overwriteManual) || touched;
+      touched = setPropIfAllowed(node, 'primaryCta', pack.ctaPrimary, overwriteManual) || touched;
+      touched =
+        setPropIfAllowed(node, 'secondaryCta', pack.ctaSecondary, overwriteManual) || touched;
+    } else if (t === 'mkt-faq') {
+      // Packs carry questions only, so each answer starts as an honest placeholder.
+      const faq = pack.faqItems
+        .split(',')
+        .map((q) => q.trim())
+        .filter(Boolean)
+        .map((q) => `${q}|여기에 답을 적어 주세요.`)
+        .join(';');
+      touched =
+        setPropIfAllowed(node, 'heading', `${brand} 자주 묻는 질문`, overwriteManual) || touched;
+      if (faq) touched = setPropIfAllowed(node, 'items', faq, overwriteManual) || touched;
+    } else if (t === 'mkt-quote-single') {
+      const [quote, who] = (domainQuotes.split(';')[0] ?? '').split('|');
+      const [author, role] = (who ?? '').split('·').map((part) => part.trim());
+      if (quote && author) {
+        touched =
+          setPropIfAllowed(node, 'quote', quote.replace(/^"|"$/g, ''), overwriteManual) || touched;
+        touched = setPropIfAllowed(node, 'author', author, overwriteManual) || touched;
+        if (role) touched = setPropIfAllowed(node, 'role', role, overwriteManual) || touched;
+      }
+    } else if (t === 'mkt-contact-form') {
+      touched = setPropIfAllowed(node, 'heading', `${brand} 문의하기`, overwriteManual) || touched;
+    } else if (t === 'mobile-splash') {
+      touched = setPropIfAllowed(node, 'brand', brand, overwriteManual) || touched;
+      touched = setPropIfAllowed(node, 'tagline', tagline, overwriteManual) || touched;
+    } else if (t === 'mobile-home-widget' || t === 'mobile-push-notification') {
+      touched = setPropIfAllowed(node, 'appName', brand, overwriteManual) || touched;
+    } else if (t === 'mobile-chat-bubble') {
+      touched = setPropIfAllowed(node, 'name', brand, overwriteManual) || touched;
+    } else if (t === 'media-sns-grid') {
+      touched = setPropIfAllowed(node, 'caption', tagline, overwriteManual) || touched;
     } else if (t === 'mkt-stats-banner') {
       if (bannerStats) {
         touched = setPropIfAllowed(node, 'stats', bannerStats, overwriteManual) || touched;
