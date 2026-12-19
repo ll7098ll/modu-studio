@@ -5,6 +5,7 @@ import {
   EditorModeSwitch,
   HistoryButtons,
   ProjectNameField,
+  SaveStatusLabel,
   STUDIO_TOP_BAR_CLASS,
   StepConnector,
   StepPill,
@@ -73,9 +74,7 @@ export function EasyTopBar({ onOpenOutput, onWarmupCapture }: EasyTopBarProps) {
       <div className="flex min-w-0 items-center gap-2">
         <StudioMainMenu variant="easy" />
         <ProjectNameField className="w-[220px] max-w-[30vw]" />
-        <span className="hidden text-ui-xs text-[var(--studio-text-muted)] lg:inline">
-          자동 저장
-        </span>
+        <SaveStatusLabel className="hidden lg:inline-flex lg:items-center" />
       </div>
 
       {/* CENTER: the whole journey in one line */}

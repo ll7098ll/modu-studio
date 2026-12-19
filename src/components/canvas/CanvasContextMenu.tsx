@@ -21,7 +21,7 @@ import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { Kbd, MenuDivider, MenuItem } from '@/components/ui';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
-import { useStudioStore } from '@/store/useStudioStore';
+import { isUngroupable, useStudioStore } from '@/store/useStudioStore';
 
 export function CanvasContextMenu() {
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -54,7 +54,7 @@ export function CanvasContextMenu() {
 
   const activeIds = selectedIds.includes(node.id) ? selectedIds : [node.id];
   const isMulti = activeIds.length >= 2;
-  const isGroup = node.childIds.length > 0;
+  const isGroup = node.childIds.length > 0 && isUngroupable(node);
 
   const menuW = 248;
   const menuH = 470;

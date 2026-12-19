@@ -6,8 +6,9 @@ import { SiteShell } from '@/components/layout/SiteShell';
 import { InstantDesignModal } from '@/components/workbench/InstantDesignModal';
 import { ProjectKickoffWizardModal } from '@/components/workbench/ProjectKickoffWizardModal';
 import { IntroPage } from '@/pages/IntroPage';
+import { installSaveGuards } from '@/engines/persistence/saveGuard';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
-import { useStudioStore } from '@/store/useStudioStore';
+import { flushDbSave, useStudioStore } from '@/store/useStudioStore';
 
 const StudioPage = lazy(() =>
   import('@/pages/StudioPage').then((m) => ({ default: m.StudioPage })),
@@ -51,6 +52,9 @@ export function App() {
   useEffect(() => {
     void hydrateFromDb();
   }, [hydrateFromDb]);
+
+  // Write pending edits when the tab is hidden or closed.
+  useEffect(() => installSaveGuards(flushDbSave), []);
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>

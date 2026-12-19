@@ -15,6 +15,7 @@ import {
 import { SURFACE_ARCHETYPES } from '@/engines/auto-apply/styleRemix';
 import { getAbsoluteBounds, isDescendantOf } from '@/engines/composability/matrix';
 import {
+  collectUnreferencedBlobs,
   deletePrefabFromDb,
   deleteProjectFromDb,
   listPrefabsFromDb,
@@ -24,6 +25,11 @@ import {
   savePrefabToDb,
   saveProjectToDb,
 } from '@/engines/persistence/db';
+import {
+  markSavePending,
+  reportSaveFailure,
+  reportSaveSuccess,
+} from '@/engines/persistence/saveGuard';
 import { assignHierarchicalMarkIds } from '@/engines/sandbox/markId';
 import { getCatalogItem } from '@/registry/catalog';
 import { getSectionRecipe } from '@/registry/sections/sectionRecipes';
@@ -68,6 +74,12 @@ interface HistoryEntry {
 }
 
 const MAX_HISTORY = 100;
+
+/**
+ * While open, recorded edits are merged into one undo step instead of one per
+ * call: a drag or a number scrub fires dozens of edits but is one action.
+ */
+let historyGroup: HistoryEntry | null = null;
 
 interface StudioStoreState {
   project: StudioProject;
@@ -132,6 +144,10 @@ interface StudioStoreState {
   nudgeNodes: (ids: string[], dx: number, dy: number) => void;
   resizeNode: (id: string, bounds: Bounds, commitHistory?: boolean) => void;
   commitTransientSnapshot: (beforeProject: StudioProject, label: string) => void;
+  /** Starts merging recorded edits into one undo step (drag, scrub). */
+  beginHistoryGroup: (label: string) => void;
+  /** Ends the merge and adds the single undo step, if anything changed. */
+  endHistoryGroup: () => void;
   updateNode: (id: string, updater: (node: SandboxNode) => void, label?: string) => void;
   updateNodeProps: (id: string, propPatch: Record<string, unknown>) => void;
   updateNodeStyle: (
@@ -232,20 +248,22 @@ let pendingSave: StudioProject | null = null;
 function scheduleDbSave(project: StudioProject) {
   if (typeof window === 'undefined') return;
   pendingSave = project;
+  markSavePending();
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
     const toSave = pendingSave;
     pendingSave = null;
     if (!toSave) return;
-    saveProjectToDb(toSave).catch(() => {
-      // IndexedDB unavailable in non-browser/test environments
-    });
+    saveProjectToDb(toSave).then(reportSaveSuccess, reportSaveFailure);
   }, 400);
 }
 
-/** Writes any debounced project save immediately (before listing / switching projects). */
-async function flushDbSave(): Promise<void> {
+/**
+ * Writes any debounced project save immediately (before listing / switching
+ * projects, and when the tab is hidden or closed).
+ */
+export async function flushDbSave(): Promise<void> {
   if (saveTimer) {
     clearTimeout(saveTimer);
     saveTimer = null;
@@ -255,8 +273,9 @@ async function flushDbSave(): Promise<void> {
   if (!toSave) return;
   try {
     await saveProjectToDb(toSave);
-  } catch {
-    // ignore storage errors
+    reportSaveSuccess();
+  } catch (error) {
+    reportSaveFailure(error);
   }
 }
 
@@ -265,6 +284,30 @@ function normalizeLoadedProject(project: StudioProject): StudioProject {
     return { ...project, screenFlows: [] };
   }
   return project;
+}
+
+/** Groups and auto layouts wrap their children; other containers own them. */
+export function isUngroupable(node: SandboxNode): boolean {
+  return (
+    node.containerMode === 'group' ||
+    node.containerMode === 'auto-row' ||
+    node.containerMode === 'auto-col' ||
+    node.containerMode === 'auto-grid'
+  );
+}
+
+/**
+ * Drops screen-to-screen links whose screens or starting block no longer
+ * exist (after deleting blocks, sections or screens, or replacing a page).
+ */
+export function pruneDanglingFlows(draft: StudioProject): void {
+  if (!Array.isArray(draft.screenFlows) || draft.screenFlows.length === 0) return;
+  const kept = draft.screenFlows.filter((f) => {
+    const from = draft.artboards[f.fromArtboardId];
+    if (!from || !draft.artboards[f.toArtboardId]) return false;
+    return f.fromNodeId === '*' || f.fromNodeId in from.nodes;
+  });
+  if (kept.length !== draft.screenFlows.length) draft.screenFlows = kept;
 }
 
 function newProjectId(): string {
@@ -482,12 +525,24 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
     const current = get().project;
     const [nextProject, patches, inversePatches] = produceWithPatches(current, (draft) => {
       recipe(draft);
+      pruneDanglingFlows(draft);
       const ab = draft.artboards[draft.activeArtboardId];
       if (ab) assignHierarchicalMarkIds(ab);
       draft.updatedAt = new Date().toISOString();
     });
 
-    if (patches.length === 0) return;
+    // `updatedAt` always changes; an action that changed nothing else is a no-op
+    // and must not add an undo step or clear the redo stack.
+    if (!patches.some((p) => !(p.path.length === 1 && p.path[0] === 'updatedAt'))) return;
+
+    if (recordHistory && historyGroup) {
+      historyGroup.patches.push(...patches);
+      // Undo runs the inverse patches newest-first.
+      historyGroup.inversePatches = [...inversePatches, ...historyGroup.inversePatches];
+      set({ project: nextProject, redoStack: [] });
+      scheduleDbSave(nextProject);
+      return;
+    }
 
     set((state) => ({
       project: nextProject,
@@ -534,12 +589,17 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
             isFirstRun: true,
           });
         }
-      } catch {
+      } catch (error) {
+        reportSaveFailure(error);
         set({ isHydrated: true });
+        return;
       }
+      // Free images that deleted projects, snapshots and overlays left behind.
+      collectUnreferencedBlobs().catch(() => {});
     },
 
     loadTemplate: (templateId) => {
+      void flushDbSave();
       const tpl = STARTER_TEMPLATES.find((t) => t.id === templateId) ?? STARTER_TEMPLATES[0];
       const next = tpl.build();
       set({ project: next, undoStack: [], redoStack: [] });
@@ -547,6 +607,7 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
     },
 
     loadProject: (next) => {
+      void flushDbSave();
       set({ project: next, undoStack: [], redoStack: [] });
       scheduleDbSave(next);
     },
@@ -595,8 +656,8 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
       set({ project: next, undoStack: [], redoStack: [] });
       try {
         await saveProjectToDb(next);
-      } catch {
-        // ignore storage errors
+      } catch (error) {
+        reportSaveFailure(error);
       }
       await get().refreshSavedProjects();
       return next.id;
@@ -613,8 +674,8 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
       set({ project: next, undoStack: [], redoStack: [] });
       try {
         await saveProjectToDb(next);
-      } catch {
-        // ignore storage errors
+      } catch (error) {
+        reportSaveFailure(error);
       }
       await get().refreshSavedProjects();
       return next.id;
@@ -635,7 +696,8 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
       };
       try {
         await saveProjectToDb(copy);
-      } catch {
+      } catch (error) {
+        reportSaveFailure(error);
         return null;
       }
       await get().refreshSavedProjects();
@@ -668,8 +730,8 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
       }
       try {
         await deleteProjectFromDb(id);
-      } catch {
-        // ignore storage errors
+      } catch (error) {
+        reportSaveFailure(error);
       }
       const remaining = await listProjectsFromDb().catch(() => [] as StoredProjectRecord[]);
       if (wasActive) {
@@ -953,6 +1015,20 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
       );
     },
 
+    beginHistoryGroup: (label) => {
+      if (!historyGroup) historyGroup = { label, patches: [], inversePatches: [] };
+    },
+
+    endHistoryGroup: () => {
+      const group = historyGroup;
+      historyGroup = null;
+      if (!group || group.patches.length === 0) return;
+      set((state) => ({
+        undoStack: [...state.undoStack.slice(-(MAX_HISTORY - 1)), group],
+        redoStack: [],
+      }));
+    },
+
     commitTransientSnapshot: (beforeProject, label) => {
       const afterProject = get().project;
       const [, patches, inversePatches] = produceWithPatches(beforeProject, () => afterProject);
@@ -1088,13 +1164,15 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
       if (ids.length === 0) return;
       mutateProject('블록 삭제', (draft) => {
         const ab = getActiveArtboard(draft);
+        // Locked blocks are protected from deletion (unlock first).
+        const targets = ids.filter((id) => ab.nodes[id] && !ab.nodes[id].locked);
         const allToRemove = new Set<string>();
-        for (const id of ids) {
+        for (const id of targets) {
           for (const subId of collectSubtreeIds(ab, id)) {
             allToRemove.add(subId);
           }
         }
-        for (const id of ids) {
+        for (const id of targets) {
           detachReferenceFromParent(ab, id);
         }
         for (const id of allToRemove) {
@@ -1452,10 +1530,12 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
 
     ungroupNode: (groupId) => {
       const released: string[] = [];
+      const target = get().project.artboards[get().project.activeArtboardId]?.nodes[groupId];
+      if (!target || target.childIds.length === 0 || !isUngroupable(target)) return released;
       mutateProject('그룹 해제', (draft) => {
         const ab = getActiveArtboard(draft);
         const grp = ab.nodes[groupId];
-        if (!grp || grp.childIds.length === 0) return;
+        if (!grp || grp.childIds.length === 0 || !isUngroupable(grp)) return;
 
         const baseAbs = getAbsoluteBounds(ab.nodes, groupId);
         const children = [...grp.childIds];

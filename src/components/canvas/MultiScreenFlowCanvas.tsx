@@ -22,6 +22,7 @@ import { buildDesignTokenCssVars } from '@/registry/themes/presets';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 import type { ArtboardDocument, SandboxNode } from '@/types/studio';
+import { useBlockBrowserZoom } from './useBlockBrowserZoom';
 
 const NOOP_EDIT = () => {};
 
@@ -79,6 +80,7 @@ const PRESET_SCREEN_MENU: Array<{ kind: PresetScreenKind; label: string; desc: s
 
 export function MultiScreenFlowCanvas() {
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  useBlockBrowserZoom(viewportRef);
   const project = useStudioStore((s) => s.project);
   const setActiveArtboard = useStudioStore((s) => s.setActiveArtboard);
   const addPresetScreen = useStudioStore((s) => s.addPresetScreen);
@@ -175,17 +177,13 @@ export function MultiScreenFlowCanvas() {
       } else if (dragBoard) {
         const dx = (e.clientX - dragBoard.startX) / cam.zoom;
         const dy = (e.clientY - dragBoard.startY) / cam.zoom;
-        moveArtboardPosition(dragBoard.id, dragBoard.origX + dx, dragBoard.origY + dy, false);
+        // Recorded inside the history group opened at drag start: one undo step.
+        moveArtboardPosition(dragBoard.id, dragBoard.origX + dx, dragBoard.origY + dy, true);
       }
     };
 
     const onUp = () => {
-      if (dragBoard) {
-        const ab = useStudioStore.getState().project.artboards[dragBoard.id];
-        if (ab?.canvasPosition) {
-          moveArtboardPosition(dragBoard.id, ab.canvasPosition.x, ab.canvasPosition.y, true);
-        }
-      }
+      if (dragBoard) useStudioStore.getState().endHistoryGroup();
       setPanState(null);
       setDragBoard(null);
     };
@@ -199,7 +197,6 @@ export function MultiScreenFlowCanvas() {
   }, [panState, dragBoard, cam.zoom, moveArtboardPosition]);
 
   const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
     if (e.ctrlKey || e.metaKey) {
       const factor = e.deltaY < 0 ? 1.1 : 0.9;
       setCam((c) => ({
@@ -524,6 +521,7 @@ export function MultiScreenFlowCanvas() {
                   if ((e.target as HTMLElement).closest('button')) return;
                   e.stopPropagation();
                   setActiveArtboard(ab.id);
+                  useStudioStore.getState().beginHistoryGroup('화면 위치 이동');
                   setDragBoard({
                     id: ab.id,
                     startX: e.clientX,
