@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { ModuLogoMark } from '@/components/brand/ModuLogo';
 import { IconButton, Kbd, MenuDivider, MenuItem, Popover } from '@/components/ui';
 import { exportProjectJsonFile, parseImportedProjectJson } from '@/engines/handoff/exportHandoff';
+import { useSaveStatus } from '@/engines/persistence/saveGuard';
 import { type EditorMode, useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 
@@ -230,6 +231,53 @@ export function ProjectNameField({ className = '' }: { className?: string }) {
       title="눌러서 이름 바꾸기"
       className={`h-9 min-w-0 truncate rounded-ui border border-transparent bg-transparent px-2.5 text-ui-lg font-semibold tracking-[-0.01em] text-[var(--studio-text)] transition-colors hover:bg-[var(--studio-hover)] focus:border-[var(--studio-accent)] focus:bg-[var(--studio-surface)] focus:outline-none ${className}`}
     />
+  );
+}
+
+/* ------------------------------- Save status ------------------------------ */
+
+function formatSavedTime(at: number | null): string {
+  if (!at) return '';
+  return new Date(at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+}
+
+/**
+ * Shows whether the latest edit is in the browser yet. When saving fails it
+ * turns into a button that downloads the project file, so nothing is lost.
+ */
+export function SaveStatusLabel({ className = '' }: { className?: string }) {
+  const state = useSaveStatus((s) => s.state);
+  const savedAt = useSaveStatus((s) => s.savedAt);
+  const project = useStudioStore((s) => s.project);
+
+  if (state === 'failed') {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          exportProjectJsonFile(project);
+          toast.success('프로젝트 파일(.modu.json)을 저장했습니다.');
+        }}
+        title="이 브라우저에 저장하지 못했어요. 눌러서 파일로 저장하세요."
+        className={`h-7 shrink-0 rounded-ui bg-[var(--studio-danger-soft)] px-2 text-ui-xs font-semibold text-[var(--studio-danger)] hover:brightness-95 ${className}`}
+      >
+        저장 안 됨 · 파일로 저장
+      </button>
+    );
+  }
+
+  const label = state === 'pending' ? '저장 중…' : state === 'saved' ? '저장됨' : '자동 저장';
+  const title =
+    state === 'saved'
+      ? `${formatSavedTime(savedAt)}에 이 브라우저에 저장했어요`
+      : '고친 내용은 이 브라우저에 자동으로 저장돼요';
+  return (
+    <span
+      title={title}
+      className={`shrink-0 text-ui-xs text-[var(--studio-text-muted)] ${className}`}
+    >
+      {label}
+    </span>
   );
 }
 

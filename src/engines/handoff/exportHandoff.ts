@@ -6,6 +6,7 @@ import {
   buildRoutesAndFlowsMd,
 } from '@/engines/codegen/agentSkillBundle';
 import { generateStarterAppFiles } from '@/engines/codegen/reactExporter';
+import { migrateProject } from '@/engines/persistence/migrations';
 import { exportProjectJsonSchema, studioProjectSchema } from '@/types/schema';
 import type { StudioProject } from '@/types/studio';
 
@@ -151,15 +152,35 @@ export async function saveAiPackageToLocalFolder(files: AiPackageFiles): Promise
   return dirHandle.name;
 }
 
+/** File-name-safe form of a project name ("우리 카페!" → "우리-카페"), or the fallback. */
+export function safeFileName(name: string, fallback: string): string {
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9가-힣]+/gi, '-')
+    .replace(/^-+|-+$/g, '');
+  return slug || fallback;
+}
+
 export function exportProjectJsonFile(project: StudioProject): void {
-  const safeName = project.name.toLowerCase().replace(/[^a-z0-9가-힣]+/gi, '-') || 'modu-project';
+  const safeName = safeFileName(project.name, 'modu-project');
   const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
   triggerFileDownload(blob, `${safeName}.modu.json`);
 }
 
 export function parseImportedProjectJson(rawJson: string): StudioProject {
-  const parsed = JSON.parse(rawJson);
-  const validated = studioProjectSchema.safeParse(parsed);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    throw new Error(
+      '파일 내용을 읽을 수 없어요. Modu 프로젝트 파일(.modu.json)인지 확인해 주세요.',
+    );
+  }
+  const migrated = migrateProject(parsed);
+  if (!migrated.ok) {
+    throw new Error(migrated.message);
+  }
+  const validated = studioProjectSchema.safeParse(migrated.project);
   if (!validated.success) {
     throw new Error(
       `유효하지 않은 Modu 프로젝트 파일입니다: ${validated.error.issues[0]?.message ?? 'Schema mismatch'}`,

@@ -39,7 +39,7 @@ import { buildItemCountPropPatch, getItemCountControls } from '@/engines/sandbox
 import { runOfflineUxLint } from '@/engines/ux-lint/analyzer';
 import { getCatalogItem } from '@/registry/catalog';
 import { type RightInspectorTab, useCanvasSessionStore } from '@/store/useCanvasSessionStore';
-import { useStudioStore } from '@/store/useStudioStore';
+import { isUngroupable, useStudioStore } from '@/store/useStudioStore';
 import type { ContainerMode, TechStackPreset } from '@/types/studio';
 
 export function RightInspectorPanel() {
@@ -476,7 +476,7 @@ export function RightInspectorPanel() {
                       <Unlink2 className="h-4 w-4" />
                     </button>
                   )}
-                  {singleNode.childIds.length > 0 && (
+                  {singleNode.childIds.length > 0 && isUngroupable(singleNode) && (
                     <button
                       type="button"
                       title="그룹 해제 (⇧⌘G)"

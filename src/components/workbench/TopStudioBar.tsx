@@ -20,6 +20,7 @@ import {
   EditorModeSwitch,
   HistoryButtons,
   ProjectNameField,
+  SaveStatusLabel,
   STUDIO_TOP_BAR_CLASS,
   StudioMainMenu,
   ZoomControl,
@@ -139,6 +140,7 @@ export function TopStudioBar({
       <div className="flex min-w-0 items-center gap-2">
         <StudioMainMenu variant="pro" />
         <ProjectNameField className="w-[220px] max-w-[24vw]" />
+        <SaveStatusLabel className="hidden xl:inline-flex xl:items-center" />
 
         <span className="hidden text-ui-md text-[var(--studio-border-strong)] lg:inline">/</span>
         <div className="hidden lg:block">

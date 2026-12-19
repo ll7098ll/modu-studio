@@ -60,6 +60,8 @@ export function ProjectsHubPage() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<StoredProjectRecord | null>(null);
+  // Ignores repeat clicks while a delete or quick start is still running.
+  const busyRef = useRef(false);
 
   useEffect(() => {
     document.title = '내 프로젝트 · Modu';
@@ -114,21 +116,36 @@ export function ProjectsHubPage() {
     const id = renamingId;
     setRenamingId(null);
     if (!trimmed) return;
-    await renameSavedProject(id, trimmed);
-    toast.success('프로젝트 이름을 변경했습니다.');
+    try {
+      await renameSavedProject(id, trimmed);
+      toast.success('프로젝트 이름을 변경했습니다.');
+    } catch {
+      toast.error('이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
   };
 
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || busyRef.current) return;
+    busyRef.current = true;
     const name = deleteTarget.name;
-    await deleteSavedProject(deleteTarget.id);
-    setDeleteTarget(null);
-    toast.success(`"${name}" 프로젝트를 삭제했습니다.`);
+    try {
+      await deleteSavedProject(deleteTarget.id);
+      setDeleteTarget(null);
+      toast.success(`"${name}" 프로젝트를 삭제했습니다.`);
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   const handleStartQuickTemplate = async (templateId: string) => {
-    const id = await createNewProject({ templateId });
-    navigate(`/studio/${id}`);
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      const id = await createNewProject({ templateId });
+      navigate(`/studio/${id}`);
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   return (

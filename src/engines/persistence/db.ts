@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { CustomPrefab, StudioProject } from '@/types/studio';
+import { migrateProject } from './migrations';
 
 export interface StoredProjectRecord {
   id: string;
@@ -82,6 +83,49 @@ export async function deleteBlob(id: string): Promise<void> {
   await db.blobs.delete(id);
 }
 
+/** Blob ids a stored project points at (snapshots and reference overlays). */
+export function blobIdsReferencedBy(project: unknown): string[] {
+  if (typeof project !== 'object' || project === null) return [];
+  const doc = project as {
+    snapshots?: Array<{ blobId?: unknown; sliceBlobIds?: unknown }>;
+    artboards?: Record<string, { referenceOverlays?: Array<{ blobId?: unknown }> }>;
+  };
+  const ids: string[] = [];
+  const add = (id: unknown) => {
+    if (typeof id === 'string' && id) ids.push(id);
+  };
+  for (const snap of Array.isArray(doc.snapshots) ? doc.snapshots : []) {
+    add(snap?.blobId);
+    if (Array.isArray(snap?.sliceBlobIds)) snap.sliceBlobIds.forEach(add);
+  }
+  for (const ab of Object.values(doc.artboards ?? {})) {
+    for (const overlay of Array.isArray(ab?.referenceOverlays) ? ab.referenceOverlays : []) {
+      add(overlay?.blobId);
+    }
+  }
+  return ids;
+}
+
+/**
+ * Deletes stored images that no saved project uses any more (removed
+ * snapshots, reference images, deleted projects). Blobs younger than
+ * `minAgeMs` are kept: another tab may have saved one whose project is not
+ * written yet. Returns how many were removed.
+ */
+export async function collectUnreferencedBlobs(minAgeMs = 10 * 60 * 1000): Promise<number> {
+  const projects = await db.projects.toArray();
+  const referenced = new Set(projects.flatMap((p) => blobIdsReferencedBy(p.data)));
+  const cutoff = Date.now() - minAgeMs;
+  const stale = (await db.blobs.toArray()).filter((b) => {
+    const created = Date.parse(b.createdAt);
+    return !referenced.has(b.id) && (Number.isNaN(created) || created <= cutoff);
+  });
+  for (const blob of stale) {
+    await deleteBlob(blob.id);
+  }
+  return stale.length;
+}
+
 export async function saveProjectToDb(project: StudioProject): Promise<void> {
   await db.projects.put({
     id: project.id,
@@ -91,13 +135,45 @@ export async function saveProjectToDb(project: StudioProject): Promise<void> {
   });
 }
 
+/** Skipped record ids already logged this session. */
+const reportedSkips = new Set<string>();
+
+/**
+ * Runs stored records through the schema migrations. Records that cannot be
+ * read by this version (made by a newer build) stay in the database untouched
+ * and are left out of the result. Converted records are written back.
+ */
+async function migrateStoredRecords(rows: StoredProjectRecord[]): Promise<StoredProjectRecord[]> {
+  const usable: StoredProjectRecord[] = [];
+  const toWriteBack: StoredProjectRecord[] = [];
+  for (const row of rows) {
+    const result = migrateProject(row.data);
+    if (!result.ok) {
+      if (reportedSkips.has(row.id)) continue;
+      reportedSkips.add(row.id);
+      console.warn(`[modu] 프로젝트 "${row.name}"(${row.id})를 건너뜀: ${result.message}`);
+      continue;
+    }
+    const next = { ...row, data: result.project };
+    usable.push(next);
+    if (result.changed) toWriteBack.push(next);
+  }
+  if (toWriteBack.length > 0) {
+    await db.projects.bulkPut(toWriteBack);
+  }
+  return usable;
+}
+
 export async function listProjectsFromDb(): Promise<StoredProjectRecord[]> {
-  return db.projects.orderBy('updatedAt').reverse().toArray();
+  const rows = await db.projects.orderBy('updatedAt').reverse().toArray();
+  return migrateStoredRecords(rows);
 }
 
 export async function loadProjectFromDb(id: string): Promise<StudioProject | undefined> {
   const rec = await db.projects.get(id);
-  return rec?.data;
+  if (!rec) return undefined;
+  const [migrated] = await migrateStoredRecords([rec]);
+  return migrated?.data;
 }
 
 export async function deleteProjectFromDb(id: string): Promise<void> {

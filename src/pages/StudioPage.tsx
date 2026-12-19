@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { tinykeys } from 'tinykeys';
 import { ModuLogoMark } from '@/components/brand/ModuLogo';
@@ -27,6 +27,7 @@ import { captureArtboardPng, warmupCaptureEngine } from '@/engines/capture-engin
 import { saveBlob } from '@/engines/persistence/db';
 import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
+import { useProjectRouteSync } from './useProjectRouteSync';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -34,14 +35,30 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
-/** Ignore canvas shortcuts while any app-level dialog (wizard, native dialog) owns focus. */
+/**
+ * Ignore canvas shortcuts while any dialog owns the screen (wizard, shortcuts
+ * list, gallery, command palette, export), so Backspace or arrows never edit
+ * the canvas hidden behind it.
+ */
 function isDialogOpen(): boolean {
   const s = useCanvasSessionStore.getState();
   return (
     s.kickoffWizardOpen ||
     s.instantDesignModalOpen ||
-    document.querySelector('dialog[open]') !== null
+    s.shortcutsModalOpen ||
+    s.galleryModalOpen ||
+    s.commandPaletteOpen ||
+    s.outputDrawerOpen ||
+    document.querySelector('dialog[open], [aria-modal="true"]') !== null
   );
+}
+
+function pruneCanvasSessionTo(nodes: Record<string, unknown>, projectChanged: boolean) {
+  const s = useCanvasSessionStore.getState();
+  const kept = s.selectedIds.filter((id) => id in nodes);
+  if (kept.length !== s.selectedIds.length) s.setSelectedIds(kept);
+  if (s.editingTextNodeId && !(s.editingTextNodeId in nodes)) s.setEditingTextNodeId(null);
+  if (s.contextMenu && (projectChanged || !(s.contextMenu.nodeId in nodes))) s.setContextMenu(null);
 }
 
 function handleStudioEscape() {
@@ -60,20 +77,25 @@ function handleStudioEscape() {
 
 function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
   const guard =
-    (handler: (e: KeyboardEvent) => void, allowWhileTyping = false) =>
+    (handler: (e: KeyboardEvent) => void, allowWhileTyping = false, allowRepeat = false) =>
     (e: KeyboardEvent) => {
+      if (e.repeat && !allowRepeat) return;
       if (!allowWhileTyping && isTypingTarget(e.target)) return;
       if (isDialogOpen()) return;
       handler(e);
     };
 
   const nudge = (dx: number, dy: number) =>
-    guard((e) => {
-      const ids = useCanvasSessionStore.getState().selectedIds;
-      if (ids.length === 0) return;
-      e.preventDefault();
-      useStudioStore.getState().nudgeNodes(ids, dx, dy);
-    });
+    guard(
+      (e) => {
+        const ids = useCanvasSessionStore.getState().selectedIds;
+        if (ids.length === 0) return;
+        e.preventDefault();
+        useStudioStore.getState().nudgeNodes(ids, dx, dy);
+      },
+      false,
+      true,
+    );
 
   const deleteSelection = guard((e) => {
     const ids = useCanvasSessionStore.getState().selectedIds;
@@ -84,26 +106,38 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
   });
 
   return {
-    '$mod+z': guard((e) => {
-      e.preventDefault();
-      useStudioStore.getState().undo();
-    }),
-    '$mod+Shift+z': guard((e) => {
-      e.preventDefault();
-      useStudioStore.getState().redo();
-    }),
-    '$mod+y': guard((e) => {
-      e.preventDefault();
-      useStudioStore.getState().redo();
-    }),
-    '$mod+d': guard((e) => {
+    '$mod+KeyZ': guard(
+      (e) => {
+        e.preventDefault();
+        useStudioStore.getState().undo();
+      },
+      false,
+      true,
+    ),
+    '$mod+Shift+KeyZ': guard(
+      (e) => {
+        e.preventDefault();
+        useStudioStore.getState().redo();
+      },
+      false,
+      true,
+    ),
+    '$mod+KeyY': guard(
+      (e) => {
+        e.preventDefault();
+        useStudioStore.getState().redo();
+      },
+      false,
+      true,
+    ),
+    '$mod+KeyD': guard((e) => {
       const ids = useCanvasSessionStore.getState().selectedIds;
       if (ids.length === 0) return;
       e.preventDefault();
       const dupes = useStudioStore.getState().duplicateNodes(ids);
       useCanvasSessionStore.getState().setSelectedIds(dupes);
     }),
-    '$mod+g': guard((e) => {
+    '$mod+KeyG': guard((e) => {
       const ids = useCanvasSessionStore.getState().selectedIds;
       if (ids.length < 2) return;
       e.preventDefault();
@@ -113,7 +147,7 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
         toast.success('그룹(⌘G)으로 묶었습니다.');
       }
     }),
-    '$mod+Shift+g': guard((e) => {
+    '$mod+Shift+KeyG': guard((e) => {
       const ids = useCanvasSessionStore.getState().selectedIds;
       if (ids.length !== 1) return;
       const proj = useStudioStore.getState().project;
@@ -121,10 +155,14 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
       if (!node || node.childIds.length === 0) return;
       e.preventDefault();
       const released = useStudioStore.getState().ungroupNode(node.id);
+      if (released.length === 0) {
+        toast.info('묶음(⌘G)이나 자동 정렬(⇧A)로 만든 것만 풀 수 있어요.');
+        return;
+      }
       useCanvasSessionStore.getState().setSelectedIds(released);
       toast.success('그룹을 해제했습니다.');
     }),
-    'Shift+a': guard((e) => {
+    'Shift+KeyA': guard((e) => {
       const ids = useCanvasSessionStore.getState().selectedIds;
       if (ids.length < 2) return;
       e.preventDefault();
@@ -134,7 +172,7 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
         toast.success('오토 레이아웃(⇧A)으로 구성했습니다.');
       }
     }),
-    '$mod+Alt+c': guard((e) => {
+    '$mod+Alt+KeyC': guard((e) => {
       const ids = useCanvasSessionStore.getState().selectedIds;
       if (ids.length === 0) return;
       const proj = useStudioStore.getState().project;
@@ -146,14 +184,14 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
         .setCopiedStyle(node.styleOverride ? { ...node.styleOverride } : {});
       toast.success('스타일 속성을 복사했습니다 (⌥⌘C).');
     }),
-    '$mod+Alt+v': guard((e) => {
+    '$mod+Alt+KeyV': guard((e) => {
       const session = useCanvasSessionStore.getState();
       if (session.selectedIds.length === 0 || !session.copiedStyle) return;
       e.preventDefault();
       useStudioStore.getState().updateNodeStyle(session.selectedIds, session.copiedStyle);
       toast.success('스타일을 붙여넣었습니다 (⌥⌘V).');
     }),
-    '$mod+k': guard((e) => {
+    '$mod+KeyK': guard((e) => {
       e.preventDefault();
       useCanvasSessionStore.getState().setCommandPaletteOpen(true);
     }, true),
@@ -183,15 +221,15 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
       e.preventDefault();
       useCanvasSessionStore.getState().setCamera({ zoom: 1 });
     }),
-    'Shift+r': guard((e) => {
+    'Shift+KeyR': guard((e) => {
       e.preventDefault();
       useCanvasSessionStore.getState().toggleRulers();
     }),
-    'Shift+m': guard((e) => {
+    'Shift+KeyM': guard((e) => {
       e.preventDefault();
       useCanvasSessionStore.getState().toggleSoMOverlay();
     }),
-    'Shift+f': guard((e) => {
+    'Shift+KeyF': guard((e) => {
       e.preventDefault();
       useCanvasSessionStore.getState().toggleCanvasViewMode();
     }),
@@ -203,23 +241,23 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
       e.preventDefault();
       useCanvasSessionStore.getState().setCommandPaletteOpen(true);
     }),
-    v: guard(() => {
+    KeyV: guard(() => {
       useCanvasSessionStore.getState().setActiveTool('select');
     }),
-    f: guard((e) => {
+    KeyF: guard((e) => {
       e.preventDefault();
       useCanvasSessionStore.getState().setActiveTool('frame');
     }),
-    r: guard((e) => {
+    KeyR: guard((e) => {
       e.preventDefault();
       useCanvasSessionStore.getState().setActiveTool('box');
     }),
-    b: guard((e) => {
+    KeyB: guard((e) => {
       e.preventDefault();
       const s = useCanvasSessionStore.getState();
       s.setGalleryModalOpen(!s.galleryModalOpen);
     }),
-    t: guard((e) => {
+    KeyT: guard((e) => {
       e.preventDefault();
       useCanvasSessionStore.getState().setActiveTool('text');
       toast.info('텍스트 도구(T) — 아무 글자나 클릭해 바로 수정하거나 빈 곳을 클릭해 글을 쓰세요.');
@@ -231,13 +269,13 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
         s.setEditingTextNodeId(s.selectedIds[0]);
       }
     }),
-    h: guard(() => {
+    KeyH: guard(() => {
       useCanvasSessionStore.getState().setActiveTool('pan');
     }),
-    a: guard(() => {
+    KeyA: guard(() => {
       useCanvasSessionStore.getState().setActiveTool('connect');
     }),
-    p: guard(() => {
+    KeyP: guard(() => {
       useCanvasSessionStore.getState().setActiveTool('pin');
     }),
     ']': guard(() => {
@@ -260,53 +298,6 @@ function createStudioKeyBindings(): Record<string, (e: KeyboardEvent) => void> {
     Delete: deleteSelection,
     Backspace: deleteSelection,
   };
-}
-
-/**
- * Keeps `/studio/:projectId` and the active in-memory project in sync:
- * opens the requested saved project once, and rewrites the URL whenever the
- * studio switches projects (wizard, import, template load).
- */
-function useProjectRouteSync(): boolean {
-  const { projectId } = useParams();
-  const navigate = useNavigate();
-  const isHydrated = useStudioStore((s) => s.isHydrated);
-  const currentId = useStudioStore((s) => s.project.id);
-  const openSavedProject = useStudioStore((s) => s.openSavedProject);
-  const lastHandledRef = useRef<string | null>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    if (!isHydrated) return;
-
-    if (projectId === currentId) {
-      lastHandledRef.current = currentId;
-      setReady(true);
-      return;
-    }
-
-    if (projectId && lastHandledRef.current !== projectId) {
-      lastHandledRef.current = projectId;
-      let cancelled = false;
-      void openSavedProject(projectId).then((ok) => {
-        if (cancelled) return;
-        if (!ok) {
-          toast.error('요청한 프로젝트를 찾지 못해 최근 프로젝트를 열었습니다.');
-          navigate(`/studio/${useStudioStore.getState().project.id}`, { replace: true });
-        }
-        setReady(true);
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    lastHandledRef.current = currentId;
-    navigate(`/studio/${currentId}`, { replace: true });
-    setReady(true);
-  }, [isHydrated, projectId, currentId, openSavedProject, navigate]);
-
-  return ready;
 }
 
 export function StudioLoadingScreen() {
@@ -356,7 +347,25 @@ export function StudioPage() {
   }, [projectName]);
 
   // Figma / Adobe XD grade shortcuts, scoped to the studio route only
-  useEffect(() => tinykeys(window, createStudioKeyBindings()), []);
+  // Physical key codes (KeyV) keep tools working while the Korean IME is on.
+  // tinykeys' default filter drops key repeats and every key typed in a field;
+  // `guard` makes those decisions per shortcut instead.
+  useEffect(
+    () => tinykeys(window, createStudioKeyBindings(), { ignore: (e) => e.isComposing }),
+    [],
+  );
+
+  // After undo, a project switch or a page change, drop selection and editing
+  // state that points at blocks which are no longer on the active page.
+  useEffect(
+    () =>
+      useStudioStore.subscribe((state, prev) => {
+        if (state.project === prev.project) return;
+        const ab = state.project.artboards[state.project.activeArtboardId];
+        pruneCanvasSessionTo(ab?.nodes ?? {}, state.project.id !== prev.project.id);
+      }),
+    [],
+  );
 
   // Paste image directly from clipboard onto Reference Board
   useEffect(() => {

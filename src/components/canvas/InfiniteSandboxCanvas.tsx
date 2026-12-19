@@ -37,6 +37,7 @@ import { useCanvasSessionStore } from '@/store/useCanvasSessionStore';
 import { useStudioStore } from '@/store/useStudioStore';
 import type { Bounds } from '@/types/studio';
 import { SandboxNodeItem } from './SandboxNodeItem';
+import { useBlockBrowserZoom } from './useBlockBrowserZoom';
 
 interface InfiniteSandboxCanvasProps {
   artboardElRef: React.RefObject<HTMLDivElement | null>;
@@ -47,6 +48,7 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
   const isCapturingAny = captureMode !== 'none';
   const isCapturingClean = captureMode === 'clean';
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  useBlockBrowserZoom(viewportRef);
   const cursorClientRef = useRef<{ x: number; y: number } | null>(null);
   const [viewportSize, setViewportSize] = useState({ width: 900, height: 680 });
   const [spacePressed, setSpacePressed] = useState(false);
@@ -212,7 +214,6 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
 
   const handleWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
     if (e.ctrlKey || e.metaKey) {
-      e.preventDefault();
       const vp = viewportRef.current?.getBoundingClientRect();
       if (!vp) return;
       const factor = e.deltaY < 0 ? 1.09 : 0.92;
@@ -515,7 +516,7 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
             e.stopPropagation();
             selectOnly(null);
           }}
-          className="mb-1.5 flex h-5 cursor-pointer items-center justify-between text-[11px] text-[var(--studio-text-muted)] select-none"
+          className="mb-1.5 flex h-5 cursor-pointer items-center justify-between text-ui-xs text-[var(--studio-text-muted)] select-none"
           style={{ width: artboard.width }}
         >
           <div className="flex items-center gap-2">
@@ -523,8 +524,8 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
               <Frame className="h-3 w-3" />
               {artboard.name}
             </span>
-            <span className="font-mono text-[10px] opacity-75">{artboard.route}</span>
-            <span className="font-mono text-[10px] tabular-nums opacity-65">
+            <span className="font-mono text-ui-xs opacity-75">{artboard.route}</span>
+            <span className="font-mono text-ui-xs tabular-nums opacity-65">
               {artboard.width} × {artboard.height}
             </span>
             {artboard.height > 1800 && (
@@ -556,7 +557,7 @@ export function InfiniteSandboxCanvas({ artboardElRef, captureMode }: InfiniteSa
               }}
               className="rounded-lg border border-[var(--studio-border)] bg-[var(--studio-surface)] p-2"
             >
-              <div className="mb-1.5 flex items-center justify-between text-[11px] text-[var(--studio-text-secondary)]">
+              <div className="mb-1.5 flex items-center justify-between text-ui-xs text-[var(--studio-text-secondary)]">
                 <span className="truncate font-medium">레퍼런스 · {ref.name}</span>
                 <button
                   type="button"

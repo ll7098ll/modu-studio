@@ -43,6 +43,7 @@ import {
   copyPromptText,
   exportProjectJsonFile,
   parseImportedProjectJson,
+  safeFileName,
   saveAiPackageToLocalFolder,
   triggerFileDownload,
 } from '@/engines/handoff/exportHandoff';
@@ -214,7 +215,12 @@ export function AiOutputStudioModal({
   };
 
   const handleCopyPrompt = async () => {
-    await copyPromptText(compiled.content);
+    try {
+      await copyPromptText(compiled.content);
+    } catch {
+      toast.error('클립보드에 복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.');
+      return;
+    }
     setCopiedPrompt(true);
     toast.success('① 스펙 프롬프트를 복사했습니다. 이어서 이미지도 복사하세요.', {
       action: somCapture?.blob
@@ -228,18 +234,23 @@ export function AiOutputStudioModal({
   };
 
   const handleDownloadZip = async () => {
-    const zipBlob = await buildAiPackageZipBlob({
-      promptMd: compiled.content,
-      designMd: compiled.designMd,
-      project,
-      somBlob: somCapture?.blob,
-      cleanBlob: cleanCapture?.blob,
-      specSheetBlob: specSheet?.blob,
-      slices: somCapture?.slices.map((s) => ({ filename: s.manifest.filename, blob: s.blob })),
-    });
-    const safeName = project.name.toLowerCase().replace(/[^a-z0-9가-힣]+/gi, '-') || 'modu-spec';
-    triggerFileDownload(zipBlob, `${safeName}-modu-spec-pack.zip`);
-    toast.success('Modu AI 스펙 패키지 ZIP을 다운로드했습니다.');
+    try {
+      const zipBlob = await buildAiPackageZipBlob({
+        promptMd: compiled.content,
+        designMd: compiled.designMd,
+        project,
+        somBlob: somCapture?.blob,
+        cleanBlob: cleanCapture?.blob,
+        specSheetBlob: specSheet?.blob,
+        slices: somCapture?.slices.map((s) => ({ filename: s.manifest.filename, blob: s.blob })),
+      });
+      const safeName = safeFileName(project.name, 'modu-spec');
+      triggerFileDownload(zipBlob, `${safeName}-modu-spec-pack.zip`);
+      toast.success('Modu AI 스펙 패키지 ZIP을 다운로드했습니다.');
+    } catch (err) {
+      console.error('[modu] ZIP 만들기 실패', err);
+      toast.error('ZIP 파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
   };
 
   const handleSaveLocalFolder = async () => {
@@ -271,11 +282,14 @@ export function AiOutputStudioModal({
       try {
         const text = await file.text();
         const imported = parseImportedProjectJson(text);
-        useStudioStore.getState().loadProject(imported);
+        // Same path as the other import buttons: a file whose id matches a
+        // saved project gets a new id instead of overwriting that project.
+        await useStudioStore.getState().importProject(imported);
+        useCanvasSessionStore.getState().selectOnly(null);
         toast.success(`"${imported.name}" 프로젝트를 불러왔습니다.`);
         onClose();
       } catch (err) {
-        toast.error(String(err));
+        toast.error(err instanceof Error ? err.message : '프로젝트 파일을 불러오지 못했어요.');
       }
     };
     input.click();
@@ -508,8 +522,12 @@ export function AiOutputStudioModal({
                       type="button"
                       onClick={async () => {
                         if (!activeCodeFile) return;
-                        await copyPromptText(activeCodeFile.content);
-                        toast.success(`"${activeCodeFile.path}" 코드를 복사했습니다.`);
+                        try {
+                          await copyPromptText(activeCodeFile.content);
+                          toast.success(`"${activeCodeFile.path}" 코드를 복사했습니다.`);
+                        } catch {
+                          toast.error('클립보드에 복사하지 못했어요.');
+                        }
                       }}
                       className="flex shrink-0 items-center gap-1 rounded-[6px] bg-[var(--studio-elevated)] px-2 py-0.5 text-ui-xs font-semibold text-[var(--studio-text)] hover:bg-[var(--studio-hover)]"
                     >
