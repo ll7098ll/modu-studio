@@ -208,6 +208,8 @@ modu-studio/
 | [DEPLOYMENT.md](./docs/DEPLOYMENT.md) | 정적 빌드 및 Vercel / Netlify / GitHub Pages 배포 가이드 |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | 개발 환경 세팅, 코딩 컨벤션(Biome), PR 가이드 |
 | [CHANGELOG.md](./CHANGELOG.md) | 버전별 변경 이력 |
+| [ROADMAP.md](./docs/ROADMAP.md) | v0.6 → v1.0 개선 계획: 코드 생성 확대, 사진 · 토큰 · 다크 모드, 화면설계서, 협업, 추가 컴포넌트 |
+| [QUALITY_PLAN.md](./docs/QUALITY_PLAN.md) | 출시 전 결함 목록(저장 · 실행 취소 · 단축키 · 가져오기)과 처리 현황 |
 
 > 간편 모드 개편(시작 화면 · 길 안내 · 쉬운 세부 조정 · 공용 UI 부품)은 아직 `docs/` 문서에 반영되지 않았습니다. 해당 내용은 위의 [4단계 흐름](#-4단계-흐름-고르기--조립하기--다듬기--내보내기)과 [CHANGELOG.md](./CHANGELOG.md)의 Unreleased 항목을 참고하세요.
 
