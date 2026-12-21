@@ -14,6 +14,7 @@
 [![Biome](https://img.shields.io/badge/Biome-Lint_%26_Format-60A5FA?style=flat-square&logo=biome&logoColor=18191C)](https://biomejs.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-Tested-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-FF5436?style=flat-square)](./LICENSE)
+[![CI](https://github.com/ll7098ll/modu-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/ll7098ll/modu-studio/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-FF5436?style=flat-square&logo=githubpages&logoColor=white)](https://ll7098ll.github.io/modu-studio/)
 
 [🌐 라이브 데모](https://ll7098ll.github.io/modu-studio/) · [빠른 시작](#-빠른-시작) · [핵심 기능](#-핵심-기능) · [아키텍처](#-시스템-아키텍처) · [개발 문서](#-개발-문서-허브) · [기여 가이드](./CONTRIBUTING.md)
@@ -211,7 +212,7 @@ modu-studio/
 | [ROADMAP.md](./docs/ROADMAP.md) | v0.6 → v1.0 개선 계획: 코드 생성 확대, 사진 · 토큰 · 다크 모드, 화면설계서, 협업, 추가 컴포넌트 |
 | [QUALITY_PLAN.md](./docs/QUALITY_PLAN.md) | 출시 전 결함 목록(저장 · 실행 취소 · 단축키 · 가져오기)과 처리 현황 |
 
-> 간편 모드 개편(시작 화면 · 길 안내 · 쉬운 세부 조정 · 공용 UI 부품)은 아직 `docs/` 문서에 반영되지 않았습니다. 해당 내용은 위의 [4단계 흐름](#-4단계-흐름-고르기--조립하기--다듬기--내보내기)과 [CHANGELOG.md](./CHANGELOG.md)의 Unreleased 항목을 참고하세요.
+> 간편 모드 개편(시작 화면 · 길 안내 · 쉬운 세부 조정 · 공용 UI 부품)은 아직 `docs/` 문서에 반영되지 않았습니다. 해당 내용은 위의 [4단계 흐름](#-4단계-흐름-고르기--조립하기--다듬기--내보내기)과 [CHANGELOG.md](./CHANGELOG.md#060---2026-12-19)의 v0.6.0 항목을 참고하세요.
 
 ---
 
